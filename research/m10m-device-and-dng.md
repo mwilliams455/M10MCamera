@@ -1,0 +1,114 @@
+# Leica M10 Monochrom device features and DNG rendering
+
+The first target is the M10 Monochrom at its factory image settings. A phone photograph should reproduce how the Leica places different subjects on the grey scale, how its JPEG renders those values and how much detail remains when the DNG is edited. Each can be measured independently.
+
+This study uses the supplied M10-M **5.26.35.51** firmware, Leica's operating instructions, four paired DNGs and camera JPEGs made on **2.12.8.0**, and the **0.2.4** phone writer. The four pairs establish a reference for Standard contrast. Matching them starts with genuine Leica sensor data. The remaining camera-to-camera comparison starts with the same scene photographed by the Leica and the phone. [Firmware provenance](firmware.json) · [Reference file hashes](reference-pairs.json) · [Original sample gallery](https://www.photographyblog.com/reviews/leica_m10_monochrom_review)
+
+## What the physical camera offers
+
+| Feature | Physical M10 Monochrom options | Relevance to the port |
+| --- | --- | --- |
+| Sensor and files | Full-frame monochrome CMOS without a colour filter array or optical low-pass filter. Losslessly compressed 14-bit DNG, 8-bit sRGB JPEG, or both. DNG alone is the factory setting. | A colour subject already has a single brightness in the Leica RAW. Calibrate the phone at this stage, before applying contrast. |
+| Image size | DNG default crop 7864 × 5200. JPEG Large 7840 × 5184, Medium 5472 × 3648, Small 2976 × 1984. JPEG size is independent of the DNG. | Use the phone's actual native capture dimensions. The tested 15 Ultra 1× stream delivers 4096 × 3072. |
+| Contrast | Low, Standard, High. Factory setting Standard. | Three recovered firmware curves. Standard has same-shot physical JPEG evidence. |
+| Sharpness | Low, Standard, High. Factory setting Standard. Independent of contrast. | Two ISO-dependent edge-processing stages are identifiable. Measure how each setting changes a real edge. |
+| Toning | Neutral with strength Off (factory). Sepia, Blue and Selenium each offer Weak and Strong. | Seven distinct firmware records. The intensity and colour of each tone across shadows, midtones and highlights still need a measured reference. |
+| Meter and exposure | Rangefinder uses predominantly centre-weighted metering from light reflected by the shutter. Live View offers sensor-based Spot, Centre-weighted and Multi-field. Aperture priority (A), manual exposure (M), exposure lock in A and ±3 EV compensation in third stops. | The phone viewfinder is closest to Leica Live View. Compare where each meter places a face, a grey card and a backlit window before attributing brightness differences to the curve. |
+| ISO and shutter | Manual ISO 160–100,000. Auto ISO starts at 200, with a user-set ceiling (factory 3200). Slowest-speed rules include 1/f, 1/(2f), 1/(4f) and fixed limits from 1/500 to 1/2 s. Mechanical shutter up to 1/4000 s and long exposures up to 16 minutes, depending on ISO. B and timed T operation. | Record actual ISO, exposure time, lens and light level. The body can take a dark frame on long, high-ISO exposures. The phone research uses one scene exposure per image. |
+| Focus and exposure preview | Manual rangefinder focus, Live View magnification and focus peaking. Exposure simulation can follow the shutter half-press or continuously show the selected exposure with Hold. | Hold is the useful reference for a phone with a continuously rendered viewfinder. Tap autofocus is a phone control. |
+| Live View aids | Brightness histogram, adjustable highlight and shadow clipping warnings, horizon level, 3 × 3 and 6 × 4 grids. The histogram tracks the displayed brightness. | Check preview, histogram and clipping against the selected JPEG rendering. Independently report where the RAW saturates. |
+| Drive | Single, continuous Low (~2.5 fps) or High (~4.5 fps), interval shooting, 2 s or 12 s self-timer, and 3- or 5-frame exposure bracketing. | Each bracket frame has its own exposure. Record these as capture behaviours distinct from the processing of any one frame. |
+| Lens, perspective and flash | Coded M lens detection or manual lens choice, adapted R lenses, optional Perspective Control. With correction active the JPEG is cropped and corrected while the full DNG retains geometry instructions. The body supports TTL flash, curtain choice, flash compensation and 1/180 s sync. | Use the actual phone lens metadata. Establish native framing and shading before studying optional correction. The supplied release adds the Summicron-M 66 f/2 profile. |
+| Operation and review | User profiles and Favourites, customisable thumbwheel, instant review, zoom and marking favourites, file numbering, Leica FOTOS transfer and accessory functions such as Visoflex GPS. | These belong in the body inventory. They have a separate decision from matching the sensor and rendering. |
+
+The image menus are on pp. 60–61. The manual also covers focus and exposure in Picture Mode, review and user profiles in the following chapters, and lists the menu by function near the back. Leica's technical data gives the unambiguous pixel dimensions for all three JPEG sizes. [Leica instructions](https://leica-camera.com/sites/default/files/pm-74236-Leica-M10-Monochrom_Instructions_en.pdf#page=60) · [Technical data](https://leica-camera.com/sites/default/files/pm-55423-20050__M10Mono_technData_en.pdf) · [Perspective Control supplement, pp. 4–6](https://leica-camera.com/sites/default/files/EN_Installation%20Instructions%20M%20FW-UPD%20LPC_0.pdf#page=5) · [5.26.35.51 release notes](https://leica-camera.com/sites/default/files/EN_-xx.26.35.51--M-Family-Release-Note.pdf)
+
+## How contrast changes the picture
+
+![Measured Low, Standard and High contrast curves, with linear Leica RAW input on the horizontal axis and rendered JPEG grey on the vertical axis](contrast-curves.png)
+
+Each curve has 32,768 entries and a 14-bit output. The table gives the resulting 8-bit grey for a few exact inputs. Percentages refer to the reference DNG white code of 15,000. An input at 18% here is a numerical example, independent of how a meter would expose an 18% grey card. [Curve hashes, records and endpoints](firmware.json) · [Reconstruction and physical comparison](README.md)
+
+| Leica linear input | Low | Standard | High |
+| --- | ---: | ---: | ---: |
+| 0 | 0 | 0 | 0 |
+| 150 (1%) | 36 | 17 | 9 |
+| 750 (5%) | 86 | 63 | 47 |
+| 2700 (18%) | 157 | 165 | 175 |
+| 7500 (50%) | 221 | 234 | 252 |
+| 11,250 (75%) | 244 | 251 | 255 |
+| 15,000 (100%) | 255 | 255 | 255 |
+| First input at exact 14-bit output white | 13,869 | 12,399 | 8,331 |
+
+Low lifts the deepest shadows and retains the longest measurable highlight range of the three JPEG curves. High darkens the shadows, raises the midtones and reaches white first. These describe global tone. Edge contrast, noise and a coloured subject's original RAW brightness also influence how the picture looks.
+
+## What the firmware says about toning and sharpness
+
+IMG-System builds the hue and strength key, looks up B2Y record type `0x18` at `0x421535E6` and passes the result to the hardware setup routine at `0x4215360A`. Two signed words are packed into the upper and lower halves of register `0x2002115C`. The six active records are byte-identical outside these two words. Off also changes eight other words. [Reproducible firmware trace](../tools/trace_gamma.py)
+
+| Toning | Record | Word at +0x70 | Word at +0x74 |
+| --- | ---: | ---: | ---: |
+| Off | 36 | 0 | 0 |
+| Sepia Weak | 37 | +180 | −240 |
+| Sepia Strong | 38 | +384 | −640 |
+| Blue Weak | 39 | −128 | +312 |
+| Blue Strong | 40 | −256 | +450 |
+| Selenium Weak | 41 | 0 | +128 |
+| Selenium Strong | 42 | 0 | +384 |
+
+The trace establishes which settings drive the colour-difference block. Converting those signed numbers to final sRGB requires its scaling, channel convention and clamping. A single neutral ramp photographed with all seven settings would show how each colour varies with brightness.
+
+The high-frequency edge selector requests type `0x0F` at `0x42153BFA`. The low-frequency selector requests `0x10` at `0x42153ED2`. The latter has a different still payload for each of the three sharpness settings at every one of its 33 ISO keys. At a given ISO, the three normal Live View settings share the same payload for each stage. The menu and sensor operate over the ISO range above. The wider range of calibration table keys is an internal implementation detail. Slanted edges and flat patches at several ISOs will let us measure halo width, overshoot and noise independently of contrast. [Existing table inventory](README.md#jpeg-sharpness)
+
+## What a real Leica DNG gives an editor
+
+All four physical-camera files have the following structure. The editable plane and the largest embedded preview can each fill a screen.
+
+| Part of the DNG | Observed in all four files |
+| --- | --- |
+| Editable image | One linear channel (`PhotometricInterpretation=LinearRaw`, `SamplesPerPixel=1`), with no CFA pattern. Stored as 7872 × 5208 samples in a 16-bit container. Black 0, white 15,000. Default crop starts at (4, 4) and is 7864 × 5200. |
+| Default development metadata | DNG 1.4, backward version 1.3, baseline exposure 0 EV, profile name `LEICA M10`. The 3 × 2 × 1 look table is identity at every entry. IFD0 has no `ProfileToneCurve`, extra camera profiles, colour matrices 1/2 or `AsShotNeutral`. |
+| Rendered previews | Three embedded JPEGs at 7840 × 5184, 1440 × 960 and 160 × 120. The largest already carries the finished camera appearance. |
+
+The comparison uses the largest embedded preview, the Standard firmware rendering of the linear samples, and a fresh default development of the same DNG with rawpy 0.28.0 / LibRaw 0.22.2. The reference in every error column is the separate, same-shot camera JPEG. Errors below are mean absolute differences **between 32 × 32 block averages** on a 0–255 grey scale. Different decoders or editor settings can give other results. This comparison measures regional tone. [DNG measurements and file tags](dng-rendering-results.json) · [Measurement code](../tools/audit_dng_rendering.py) · [Firmware renderer results](pair-results.json)
+
+| DNG / JPEG | ISO | Embedded preview error | Firmware Standard error | LibRaw default error | Distinct highlight codes¹ | Pixels in that range¹ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 01 / 04 | 3200 | 0.1001 | 0.2438 | 8.1073 | 2601 | 34,343 |
+| 02 / 16 | 160 | 0.0504 | 0.3842 | 9.9996 | 2601 | 348,838 |
+| 03 / 18 | 160 | 0.0481 | 0.3690 | 25.6857 | 85 | 88 |
+| 16 / 33 | 160 | 0.0419 | 0.2558 | 7.6839 | 2601 | 127,290 |
+
+¹ Counts include input 12,399 and exclude 15,000, within the registered 7840 × 5184 JPEG window starting at RAW pixel (2, 2). This is the independently measured JPEG alignment. The DNG's declared default crop has separate dimensions and origin. In pair 02 / 16, all 2,601 distinct input values from 12,399 through 14,999 fall on the Standard curve's white plateau. Burning that display curve into an editable image would throw away those distinctions.
+
+## What the Xiaomi saves today
+
+Version 0.2.4 writes the phone's Bayer samples and Camera2 capture metadata to DNG through Android's `DngCreator`. Its M10M renderer normalises the sites, reconstructs the phone image with effective low-frequency weights of 25% red, 50% green and 25% blue, then applies the selected firmware curve to the preview and JPEG. The DNG writer does not receive that monochrome plane, the curve or the finished preview. [DNG and JPEG writer](../photon/app/src/handset/java/com/particlesdevs/photoncamera/m10m/ShotWriter.java) · [Reconstruction](../photon/full/cpp/bayer_luma.cpp)
+
+If that mix gives two materials the same grey value, every global contrast curve will still map them to the same output. This matters for skin against a warm background, red fabric or foliage. Sepia, Blue and Selenium add colour to the rendered image after the camera has measured brightness. A physical filter on the lens changes the light that reaches the sensor and belongs in the capture record.
+
+A separate Xiaomi 15 Ultra 1× DNG from the M10-R project verifies the sensor input example at 4096 × 3072 with an RGGB mosaic, black levels of 64, white 1023 and colour metadata. An M10M 0.2.2 emulator export from the Android writer contained a Bayer plane and no preview subimage. The 0.2.4 handset evidence is the capture log and shared images. An original DNG from that handset build would let us inspect its exact file tags. [Xiaomi field evidence and source provenance](../photon/full/README.md#xiaomi-15-ultra-field-result-and-renderer-reference)
+
+## Research sequence
+
+1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
+2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
+3. **Test an editable M10M-style DNG on the desktop.** Use one phone RAW to derive a high-bit-depth, single-channel linear image at the phone's native dimensions. Record the actual phone, lens, exposure, black and white levels, crop, orientation and processing provenance. Keep the source Bayer file available for reprocessing. Embed a full-size rendered preview with the selected JPEG settings. Verify RAW values above JPEG white survive an exposure reduction, and that changes to JPEG contrast, toning or sharpness leave the linear samples intact.
+4. **Compare the opening look and editing behaviour.** First compare the phone and Leica DNGs in the same editor and version, with the same import settings and a matched scene. Check the initial rendering, then apply identical exposure and highlight edits. Compare the gallery preview and JPEG separately. Repeat in Lightroom or Adobe Camera Raw and an independent reader. If a default profile or reversible recipe is needed, test whether each reader honours it before choosing an encoding. Adobe specifies `ProfileToneCurve` as an optional starting curve in linear-gamma coordinates. A direct copy of the camera's JPEG table into that tag has no validation here. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+
+The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
+
+### Reproduce the measurements
+
+The existing comparison command verifies the eight original file hashes. The DNG audit reads the embedded preview and separately decodes the editable plane. The firmware trace accepts the original update or its verified decoded image.
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 -m pip install 'capstone>=5,<6'
+python3 tools/extract_curves.py /path/to/M10-M-5.26.35.51-Customer.FW build/curves
+make host
+python3 tools/compare_pairs.py build/reference-pairs --download > build/measured-pairs.json
+python3 tools/audit_dng_rendering.py build/reference-pairs > build/dng-rendering.json
+python3 tools/trace_gamma.py /path/to/M10-M-5.26.35.51-Customer.FW --stage toning
+python3 tools/trace_gamma.py /path/to/M10-M-5.26.35.51-Customer.FW --stage sharpness
+```

@@ -1,5 +1,7 @@
 # M10 Monochrom rendering evidence
 
+The device and DNG study connects these firmware records to the physical camera's controls, its embedded preview and the RAW values available to an editor. It includes the toning-register trace and the camera-to-camera calibration work still needed. [Device features, curves and editable DNG research](m10m-device-and-dng.md)
+
 ## What the firmware selects
 
 The supplied M10-M 5.26.35.51 update and Leica's downloadable copy have SHA-256 `ddff1ae142e74b45a539dc689d1ae0ddf930448747d7314223c05559d6553efd`. Both the existing M10-R unpacker and this project's decoder produced the same 130,998,114-byte image from the eight COMP chunks. Its directory contains 108 sections. Section 80, `IMG Calibration Data/data/calib/B2Y.bin`, contains 142 calibration records. The extractor resolves the contrast keys by name. [Firmware hashes and record offsets](firmware.json) · [M10-R decoder used for cross-checking](https://github.com/mwilliams455/M10rCamera/blob/c4230e7a33fa7317bbf77ccf95c1d55c92739863/tools/m10r_unpack.py)
