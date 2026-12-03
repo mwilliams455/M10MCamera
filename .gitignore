@@ -1,0 +1,8 @@
+/build/
+__pycache__/
+*.FW
+*.bin
+*.u16le
+*.dng
+*.DNG
+*.class
