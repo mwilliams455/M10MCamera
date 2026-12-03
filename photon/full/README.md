@@ -1,10 +1,10 @@
-# M10M on PhotonCamera 0.2.3
+# M10M on PhotonCamera 0.2.4
 
 M10M is a shooting mode in Photon's camera screen. It uses the same PhotonCamera revision as the full M10-R 1.60 build. Photon opens the selected camera and controls focus and exposure. M10M adds a RAW16 output to that session and uses sensor timestamps to match RAW pixels to the exposure metadata. Both the viewfinder and JPEG use the selected Leica firmware curve. [PhotonCamera source revision](https://github.com/eszdman/PhotonCamera/tree/4ee108e169496f429c0afa0cc33e57bb6b2ec724)
 
 ## Take a photo
 
-1. Install the APK on Android 10 or later and open **M10M Camera**. It uses the same package and signing certificate as 0.2.2 and installs alongside the M9 camera. On first launch, follow Photon's permission prompts and select **Use this folder** when Android opens **DCIM**.
+1. Install the APK on Android 10 or later and open **M10M Camera**. It uses the same package and signing certificate as 0.2.3 and installs alongside the M9 camera. On first launch, follow Photon's permission prompts and select **Use this folder** when Android opens **DCIM**.
 2. Select **M10M** in Photon's shooting-mode strip. Select a rear lens that exposes Bayer RAW. Tap **Contrast** in the viewfinder to choose **Low**, **Standard** or **High**.
 3. Use the ordinary Photon shutter. The JPEG and source DNG appear in **DCIM/M10M**. **Download/M10M** holds a JSON file with the same filename stem, lens, exposure, selected curve and measurements.
 
@@ -22,7 +22,7 @@ python3 tools/extract_curves.py /path/to/M10-M-5.26.35.51-Customer.FW build/curv
 make test
 python3 tools/prepare_full_photon.py build/PhotonCamera
 (cd build/PhotonCamera && bash gradlew :app:assembleDebug)
-apk=build/PhotonCamera/app/build/outputs/apk/debug/M10M_PhotonCamera_0.2.3-debug.apk
+apk=build/PhotonCamera/app/build/outputs/apk/debug/M10M_PhotonCamera_0.2.4-debug.apk
 python3 tools/verify_photon_apk.py "$apk" --build-tools "$ANDROID_HOME/build-tools/35.0.0"
 adb install -r "$apk"
 ```
@@ -34,6 +34,16 @@ The APK verifier checks the Android package, launcher, version, signature, ZIP a
 ```sh
 python3 tools/check_handset_shot.py /path/to/shot.dng /path/to/shot.jpg /path/to/shot.json
 ```
+
+## 0.2.4 tap to focus
+
+In the 0.2.3 phone recording, the focus circle appeared over the foreground subject and the RAW scene froze. In a patch of the doorway away from the circle, there were 29 visible updates between 3.5 and 4.5 seconds. From 5.5 to 9.5 seconds there were none at the same threshold. The camera controls continued to respond. Measuring physical lens travel requires camera metadata.
+
+Photon used the Camera2 request tag for each tap's autofocus acknowledgements. Replacing M10M's tag also removed the stream identity needed to pair RAW pixels with exposure metadata. Version 0.2.4 gives each submitted request an immutable record of the active stream, shutter and tap. Later taps preserve a pending shot. Earlier frames keep their original tap identity. Tap and shutter changes run on the camera handler.
+
+The focus circle uses the viewfinder's on-screen origin. The metering point uses the inverse of the transform that draws the RAW, including its fitted size and rotation. Where the camera supplies them, the shot JSON records the requested and reported AF regions as x, y, width, height and weight, along with AF mode, AF state and lens focus distance in dioptres.
+
+The request regression exercises Photon's single-tag builder with cancellation, repeating preview, autofocus start, shutter, re-tap and a second shot. It checks both RAW delivery and autofocus identity for each previously built request, including a late result from a replaced stream. The 20 existing Photon tap geometry and autofocus tests also passed. The signed 0.2.4 APK has version code 6 and SHA-256 `f8363a588286413fb336479713090bc14f65e463da8dc526a952c34121236c00`.
 
 ## 0.2.3 viewfinder speckle
 

@@ -97,24 +97,29 @@ public final class PhotonM10M implements RawCamera.Listener {
         });
     }
 
-    private static final class Tag {
-        final PhotonM10M stream;
-        final Object shutter;
-        Tag(PhotonM10M stream, Object shutter) { this.stream = stream; this.shutter = shutter; }
-    }
     public void targetRawAndPreview(CaptureRequest.Builder builder, Object shutter) {
         builder.addTarget(processedPreview);
         builder.addTarget(output);
-        builder.setTag(new Tag(this, shutter));
+        builder.setTag(M10MRequestTag.paired(this, shutter, builder.build().getTag()));
+    }
+
+    public static Object tagFocusRequest(CaptureRequest.Builder builder, int generation) {
+        Object current = builder.build().getTag();
+        if (current instanceof M10MRequestTag) {
+            M10MRequestTag tap = ((M10MRequestTag) current).nextTap();
+            builder.setTag(tap);
+            return tap.focus;
+        }
+        builder.setTag(generation);
+        return generation;
     }
     public void useDefaultPixelMode(CaptureRequest.Builder builder) {
         if (canSelectPixelMode) builder.set(CaptureRequest.SENSOR_PIXEL_MODE, CaptureRequest.SENSOR_PIXEL_MODE_DEFAULT);
     }
     public void result(CaptureRequest request, TotalCaptureResult metadata) {
         Object value = request.getTag();
-        if (!closed && value instanceof Tag && ((Tag) value).stream == this) {
-            // Only targetRawAndPreview creates this tag, after it adds both outputs.
-            raw.acceptResult(request, ((Tag) value).shutter, metadata, true);
+        if (!closed && value instanceof M10MRequestTag && ((M10MRequestTag) value).stream == this) {
+            raw.acceptResult(request, ((M10MRequestTag) value).shutter, metadata, true);
         }
     }
 

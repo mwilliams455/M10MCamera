@@ -4,8 +4,10 @@ import android.content.ContentProviderOperation;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.graphics.Bitmap;
+import android.hardware.camera2.CaptureRequest;
 import android.hardware.camera2.CaptureResult;
 import android.hardware.camera2.DngCreator;
+import android.hardware.camera2.params.MeteringRectangle;
 import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
@@ -49,6 +51,16 @@ final class ShotWriter {
         OutputStream stream = resolver.openOutputStream(uri, "w");
         if (stream == null) throw new IOException("Cannot open capture output");
         return stream;
+    }
+
+    private static JSONArray afRegions(MeteringRectangle[] regions) throws org.json.JSONException {
+        if (regions == null) return null;
+        JSONArray list = new JSONArray();
+        for (MeteringRectangle region : regions) {
+            list.put(new JSONArray(new int[]{region.getX(), region.getY(), region.getWidth(),
+                    region.getHeight(), region.getMeteringWeight()}));
+        }
+        return list;
     }
 
     String save(RawFrame frame, RawLens lens, String activeId, M10MToneCurve.Contrast contrast,
@@ -110,6 +122,13 @@ final class ShotWriter {
             info.put("iso", frame.result.get(CaptureResult.SENSOR_SENSITIVITY));
             info.put("exposureNs", frame.result.get(CaptureResult.SENSOR_EXPOSURE_TIME));
             info.put("focalLengthMm", frame.result.get(CaptureResult.LENS_FOCAL_LENGTH));
+            info.put("afMode", frame.result.get(CaptureResult.CONTROL_AF_MODE));
+            info.put("afState", frame.result.get(CaptureResult.CONTROL_AF_STATE));
+            Float focus = frame.result.get(CaptureResult.LENS_FOCUS_DISTANCE);
+            if (focus != null && Float.isFinite(focus)) info.put("lensFocusDistanceDiopters", (double) focus);
+            CaptureRequest request = frame.result.getRequest();
+            if (request != null) info.put("requestedAfRegionsXYWHWeight", afRegions(request.get(CaptureRequest.CONTROL_AF_REGIONS)));
+            info.put("reportedAfRegionsXYWHWeight", afRegions(frame.result.get(CaptureResult.CONTROL_AF_REGIONS)));
             try (OutputStream stream = output(json)) { stream.write(info.toString(2).getBytes(StandardCharsets.UTF_8)); }
             ArrayList<ContentProviderOperation> publish = new ArrayList<>();
             for (Uri item : created) publish.add(ContentProviderOperation.newUpdate(item)

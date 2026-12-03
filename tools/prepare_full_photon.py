@@ -57,6 +57,9 @@ def main():
                 shutil.copyfile(f, dest / f.name)
         for name in ["RawCamera.java", "RawFrame.java", "RawLens.java", "ShotWriter.java"]:
             shutil.copyfile(ROOT / "photon/app/src/handset/java" / PACKAGE / name, dest / name)
+        android_test = stage / "app/src/test/java" / PACKAGE / "M10MFocusRequestTest.java"
+        android_test.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / "tests" / android_test.name, android_test)
         assets = main / "assets/m10m"
         assets.mkdir()
         for name, record in json.loads((ROOT / "research/firmware.json").read_text())["curves"].items():
