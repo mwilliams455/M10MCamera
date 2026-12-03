@@ -27,6 +27,7 @@ public final class HandsetActivity extends Activity implements RawCamera.Listene
     private final EnumMap<M10MToneCurve.Contrast, M10MToneCurve> curves = new EnumMap<>(M10MToneCurve.Contrast.class);
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService writer = Executors.newSingleThreadExecutor();
+    private final ExecutorService previewWorker = Executors.newSingleThreadExecutor();
     private final HandlerThread cameraThread = new HandlerThread("M10M camera");
     private Handler worker;
     private CameraManager manager;
@@ -174,7 +175,8 @@ public final class HandsetActivity extends Activity implements RawCamera.Listene
         RawLens lens = lenses.get(index);
         lensButton.setText(lens.label);
         message.setText("Opening RAW " + lens.size.getWidth() + " × " + lens.size.getHeight() + "…");
-        camera = new RawCamera(manager, lens, worker, ui, writer, new ShotWriter(getContentResolver()), this, curves, contrast);
+        camera = new RawCamera(manager, lens, worker, ui, previewWorker, writer, new ShotWriter(getContentResolver()),
+                this, curves, contrast);
         worker.post(camera::start);
     }
     private int displayAngle(RawLens lens) {
@@ -202,7 +204,7 @@ public final class HandsetActivity extends Activity implements RawCamera.Listene
         super.onPause();
     }
     @Override public void onDestroy() {
-        worker.post(() -> { writer.shutdown(); cameraThread.quitSafely(); });
+        worker.post(() -> { previewWorker.shutdown(); writer.shutdown(); cameraThread.quitSafely(); });
         super.onDestroy();
     }
     private final class Finder extends View {

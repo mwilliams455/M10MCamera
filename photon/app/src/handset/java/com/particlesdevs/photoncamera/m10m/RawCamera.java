@@ -16,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** All Camera2 state and Image ownership live on the camera handler. */
+/** The handler pairs metadata and pixels, then lends at most one live Image to the preview worker. */
 final class RawCamera {
     interface Listener {
         void preview(RawCamera source, Bitmap bitmap);
@@ -37,7 +37,7 @@ final class RawCamera {
     private final CameraManager manager;
     final RawLens lens;
     private final Handler handler, ui;
-    private final ExecutorService writer;
+    private final ExecutorService previewWorker, writer;
     private final ShotWriter files;
     private final Listener listener;
     private final EnumMap<M10MToneCurve.Contrast, M10MToneCurve> curves;
@@ -50,12 +50,14 @@ final class RawCamera {
     private Shot pending;
     private boolean ready, saving, closed;
     private long lastPreview;
+    private long taggedResults, matchedFrames, lastImageTime, lastResultTime;
     volatile M10MToneCurve.Contrast contrast;
 
-    RawCamera(CameraManager manager, RawLens lens, Handler handler, Handler ui, ExecutorService writer,
+    RawCamera(CameraManager manager, RawLens lens, Handler handler, Handler ui, ExecutorService previewWorker, ExecutorService writer,
               ShotWriter files, Listener listener, EnumMap<M10MToneCurve.Contrast, M10MToneCurve> curves,
               M10MToneCurve.Contrast contrast) {
-        this.manager = manager; this.lens = lens; this.handler = handler; this.ui = ui; this.writer = writer;
+        this.manager = manager; this.lens = lens; this.handler = handler; this.ui = ui;
+        this.previewWorker = previewWorker; this.writer = writer;
         this.files = files; this.listener = listener; this.curves = curves; this.contrast = contrast;
     }
 
@@ -123,9 +125,20 @@ final class RawCamera {
         Shot shot = new Shot(selection, rotation);
         pending = shot;
         status("Capturing…", false);
+        taggedResults = 0;
+        long atShutter = matchedFrames;
         try {
-            session.capture(request(shot), captures, handler);
-            handler.postDelayed(() -> { if (pending == shot) captureError("Timed out waiting for the shutter frame"); }, 12000);
+            // A new repeating request fences out pre-tap/in-flight frames on every sensor clock.
+            // Any one of its matched exposures can satisfy the shutter if the reader dropped an earlier one.
+            session.setRepeatingRequest(request(shot), captures, handler);
+            handler.postDelayed(() -> {
+                if (pending == shot) {
+                    Log.w("M10M", "Shutter timeout on " + lens.label + ", tagged results " + taggedResults
+                            + ", matched frames " + (matchedFrames - atShutter) + ", last RAW/result ns "
+                            + lastImageTime + "/" + lastResultTime);
+                    captureError("Timed out waiting for a new RAW exposure");
+                }
+            }, 30000);
         } catch (CameraAccessException | RuntimeException e) { captureError(message(e)); }
     }
 
@@ -133,12 +146,11 @@ final class RawCamera {
         @Override public void onCaptureCompleted(CameraCaptureSession s, CaptureRequest r, TotalCaptureResult total) {
             if (closed) return;
             Shot shot = (Shot) r.getTag();
+            if (shot != null && shot == pending) taggedResults++;
             CaptureResult result = lens.physicalId == null ? total : total.getPhysicalCameraResults().get(lens.physicalId);
             Long time = result == null ? null : result.get(CaptureResult.SENSOR_TIMESTAMP);
-            if (time == null) {
-                if (shot != null && pending == shot) captureError("Camera omitted RAW capture metadata");
-                return;
-            }
+            if (time == null) return;
+            lastResultTime = time;
             Metadata meta = new Metadata(result, total.get(CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID), shot);
             Image image = images.remove(time);
             if (image != null) process(image, meta);
@@ -148,42 +160,39 @@ final class RawCamera {
             }
         }
         @Override public void onCaptureFailed(CameraCaptureSession s, CaptureRequest r, CaptureFailure failure) {
-            if (!closed && pending != null && r.getTag() == pending) captureError("Sensor capture failed");
+            if (!closed && pending != null && r.getTag() == pending)
+                Log.w("M10M", "Dropped shutter exposure " + failure.getFrameNumber() + " on " + lens.label);
         }
     };
 
     private void readImages(ImageReader source) {
         if (closed) return;
         try {
-            Image image;
-            while (!closed && (image = source.acquireNextImage()) != null) {
-                long time = image.getTimestamp();
-                Metadata meta = results.remove(time);
-                if (meta != null) process(image, meta);
-                else {
-                    Image previous = images.put(time, image);
-                    if (previous != null) previous.close();
-                    while (images.size() > 3) images.remove(images.keySet().iterator().next()).close();
-                }
+            // Leave the camera handler available for result and shutter callbacks during heavy RAW delivery.
+            Image image = source.acquireLatestImage();
+            if (image == null) return;
+            long time = image.getTimestamp();
+            lastImageTime = time;
+            Metadata meta = results.remove(time);
+            if (meta != null) process(image, meta);
+            else {
+                Image previous = images.put(time, image);
+                if (previous != null) previous.close();
+                // With one image rendering, keeping at most two unmatched leaves two slots for acquireLatestImage.
+                while (images.size() > 2) images.remove(images.keySet().iterator().next()).close();
             }
         } catch (RuntimeException e) { fail(message(e)); }
     }
 
     private void process(Image image, Metadata meta) {
         boolean still = meta.shot != null && meta.shot == pending;
-        try (Image owned = image) {
+        matchedFrames++;
+        boolean passedToPreview = false;
+        try {
             long now = SystemClock.elapsedRealtime();
             boolean preview = !previewPosted.get() && (now - lastPreview >= 120 || !ready);
             if (!still && !preview) return;
-            RawFrame frame = new RawFrame(owned, lens.cc, meta.result);
-            if (preview) {
-                int tiles = Math.max(frame.crop.width(), frame.crop.height()) / 2;
-                Bitmap bitmap = frame.render(curves.get(still ? meta.shot.contrast : contrast), Math.max(1, (tiles + 639) / 640));
-                lastPreview = now;
-                previewPosted.set(true);
-                ui.post(() -> { try { listener.preview(this, bitmap); } finally { previewPosted.set(false); } });
-                if (!ready) { ready = true; status("Ready", true); }
-            }
+            RawFrame frame = new RawFrame(image, lens.cc, meta.result);
             if (still) {
                 RawFrame copy = frame.detached();
                 int rowStride = frame.rowStride, pixelStride = frame.pixelStride;
@@ -204,9 +213,37 @@ final class RawCamera {
                     handler.post(() -> { saving = false; if (!closed) status(outcome, ready); });
                 });
             }
+            if (preview) {
+                lastPreview = now;
+                previewPosted.set(true);
+                M10MToneCurve.Contrast selected = still ? meta.shot.contrast : contrast;
+                previewWorker.execute(() -> renderPreview(image, frame, selected));
+                passedToPreview = true;
+            }
         } catch (RuntimeException e) {
             if (still) { saving = false; captureError(message(e)); }
             else fail(message(e));
+        } finally {
+            if (!passedToPreview) image.close();
+        }
+    }
+
+    private void renderPreview(Image image, RawFrame frame, M10MToneCurve.Contrast selected) {
+        try (Image owned = image) {
+            int tiles = Math.max(frame.crop.width(), frame.crop.height()) / 2;
+            Bitmap bitmap = frame.render(curves.get(selected), Math.max(1, (tiles + 639) / 640));
+            ui.post(() -> {
+                try {
+                    if (selected == contrast) listener.preview(this, bitmap);
+                    else bitmap.recycle();
+                } finally { previewPosted.set(false); }
+            });
+            handler.post(() -> {
+                if (!closed && !ready) { ready = true; status("Ready", true); }
+            });
+        } catch (RuntimeException e) {
+            previewPosted.set(false);
+            handler.post(() -> fail(message(e)));
         }
     }
 
@@ -229,6 +266,9 @@ final class RawCamera {
         for (Image image : images.values()) image.close();
         images.clear();
         results.clear();
-        if (reader != null) reader.close();
+        if (reader != null) {
+            reader.setOnImageAvailableListener(null, null);
+            previewWorker.execute(reader::close);
+        }
     }
 }

@@ -10,7 +10,7 @@ This standalone PhotonCamera port test installs as `com.m10mproject.m10mcam.phot
 
 ## What a shutter press records
 
-The viewfinder and shutter each use the same Camera2 request settings with phone autoexposure and supported continuous autofocus. A shutter press tags a single sensor exposure and pairs its RAW16 image with its own capture metadata by sensor timestamp. Exposure can move between successive frames. Preview samples complete Bayer tiles at a lower spatial resolution. The shutter uses every complete tile inside the active crop.
+The viewfinder and shutter use the same Camera2 request settings with phone autoexposure and supported continuous autofocus. A shutter press places a fresh tag on the repeating RAW request. The first exposure with that tag whose RAW16 pixels and capture metadata match by sensor timestamp supplies the entire shot. This also handles a dropped frame in a busy preview. Exposure can move between successive frames. Preview samples complete Bayer tiles at a lower spatial resolution. The shutter uses every complete tile inside the active crop.
 
 Each 2 × 2 tile gives one grey pixel. With a 12 MP visible RAW frame, the JPEG is about 3 MP. Equal per-site weights give red and blue 25% each and the two greens 50% together. These are provisional phone weights. The input range uses the physical Leica reference white level of 15000. The firmware curve then maps the result to display grey. The DNG retains the phone's original Bayer data and colour metadata.
 
@@ -34,3 +34,15 @@ The verifier reads the saved DNG pixels, recomputes the four centre measurements
 ```sh
 python3 tools/check_handset_shot.py /path/to/shot.dng /path/to/shot.jpg /path/to/shot.json
 ```
+
+## Android capture verification
+
+The signed 0.1.0 APK was installed on an Android 11 emulator exposing a rear Camera2 RGGB sensor. The APK pulled back from Android was byte-identical to the delivered file. Each of the three radio selections produced a 1856 × 1392 DNG, a 928 × 696 neutral JPEG and a matching JSON file through the on-screen shutter. All four centre-site means and clipping fractions matched the saved RAW for every shot. JPEG and DNG orientation agreed.
+
+| Contrast | Mean absolute difference from desktop RAW render (0–255) | 99th percentile |
+| --- | ---: | ---: |
+| Low | 0.3116 | 2 |
+| Standard | 0.2742 | 2 |
+| High | 0.3050 | 3 |
+
+APK SHA-256 `5a251d1947f6fabc0bd548aa900dd5a0c16c8249104df33050272a7fd54c8efb`. Two clean Android builds produced this digest. Physical Xiaomi calibration remains open.
