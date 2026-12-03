@@ -44,6 +44,61 @@ struct Levels {
     }
 };
 
+// Each Bayer tile has one red, two green and one blue site. Normalising the four sites
+// separately gives the same low-frequency RGB weights as the full reconstruction.
+void addTileRow(const BayerFrame& f, const Levels& levels, const uint8_t* upper,
+                const uint8_t* lower, int pixelStride, int coveredRows, const uint8_t* curve,
+                uint64_t* columns) {
+    auto tile = [&](size_t left, size_t right) {
+        int sum = levels.sample(upper, left, 0) + levels.sample(upper, right, 1)
+                + levels.sample(lower, left, 2) + levels.sample(lower, right, 3);
+        return curve[(sum + 8) / 16];
+    };
+    for (int i = 0; i < f.width / 2; ++i) {
+        size_t x = size_t(2 * i) * pixelStride;
+        columns[i] += coveredRows * tile(x, x + pixelStride);
+    }
+    if (f.width % 2) {
+        size_t x = size_t(f.width - 1) * pixelStride;
+        columns[f.width / 2] += coveredRows * tile(x, x - pixelStride);
+    }
+}
+
+void renderPreview(const BayerFrame& f, const Levels& levels, const uint8_t* curve, int step,
+                   uint32_t* output, int outWidth, int outHeight, size_t outputRowBytes) {
+    // Average in display space after applying the selected curve to each local tile.
+    // A single row of sums is enough, even for an odd crop or a box cutting across a tile.
+    std::vector<uint64_t> columns(f.width / 2 + f.width % 2);
+    const uint8_t* base = f.bytes + f.offset;
+    for (int row = 0; row < outHeight; ++row) {
+        int top = row * step, bottom = top + std::min(step, f.height - top);
+        std::fill(columns.begin(), columns.end(), 0);
+        for (int j = top / 2; j <= (bottom - 1) / 2; ++j) {
+            int y = 2 * j;
+            const uint8_t* upper = base + size_t(y) * f.rowStride;
+            const uint8_t* lower = base + size_t(y + 1 < f.height ? y + 1 : y - 1) * f.rowStride;
+            int rows = 2 - (y < top) - (y + 1 >= bottom);
+            if (f.pixelStride == 2)
+                addTileRow(f, levels, upper, lower, 2, rows, curve, columns.data());
+            else
+                addTileRow(f, levels, upper, lower, f.pixelStride, rows, curve, columns.data());
+        }
+        uint32_t* dest = output + size_t(row) * (outputRowBytes / sizeof(uint32_t));
+        for (int col = 0; col < outWidth; ++col) {
+            int left = col * step, right = left + std::min(step, f.width - left);
+            int first = left / 2, last = (right - 1) / 2;
+            uint64_t sum = 0;
+            for (int i = first; i <= last; ++i) sum += columns[i];
+            sum *= 2;
+            if (left % 2) sum -= columns[first];
+            if (right % 2) sum -= columns[last];
+            uint64_t area = uint64_t(right - left) * (bottom - top);
+            uint32_t gray = (sum + area / 2) / area;
+            dest[col] = 0xff000000u | (gray * 0x010101u);
+        }
+    }
+}
+
 }  // namespace
 
 void render(const BayerFrame& f, const uint8_t* curve, size_t curveSize, int step, uint32_t* output,
@@ -58,16 +113,18 @@ void render(const BayerFrame& f, const uint8_t* curve, size_t curveSize, int ste
         throw std::invalid_argument("Invalid Bayer buffer or output extent");
 
     const Levels levels(f);
+    if (step > 1) {
+        renderPreview(f, levels, curve, step, output, outWidth, outHeight, outputRowBytes);
+        return;
+    }
     const uint8_t* base = f.bytes + f.offset;
-    for (int row = 0; row < outHeight; ++row) {
-        const int y = std::min<int64_t>(int64_t(row) * step + step / 2, f.height - 1);
+    for (int y = 0; y < outHeight; ++y) {
         // Reflect the missing neighbour at an edge. Its colour is always preserved.
         const uint8_t* middle = base + size_t(y) * f.rowStride;
         const uint8_t* above = base + size_t(y == 0 ? 1 : y - 1) * f.rowStride;
         const uint8_t* below = base + size_t(y == f.height - 1 ? y - 1 : y + 1) * f.rowStride;
-        uint32_t* dest = output + size_t(row) * (outputRowBytes / sizeof(uint32_t));
-        for (int col = 0; col < outWidth; ++col) {
-            const int x = std::min<int64_t>(int64_t(col) * step + step / 2, f.width - 1);
+        uint32_t* dest = output + size_t(y) * (outputRowBytes / sizeof(uint32_t));
+        for (int x = 0; x < outWidth; ++x) {
             size_t center = size_t(x) * f.pixelStride;
             size_t left = size_t(x == 0 ? 1 : x - 1) * f.pixelStride;
             size_t right = size_t(x == f.width - 1 ? x - 1 : x + 1) * f.pixelStride;
@@ -85,7 +142,7 @@ void render(const BayerFrame& f, const uint8_t* curve, size_t curveSize, int ste
                         + levels.sample(below, left, p ^ 3) + levels.sample(below, right, p ^ 3);
                 coordinate = (4 * measured + 2 * cross + diagonal + 32) / 64;
             }
-            dest[col] = 0xff000000u | (uint32_t(curve[coordinate]) * 0x010101u);
+            dest[x] = 0xff000000u | (uint32_t(curve[coordinate]) * 0x010101u);
         }
     }
 }

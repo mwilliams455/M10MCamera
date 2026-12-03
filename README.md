@@ -1,6 +1,6 @@
 # Leica M10 Monochrom for PhotonCamera
 
-**M10M Camera 0.2.2** renders a monochrome JPEG at the visible dimensions of a single phone RAW frame. The Xiaomi 15 Ultra 1× stream yields **4096 × 3072 pixels (12.58 MP)**. The RAW viewfinder samples the same reconstruction and firmware curve as the JPEG. Each shot also saves its original Bayer DNG and sensor measurements. Low, Standard and High come from Leica M10 Monochrom firmware **5.26.35.51**. [Full PhotonCamera build and capture guide](photon/full/README.md)
+**M10M Camera 0.2.3** renders a monochrome JPEG at the visible dimensions of a single phone RAW frame. The Xiaomi 15 Ultra 1× stream yields **4096 × 3072 pixels (12.58 MP)** and a **1024 × 768** live view. Each viewfinder pixel averages the tone-mapped sensor tiles in its area. The JPEG resolves individual sensor positions. Each shot also saves its original Bayer DNG and sensor measurements. Low, Standard and High come from Leica M10 Monochrom firmware **5.26.35.51**. [Full PhotonCamera build and capture guide](photon/full/README.md)
 
 Version 0.1.0 was a 90,863-byte standalone Camera2 calibration app. It reused Photon's orientation helper. [Original calibration build](photon/HANDSET.md)
 

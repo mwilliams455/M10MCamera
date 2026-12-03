@@ -1,10 +1,10 @@
-# M10M on PhotonCamera 0.2.2
+# M10M on PhotonCamera 0.2.3
 
 M10M is a shooting mode in Photon's camera screen. It uses the same PhotonCamera revision as the full M10-R 1.60 build. Photon opens the selected camera and controls focus and exposure. M10M adds a RAW16 output to that session and uses sensor timestamps to match RAW pixels to the exposure metadata. Both the viewfinder and JPEG use the selected Leica firmware curve. [PhotonCamera source revision](https://github.com/eszdman/PhotonCamera/tree/4ee108e169496f429c0afa0cc33e57bb6b2ec724)
 
 ## Take a photo
 
-1. Install the APK on Android 10 or later and open **M10M Camera**. It uses the same package and signing certificate as 0.2.1 and installs alongside the M9 camera. On first launch, follow Photon's permission prompts and select **Use this folder** when Android opens **DCIM**.
+1. Install the APK on Android 10 or later and open **M10M Camera**. It uses the same package and signing certificate as 0.2.2 and installs alongside the M9 camera. On first launch, follow Photon's permission prompts and select **Use this folder** when Android opens **DCIM**.
 2. Select **M10M** in Photon's shooting-mode strip. Select a rear lens that exposes Bayer RAW. Tap **Contrast** in the viewfinder to choose **Low**, **Standard** or **High**.
 3. Use the ordinary Photon shutter. The JPEG and source DNG appear in **DCIM/M10M**. **Download/M10M** holds a JSON file with the same filename stem, lens, exposure, selected curve and measurements.
 
@@ -22,7 +22,7 @@ python3 tools/extract_curves.py /path/to/M10-M-5.26.35.51-Customer.FW build/curv
 make test
 python3 tools/prepare_full_photon.py build/PhotonCamera
 (cd build/PhotonCamera && bash gradlew :app:assembleDebug)
-apk=build/PhotonCamera/app/build/outputs/apk/debug/M10M_PhotonCamera_0.2.2-debug.apk
+apk=build/PhotonCamera/app/build/outputs/apk/debug/M10M_PhotonCamera_0.2.3-debug.apk
 python3 tools/verify_photon_apk.py "$apk" --build-tools "$ANDROID_HOME/build-tools/35.0.0"
 adb install -r "$apk"
 ```
@@ -34,6 +34,16 @@ The APK verifier checks the Android package, launcher, version, signature, ZIP a
 ```sh
 python3 tools/check_handset_shot.py /path/to/shot.dng /path/to/shot.jpg /path/to/shot.json
 ```
+
+## 0.2.3 viewfinder speckle
+
+In the 0.2.2 phone recording, the viewfinder updated about 30 times between 3 and 4 seconds. Fine detail on the carpet looked coarse even as the camera held still. At 1× the preview picked one reconstructed position in each 7 × 7 RAW area, then enlarged the resulting 586 × 439 image to fill the viewfinder. This sampling can turn small variations in the RAW into prominent moving speckles. The M9, Monochrom and M10-R apps draw their live views with GPU shaders on the camera preview texture. M10M builds its live image directly from the sensor buffer. [M9 camera texture measurements](https://github.com/mwilliams455/M9Camera_refresh/blob/1a341efe165565da6f33ab59543655740cabf886/docs/notes/M9_LIVEGL2F_FINDINGS.md) · [Monochrom preview integration](https://github.com/mwilliams455/M9Camera_refresh/tree/1a341efe165565da6f33ab59543655740cabf886/patches/monomerge1a) · [M10-R preview shader](https://github.com/mwilliams455/M10rCamera/blob/c4230e7a33fa7317bbf77ccf95c1d55c92739863/checkpoints/colourcache3h/overlay/app/src/main/assets/shaders/preview/main_fs.glsl)
+
+The new viewfinder uses every sensor site. It normalises each Bayer tile using the four site levels, applies the chosen Leica curve locally, and area-averages the resulting grey values. Partial tiles and partial output areas are weighted at the crop edges. On the 4096 × 3072 Xiaomi 15 Ultra 1× stream, each preview pixel covers a 4 × 4 area and the preview is 1024 × 768.
+
+On a recorded 15 Ultra RAW with Standard contrast, 97.7% of the 1024 × 768 preview pixels were within one grey level of the full still averaged to the same size (0–255). At a fixed 7 × 7 reduction, the mean absolute error against that reference dropped from 2.30 to 0.19 grey levels. The full-resolution output matched 0.2.2 at every pixel for Low, Standard and High. Across 80 runs on the build host, the 1024 × 768 preview kernel took 9.9 ms at the median and 12.5 ms at the 95th percentile. Physical frame delivery includes the camera, display and app work outside that kernel.
+
+The signed version-code 5 APK is **87,492,417 bytes**, with SHA-256 `411aa798684f9e3b4de5772678863d07c657114ce9985cbfca276cd79311e1c1`. An Android 11 emulator accepted the in-place upgrade and displayed the live RAW viewfinder. On a phone, the shot JSON reports `matchedRawFps` for incoming sensor data and `previewDeliveredFps` for the images that reached the UI before the shutter tap.
 
 ## 0.2.2 full-resolution JPEG and viewfinder cadence
 

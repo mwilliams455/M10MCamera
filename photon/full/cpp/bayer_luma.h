@@ -14,7 +14,7 @@ struct BayerFrame {
     int black[4], white[4];
 };
 
-// Writes one grey RGBA pixel per sampled sensor position. Step 1 covers the full crop.
+// Step 1 reconstructs each sensor site. Larger steps area-filter the tone-mapped Bayer tiles.
 void render(const BayerFrame& frame, const uint8_t* displayCurve, size_t curveSize, int step,
             uint32_t* output, int outputWidth, int outputHeight, size_t outputRowBytes);
 

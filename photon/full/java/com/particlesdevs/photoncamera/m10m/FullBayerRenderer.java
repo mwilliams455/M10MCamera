@@ -6,9 +6,10 @@ import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-/** One native sensor-grid reconstruction serves the shutter and the sampled RAW viewfinder. */
+/** Uses the selected RAW tone curve for sensor-resolution stills and an area-filtered viewfinder. */
 final class FullBayerRenderer implements RawFrame.Renderer {
     static { System.loadLibrary("m10mbayer"); }
+    private static final int PREVIEW_LONG_EDGE = 1280;
     private final Map<M10MToneCurve, ByteBuffer> tables = new IdentityHashMap<>();
     // Only the preview worker writes this bitmap. The UI copies it before admitting another frame.
     private Bitmap staging;
@@ -19,7 +20,7 @@ final class FullBayerRenderer implements RawFrame.Renderer {
 
     @Override public Bitmap render(RawFrame frame, M10MToneCurve curve, boolean preview) {
         int width = frame.crop.width(), height = frame.crop.height();
-        int step = preview ? 1 + (Math.max(width, height) - 1) / 640 : 1;
+        int step = preview ? 1 + (Math.max(width, height) - 1) / PREVIEW_LONG_EDGE : 1;
         int w = 1 + (width - 1) / step, h = 1 + (height - 1) / step;
         Bitmap out;
         if (preview) {

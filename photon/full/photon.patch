@@ -449,15 +449,15 @@ index fd4b267916e51bf2cb55381d30c9b5d3229fa901..bdf466120db02380746257b170e49a07
      <string name="mode_night">Night</string>
      <string name="mode_video">Video</string>
 diff --git a/app/version.properties b/app/version.properties
-index b90bc293b7cb74d23713f8db8139e98f0fee6caf..5b71f1e6a8f16aa02dc62241d9bf0a80945c6724 100644
+index b90bc293b7cb74d23713f8db8139e98f0fee6caf..2f59d6d5a0df9049f9f432d98214ddaa316ab57a 100644
 --- a/app/version.properties
 +++ b/app/version.properties
 @@ -1,3 +1,2 @@
 -#Thu Sep 17 21:48:27 KGT 2026
 -VERSION_BUILD=27167
 -VERSION_NAME=0.93
-+VERSION_BUILD=4
-+VERSION_NAME=0.2.2
++VERSION_BUILD=5
++VERSION_NAME=0.2.3
 diff --git a/build.gradle b/build.gradle
 index dadb00ffd48a5292fcc8abe00cfc354ef907d243..f041afcedab49d83d03060828832c5f60057b00a 100644
 --- a/build.gradle
