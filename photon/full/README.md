@@ -45,6 +45,18 @@ The focus circle uses the viewfinder's on-screen origin. The metering point uses
 
 The request regression exercises Photon's single-tag builder with cancellation, repeating preview, autofocus start, shutter, re-tap and a second shot. It checks both RAW delivery and autofocus identity for each previously built request, including a late result from a replaced stream. The 20 existing Photon tap geometry and autofocus tests also passed. The signed 0.2.4 APK has version code 6 and SHA-256 `f8363a588286413fb336479713090bc14f65e463da8dc526a952c34121236c00`.
 
+### Xiaomi 15 Ultra field result and renderer reference
+
+On 3 December 2026 the handset recorded a single Standard exposure at 1× in 0.2.4. The RAW and JPEG were both 4096 × 3072. Immediately before the shutter the app measured 30.07 matched RAW frames/s and 29.77 delivered preview frames/s. The recording shows the scene continued to move through three taps and the shutter press. On the saved exposure, Camera2 reported a focus lock and returned the same 376 × 376 focus region that Photon requested. Its centre aligned with the final tap in the recording. All three taps were on a subject at roughly the same distance.
+
+For comparisons during M9 integration, a separate 1× Xiaomi reference DNG has SHA-256 `afbc73f7714fd0d69d6632d240054bd5efa6ba087602c99c425895167c971785`. The visible RGGB plane has a black level of 64 and a white level of 1023 at all four sites. The 0.2.4 host renderer reproduced all six earlier pixel hashes. To compare a port, hash the row-major 8-bit grey samples from `render_full_bayer` before rotation and JPEG encoding. Use step 4 for the preview and step 1 for the still.
+
+| Contrast | 1024 × 768 preview SHA-256 | 4096 × 3072 still SHA-256 |
+| --- | --- | --- |
+| Low | `1a63a1e98a1e3614a00487142c25dcf2c14e367747389eca465662f1c8cc29f9` | `b21420be5997df3a1a2b4c38b18189aa99c8e65a4d206444420626b6164e36da` |
+| Standard | `e57f6a0610497981c51d8b250f79d5819d8819e3ea4c5f642a4f13d3d9d1c70a` | `57fb1a4174ed0a857a54a22ef310e3f9e7bb784fb684fb620ed36473a4ff6fd3` |
+| High | `1a0d951146ba49807425456031bde46640ae28d28ace5ff127fcf4a2967412df` | `9fe0de13d9b9229f319248d6ab780c680d3a2a8c8097cc5732c4684f63ce5a5f` |
+
 ## 0.2.3 viewfinder speckle
 
 In the 0.2.2 phone recording, the viewfinder updated about 30 times between 3 and 4 seconds. Fine detail on the carpet looked coarse even as the camera held still. At 1× the preview picked one reconstructed position in each 7 × 7 RAW area, then enlarged the resulting 586 × 439 image to fill the viewfinder. This sampling can turn small variations in the RAW into prominent moving speckles. The M9, Monochrom and M10-R apps draw their live views with GPU shaders on the camera preview texture. M10M builds its live image directly from the sensor buffer. [M9 camera texture measurements](https://github.com/mwilliams455/M9Camera_refresh/blob/1a341efe165565da6f33ab59543655740cabf886/docs/notes/M9_LIVEGL2F_FINDINGS.md) · [Monochrom preview integration](https://github.com/mwilliams455/M9Camera_refresh/tree/1a341efe165565da6f33ab59543655740cabf886/patches/monomerge1a) · [M10-R preview shader](https://github.com/mwilliams455/M10rCamera/blob/c4230e7a33fa7317bbf77ccf95c1d55c92739863/checkpoints/colourcache3h/overlay/app/src/main/assets/shaders/preview/main_fs.glsl)
