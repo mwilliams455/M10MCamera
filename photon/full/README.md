@@ -43,7 +43,7 @@ M10M now adds both RAW and processed preview targets to each tagged request and 
 
 Replaying those Xiaomi pixels and metadata through the updated Android frame reader on the host produced a 512 × 384 preview and a 2048 × 1536 still for Low, Standard and High. Every output pixel matched an independent evaluation of its RAW samples and the selected firmware curve. The same test passed with a synthetic 2 × 2 static binning factor. This replay covers a saved exposure. Live M10M operation on the physical Xiaomi still needs confirmation.
 
-The signed version-code 3 APK is **86,656,613 bytes**, with SHA-256 `743ab7b44687372be26b2349fa22285350edc83772561b8c70376ce909eea225`. The package and development certificate match 0.2.0. The Contrast control is now centred beneath the image, clear of the right-hand lens selector.
+The signed version-code 3 APK is **86,656,613 bytes**, with SHA-256 `743ab7b44687372be26b2349fa22285350edc83772561b8c70376ce909eea225`. An Android 11 emulator accepted the in-place upgrade from 0.2.0, retained the Low contrast selection and displayed a live monochrome preview. The shutter saved a 1856 × 1392 DNG, a 928 × 696 JPEG and the matching JSON. All four RAW site measurements agreed with the DNG. Mean absolute JPEG difference from the desktop render was 0.0926 grey levels on a 0–255 scale. The Contrast control is now centred at the bottom of the viewfinder, clear of the right-hand lens selector.
 
 ## 0.2.0 emulator reference
 
