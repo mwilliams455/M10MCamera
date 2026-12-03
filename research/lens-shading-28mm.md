@@ -35,11 +35,11 @@ None of the four DNGs carries an OpcodeList1, 2 or 3 in its RAW or preview image
 
 ## What this means for the Xiaomi 15 Ultra port
 
-The project's existing **15 Ultra 1×** reference, captured through the M10-R app, contains four 17 × 13 DNG gain maps, one per RGGB position. The centre nodes range from **1.001× to 1.004×**. The sixteen corner nodes range from **4.35× to 4.75×**. These are the corrections requested by that particular file. Android can already apply part of its shading correction to RAW and report the remainder in the map. The 0.2.4 M10M renderer takes the RAW samples, black and white levels and Bayer layout as input. It has no per-site gain-map input. A RAW editor following the DNG instructions can therefore develop different edge brightness from an app JPEG. A paired native M10M phone capture is still needed to establish the size of that difference. [Pinned phone reference](../photon/full/README.md#024-tap-to-focus) · [M10M renderer input](../photon/full/cpp/bayer_luma.h) · [Android RAW shading metadata](https://developer.android.com/reference/android/hardware/camera2/CameraCharacteristics#SENSOR_INFO_LENS_SHADING_APPLIED)
+The project's earlier **15 Ultra 1×** reference, captured through the M10-R app, contains four 17 × 13 DNG gain maps, one per RGGB position. The centre nodes range from **1.001× to 1.004×**. The sixteen corner nodes range from **4.35× to 4.75×**. These are the corrections requested by that particular file. Android can already apply part of its shading correction to RAW and report the remainder in the map. The 0.2.4 M10M renderer takes the RAW samples, black and white levels and Bayer layout as input. The original M10M handset pair below shows exactly how much of its recorded correction reached the saved JPEG. [Pinned phone reference](../photon/full/README.md#024-tap-to-focus) · [M10M renderer input](../photon/full/cpp/bayer_luma.h) · [Android RAW shading metadata](https://developer.android.com/reference/android/hardware/camera2/CameraCharacteristics#SENSOR_INFO_LENS_SHADING_APPLIED)
 
-### How much the phone map changes one real exposure
+### Earlier 1× reference from the M10-R app
 
-The 0.2.4 desktop renderer processed the same 4096 × 3072 Xiaomi RAW twice. The second render applied the four gain maps from that DNG, once each, after black subtraction and before combining the Bayer sites into monochrome. Both used Standard contrast, the same native reconstruction and the original exposure. The source was captured by the M10-R app at 1×, 8.72 mm, f/1.63, ISO 100 and 37.18 ms. The existing M10M handset sidecar describes a different exposure at ISO 2389. [Replay code](../tools/replay_phone_shading.py) · [Measurements and image hashes](phone-shading-replay.json)
+The 0.2.4 desktop renderer processed the same 4096 × 3072 Xiaomi RAW twice. The second render applied the four gain maps from that DNG, once each, after black subtraction and before combining the Bayer sites into monochrome. Both used Standard contrast, the same native reconstruction and the original exposure. The source was captured by the M10-R app at 1×, 8.72 mm, f/1.63, ISO 100 and 37.18 ms. [Replay code](../tools/replay_phone_shading.py) · [Measurements and image hashes](phone-shading-replay.json)
 
 | Region as the portrait is displayed | Linear change | Current still mean | With phone map | Change in preview mean |
 | --- | ---: | ---: | ---: | ---: |
@@ -56,7 +56,23 @@ For the control, the uncompressed TIFF samples and LibRaw's visible input matche
 
 The gain lifted **1,921 of 12,582,912** sensor sites from below the phone's white level to above it. Their linear values are counted before the replay limits them for the native display renderer. An editable monochrome DNG can reserve headroom for those values. If the four phone maps have already been applied to its pixels, the writer should record that conversion and omit the consumed Bayer correction instructions. The original Bayer DNG remains the record of what the handset measured.
 
-In the M10M app, Photon's non-video repeating request asks Camera2 for lens-shading statistics. M10M takes the shutter frame from that repeating request. Its file writer gives the matched capture result to Android's DNG writer, while the JPEG renderer uses the RAW buffer and black and white levels. Android's DNG writer can include gain maps when the capture result contains them. The original .dng and .jpg from one 0.2.4 handset shutter release would establish which instructions that file actually contains and how closely the native replay reproduces its JPEG. [Photon request](https://github.com/eszdman/PhotonCamera/blob/4ee108e169496f429c0afa0cc33e57bb6b2ec724/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java#L2948-L2958) · [M10M shutter path](../photon/full/photon.patch) · [M10M writer](../photon/app/src/handset/java/com/particlesdevs/photoncamera/m10m/ShotWriter.java) · [Android DNG writer](https://android.googlesource.com/platform/frameworks/base/+/HEAD/core/jni/android_hardware_camera2_DngCreator.cpp)
+### Verified M10M 0.2.4 handset pair
+
+The 15 Ultra saved an original DNG, JPEG and measurement JSON from one shutter press at 1×, 8.72 mm, f/1.63, ISO 3204 and 1/50 s. Both images contain 4096 × 3072 pixels (12.58 MP), rotated to portrait by EXIF orientation 6. The measured means and clipped fractions at all four Bayer sites in the centre 64 × 64 tile agree with the DNG. Its four 17 × 13 gain maps have centre nodes of 1.001–1.008× and corner nodes of 2.50–2.65×. [Handset measurements, map values and file hashes](phone-shading-handset-pair.json)
+
+**The saved JPEG matches the Standard render with the recorded maps left unapplied.** Encoding that render with the phone JPEG's quantisation tables and chroma subsampling reproduced all 12,582,912 decoded pixels and all 4,246,232 bytes from the first JPEG scan marker through the end of the file. Applying each map once on the same RAW produced an average difference of 21.41 grey levels from the saved JPEG after matching compression. Both trials used the original exposure. The file headers were excluded from the scan comparison. [JPEG replay](../tools/replay_phone_shading.py) · [Numerical comparison](phone-shading-handset-pair.json)
+
+| Region in the upright photo | Linear lift from the map | Current still mean, 0–255 | With map, 0–255 |
+| --- | ---: | ---: | ---: |
+| Centre | +0.04 stop | 96.9 | 98.5 |
+| Upper left | +1.11 stops | 72.0 | 130.5 |
+| Upper right | +1.12 stops | 68.9 | 125.8 |
+| Lower left | +1.10 stops | 92.8 | 155.9 |
+| Lower right | +1.14 stops | 8.5 | 17.6 |
+
+The regions and units match the earlier replay. This exposure's four corner regions gain 1.10–1.14 stops. The earlier ISO 100 frame gained 1.81–1.87 stops. Use the map delivered with each capture when comparing source-corrected images. These two exposures cannot isolate the cause of the difference between their maps. The native preview renderer gives a similar change on this RAW. An actual display recording would be needed to measure the on-screen result.
+
+Photon's non-video repeating request asks Camera2 for lens-shading statistics. M10M takes its shutter frame from that request. The DNG writer receives the matched capture result, while the JPEG renderer receives the RAW buffer and black and white levels. The four maps in this DNG verify that the writer recorded the per-site gains for this shot. [Photon request](https://github.com/eszdman/PhotonCamera/blob/4ee108e169496f429c0afa0cc33e57bb6b2ec724/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java#L2948-L2958) · [M10M shutter path](../photon/full/photon.patch) · [M10M writer](../photon/app/src/handset/java/com/particlesdevs/photoncamera/m10m/ShotWriter.java) · [Android DNG writer](https://android.googlesource.com/platform/frameworks/base/+/HEAD/core/jni/android_hardware_camera2_DngCreator.cpp)
 
 ### Physical Leica reference
 
@@ -77,4 +93,10 @@ To replay the 15 Ultra render, build the host renderer and extract the firmware 
 
 ```sh
 python3 tools/replay_phone_shading.py /path/to/phone.dng --render-dir build/shading-comparison
+```
+
+For an original M10M handset triplet, place the same-stem lowercase `.dng`, `.jpg` and `.json` together. This command uses the contrast recorded at capture and compares each trial with the saved JPEG.
+
+```sh
+python3 tools/replay_phone_shading.py /path/to/M10M_capture.dng --handset-pair --render-dir build/handset-shading
 ```

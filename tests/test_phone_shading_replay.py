@@ -1,15 +1,33 @@
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from audit_lens_shading import GainMap
-from replay_phone_shading import LINEAR_WHITE, gain_for_sites, linear_planes, renderer_input
+from replay_phone_shading import LINEAR_WHITE, compare_handset_jpeg, gain_for_sites, linear_planes, renderer_input
 
 
 class PhoneShadingReplayTest(unittest.TestCase):
+    def test_reencoded_scan_identifies_a_mapped_jpeg_even_with_marker_bytes_in_metadata(self):
+        corrected = np.arange(256, dtype=np.uint8).reshape(16, 16)
+        native = corrected // 2
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "capture.jpg"
+            Image.fromarray(corrected).convert("RGB").save(path, quality=95, subsampling=2, optimize=True)
+            data = path.read_bytes()
+            comment = b"\xff\xfe\x00\x06A\xff\xdaB"
+            path.write_bytes(data[:2] + comment + data[2:])
+            result = compare_handset_jpeg(path, {"native": native, "mapped": corrected})
+        self.assertEqual(result["decoded_pixels"], 256)
+        self.assertEqual(result["trials"]["mapped"]["different_pixels"], 0)
+        self.assertTrue(result["trials"]["mapped"]["scan_matches_saved"])
+        self.assertGreater(result["trials"]["native"]["mean_absolute_grey_error"], 0)
+        self.assertFalse(result["trials"]["native"]["scan_matches_saved"])
+
     def test_known_flat_field_recovers_each_phase_on_a_shifted_asymmetric_grid(self):
         h, w = 30, 42
         blacks, whites = [13, 25, 47, 81], [4021, 3793, 3262, 3884]

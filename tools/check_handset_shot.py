@@ -12,7 +12,7 @@ import tifffile
 from render_dng import DEFAULT_CURVES, render_full_bayer, render_plane
 
 
-def verify(dng, jpeg, measurement, curves):
+def verify(dng, jpeg, measurement, curves, *, max_mean_error=4):
     info = json.loads(measurement.read_text())
     if any(p.stem != info["stem"] for p in (dng, jpeg, measurement)) or info["sourceFrames"] != 1:
         raise ValueError("Expected three files from the same shutter press")
@@ -58,7 +58,7 @@ def verify(dng, jpeg, measurement, curves):
                "jpegDimensions": list(expected.shape[::-1]), "iso": info.get("iso"), "exposureNs": info.get("exposureNs"),
                "exifOrientation": dng_orientation, "centreSitesMatched": len(phases),
                "meanAbsoluteJpegError": round(float(error.mean()), 4), "p99AbsoluteJpegError": float(np.percentile(error, 99))}
-    if error.mean() > 4:
+    if max_mean_error is not None and error.mean() > max_mean_error:
         raise ValueError(f"JPEG differs from the host RAW render by {error.mean():.2f} grey levels on average")
     return summary
 

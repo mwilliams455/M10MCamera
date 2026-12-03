@@ -3,15 +3,17 @@
 
 import argparse
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, JpegImagePlugin
 import rawpy
 import tifffile
 
-from audit_lens_shading import bayer_ifd, read_phone_maps
+from audit_lens_shading import bayer_ifd, gain_map_summary, read_phone_maps
+from check_handset_shot import verify
 from render_dng import DEFAULT_CURVES, ORIENT, bayer_levels, render_full_bayer
 
 
@@ -89,10 +91,77 @@ def sample_region(plane, bounds, step=1):
     return plane[top // step:(bottom + step - 1) // step, left // step:(right + step - 1) // step]
 
 
-def compare(dng, curves, render_dir):
+def jpeg_scan(data):
+    """Return the first SOS marker through EOF, skipping length-delimited metadata."""
+    if not data.startswith(b"\xff\xd8"):
+        raise ValueError("Missing JPEG start marker")
+    pos = 2
+    while pos + 4 <= len(data) and data[pos] == 0xff:
+        marker = data[pos + 1]
+        if marker == 0xff:
+            pos += 1
+            continue
+        if marker == 0xda:
+            return data[pos:]
+        size = int.from_bytes(data[pos + 2:pos + 4], "big")
+        if size < 2:
+            break
+        pos += 2 + size
+    raise ValueError("Missing JPEG scan")
+
+
+def compare_handset_jpeg(jpeg, trials):
+    original = jpeg.read_bytes()
+    saved_scan = jpeg_scan(original)
+    with Image.open(BytesIO(original)) as image:
+        if image.format != "JPEG" or image.mode != "RGB" or image.info.get("progressive"):
+            raise ValueError("Expected a baseline RGB-mode handset JPEG")
+        saved = np.asarray(image.getchannel("R"))
+        tables = image.quantization
+        sampling = JpegImagePlugin.get_sampling(image)
+    measurements = {}
+    for label, pixels in trials.items():
+        if pixels.shape != saved.shape:
+            raise ValueError("The handset JPEG and shading replay cover different pixel grids")
+        encoded = BytesIO()
+        Image.fromarray(pixels).convert("RGB").save(encoded, "JPEG", qtables=tables, subsampling=sampling, optimize=True)
+        scan = jpeg_scan(encoded.getvalue())
+        encoded.seek(0)
+        with Image.open(encoded) as candidate:
+            decoded = np.asarray(candidate.getchannel("R"))
+        error = np.abs(decoded.astype(np.int16) - saved)
+        measurements[label] = {
+            "decoded_grey_sha256": sha256(decoded).hexdigest(),
+            "different_pixels": int(np.count_nonzero(error)),
+            "mean_absolute_grey_error": round(float(error.mean()), 6),
+            "max_absolute_grey_error": int(error.max()),
+            "scan_sha256": sha256(scan).hexdigest(), "scan_matches_saved": scan == saved_scan,
+        }
+    return {"file_sha256": sha256(original).hexdigest(), "decoded_pixels": int(saved.size),
+            "saved_decoded_grey_sha256": sha256(saved).hexdigest(), "saved_scan_bytes": len(saved_scan),
+            "saved_scan_sha256": sha256(saved_scan).hexdigest(), "trials": measurements}
+
+
+def compare(dng, curves, render_dir, *, handset_pair=False):
     info, maps, ids = read_phone_maps(dng)
     if len(maps) != 4:
         raise ValueError("This replay needs one Stage 2 GainMap per Bayer position")
+    contrast = "standard"
+    if handset_pair:
+        jpeg, sidecar = dng.with_suffix(".jpg"), dng.with_suffix(".json")
+        sidecar_data = sidecar.read_bytes()
+        shot = json.loads(sidecar_data)
+        # Validate the original sensor-site measurements without assuming which shading trial wins.
+        check = verify(dng, jpeg, sidecar, curves, max_mean_error=None)
+        contrast = check["contrast"].lower()
+        if (shot.get("jpegReconstruction") != "bilinear-bayer-luma-v1"
+                or shot["cropLTRB"] != [0, 0, *info["raw_width_height"]]):
+            raise ValueError("The shading comparison expects a full-area bilinear handset render")
+        info["handset_pair"] = {
+            "build": shot["build"], "source_frames": shot["sourceFrames"], "focal_length_mm": shot["focalLengthMm"],
+            "sidecar_sha256": sha256(sidecar_data).hexdigest(), "triplet_check": check,
+            "gain_maps": [gain_map_summary(entry) for entry in maps],
+        }
     with tifffile.TiffFile(dng) as tiff:
         raw_ifd = bayer_ifd(tiff)
         tags = raw_ifd.tags
@@ -114,7 +183,7 @@ def compare(dng, curves, render_dir):
             raise ValueError("LibRaw's input differs from the uncompressed DNG samples")
         levels = bayer_levels(raw)
         first_green = raw.color_desc[int(raw.raw_colors_visible[0, 0])] == ord("G")
-        native = {step: render_full_bayer(plane, "standard", curves, levels, first_green, step) for step in (1, 4)}
+        native = {step: render_full_bayer(plane, contrast, curves, levels, first_green, step) for step in (1, 4)}
         source, mapped = linear_planes(plane, levels, maps)
     areas = regions(h, w)
     measurements = {}
@@ -135,11 +204,13 @@ def compare(dng, curves, render_dir):
     hashes = {}
     for name, step in (("still", 1), ("preview", 4)):
         current = native[step]
-        identity = render_full_bayer(baseline, "standard", curves, REPLAY_LEVELS, first_green, step)
+        identity = render_full_bayer(baseline, contrast, curves, REPLAY_LEVELS, first_green, step)
         if not np.array_equal(current, identity):
             raise ValueError(f"Unity-map control differs from the native {name}")
-        corrected = render_full_bayer(once, "standard", curves, REPLAY_LEVELS, first_green, step)
+        corrected = render_full_bayer(once, contrast, curves, REPLAY_LEVELS, first_green, step)
         hashes[name] = {"native": sha256(current).hexdigest(), "mapped": sha256(corrected).hexdigest()}
+        if handset_pair and step == 1:
+            info["handset_pair"]["jpeg"] = compare_handset_jpeg(jpeg, {"native": current, "mapped": corrected})
         for region, bounds in areas.items():
             a = float(sample_region(current, bounds, step).mean())
             b = float(sample_region(corrected, bounds, step).mean())
@@ -150,8 +221,8 @@ def compare(dng, curves, render_dir):
                 picture = Image.fromarray(pixels)
                 if orientation in ORIENT:
                     picture = picture.transpose(ORIENT[orientation])
-                picture.save(render_dir / f"standard-{label}.png")
-    return {**info, "contrast": "Standard", "orientation_exif": orientation,
+                picture.save(render_dir / f"{contrast}-{label}.png")
+    return {**info, "contrast": contrast.title(), "orientation_exif": orientation,
             "stage2_opcode_ids": ids,
             "visible_raw_sha256_le16": raw_hash, "checked_against_uncompressed_tiff": tiff_hash is not None,
             "source_black_white_by_phase": levels, "linear_white_at_renderer_input": LINEAR_WHITE,
@@ -163,8 +234,9 @@ def main():
     parser.add_argument("dng", type=Path)
     parser.add_argument("--curves", type=Path, default=DEFAULT_CURVES)
     parser.add_argument("--render-dir", type=Path, help="also write the two orientation-correct full-size PNGs")
+    parser.add_argument("--handset-pair", action="store_true", help="verify the sibling M10M .jpg and .json from this shutter press")
     args = parser.parse_args()
-    print(json.dumps(compare(args.dng, args.curves, args.render_dir), indent=2))
+    print(json.dumps(compare(args.dng, args.curves, args.render_dir, handset_pair=args.handset_pair), indent=2))
 
 
 if __name__ == "__main__":

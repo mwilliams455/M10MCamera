@@ -197,18 +197,19 @@ def read_phone_maps(dng):
     return result, maps, ids
 
 
+def gain_map_summary(entry):
+    gains = entry.values
+    rows, cols, _ = gains.shape
+    return {
+        "bounds_tlbr": list(entry.bounds), "pitch_yx": list(entry.pitch),
+        "grid_width_height": [cols, rows], "centre_node": gains[rows // 2, cols // 2].tolist(),
+        "corners_tl_tr_bl_br": gains[[0, 0, -1, -1], [0, -1, 0, -1]].tolist(),
+    }
+
+
 def phone_gain_maps(dng):
     result, maps, _ = read_phone_maps(dng)
-    result["gain_maps"] = []
-    for entry in maps:
-        gains = entry.values
-        rows, cols, _ = gains.shape
-        result["gain_maps"].append({
-            "bounds_tlbr": list(entry.bounds), "pitch_yx": list(entry.pitch),
-            "grid_width_height": [cols, rows], "centre_node": gains[rows // 2, cols // 2].tolist(),
-            "corners_tl_tr_bl_br": gains[[0, 0, -1, -1], [0, -1, 0, -1]].tolist(),
-        })
-    return result
+    return {**result, "gain_maps": [gain_map_summary(entry) for entry in maps]}
 
 
 def main():
