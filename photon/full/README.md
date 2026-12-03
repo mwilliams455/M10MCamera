@@ -4,7 +4,7 @@ M10M is a shooting mode in Photon's camera screen. It uses the same PhotonCamera
 
 ## Take a photo
 
-1. Install the APK on Android 10 or later and open **M10M Camera**. It can update the 0.1.0 calibration app and installs alongside the M9 camera.
+1. Install the APK on Android 10 or later and open **M10M Camera**. It can update the 0.1.0 calibration app and installs alongside the M9 camera. On first launch, follow Photon's permission prompts and select **Use this folder** when Android opens **DCIM**.
 2. Select **M10M** in Photon's shooting-mode strip. Select a rear lens that exposes Bayer RAW. Tap **Contrast** in the viewfinder to choose **Low**, **Standard** or **High**.
 3. Use the ordinary Photon shutter. The JPEG and source DNG appear in **DCIM/M10M**. **Download/M10M** holds a JSON file with the same filename stem, lens, exposure, selected curve and measurements.
 
@@ -32,3 +32,7 @@ The APK verifier checks the Android package, launcher, version, signature, ZIP a
 ```sh
 python3 tools/check_handset_shot.py /path/to/shot.dng /path/to/shot.jpg /path/to/shot.json
 ```
+
+## Signed build
+
+The packaged 0.2.0 APK is **86,656,605 bytes**. SHA-256 is `875b60b78d293d9be0c916fed7640e0aa7015bf350ee0f41cd85dc66b0cf6157`. The verifier found 1,050 Photon classes, 209 shader assets and four model assets. It checked native camera and processing libraries for arm64-v8a, armeabi-v7a and x86_64. The launcher is Photon's `SplashActivity`. The package ID and signing certificate match 0.1.0.

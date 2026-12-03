@@ -113,6 +113,27 @@ index e8eac3eeb7b573d61c090edc7b807284d570902d..0b670b1c77601c68bb042ef6923eaccd
  
      int stringId;
  
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/app/PhotonCamera.java b/app/src/main/java/com/particlesdevs/photoncamera/app/PhotonCamera.java
+index 444fe4b37f4cdf4c92dd37002883a038d43000bb..bbb12090fedebc6d8d3182c03a079460fe9cc1c6 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/app/PhotonCamera.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/app/PhotonCamera.java
+@@ -46,6 +46,7 @@ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.Executors;
+ 
+ public class PhotonCamera extends Application {
++    public static final String GALLERY_LAUNCHER_ALIAS = "com.particlesdevs.photoncamera.gallery.ui.GalleryActivityLauncher";
+     public static final boolean DEBUG = false;
+     private static PhotonCamera sPhotonCamera;
+     //    private final ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+@@ -278,7 +279,7 @@ public class PhotonCamera extends Application {
+             String packageName = getPackageName();
+             ComponentName galleryLauncher = new ComponentName(
+                     packageName,
+-                    packageName + ".gallery.ui.GalleryActivityLauncher"
++                    PhotonCamera.GALLERY_LAUNCHER_ALIAS
+             );
+             
+             // Set the component enabled state based on the preference
 diff --git a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
 index 7039b6ec2046a1afd82d7f176c08cf15207491cc..9c707e4f4b97a0e07808a8609b0f387fe7309004 100644
 --- a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
@@ -230,7 +251,7 @@ index da7311d8794a8d4e6ec18d0a27f7dc146cee53df..ccc4ee3fe5eab4dcc2f8ff6a0dbe2fa3
                      case NIGHT:
                          if (view.isHovered()) resetTimer();
 diff --git a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java
-index 3d9b8506e44b6ef9b5fca1adfa92521f0f1f6a77..3ecb4ac52ee839f379c6a7a2664690fecc48c817 100644
+index 3d9b8506e44b6ef9b5fca1adfa92521f0f1f6a77..e7033baf0ec114cb31fb08f419c94471343ea4f2 100644
 --- a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java
 +++ b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java
 @@ -93,6 +93,7 @@ public class CameraUIViewImpl implements CameraUIView {
@@ -257,6 +278,55 @@ index 3d9b8506e44b6ef9b5fca1adfa92521f0f1f6a77..3ecb4ac52ee839f379c6a7a2664690fe
          if (uiEventsListener != null) uiEventsListener.onCameraModeChanged(cameraMode);
      }
  
+@@ -194,6 +197,7 @@ public class CameraUIViewImpl implements CameraUIView {
+                     break;
+                 case UNLIMITED:
+                 case PHOTO:
++                case M10M:
+                 case MOTION:
+                 case NIGHT:
+                     camera_containerLP.topToTop = -1;
+@@ -457,6 +461,7 @@ public class CameraUIViewImpl implements CameraUIView {
+     public class PhotoMotionModeState implements CameraModeState {
+         @Override
+         public void reConfigureModeViews(CameraMode mode) {
++            boolean m10m = mode == CameraMode.M10M;
+             topbar.setEisVisible(true);
+             topbar.setFpsVisible(false);
+             topbar.setTimerVisible(true);
+@@ -467,15 +472,15 @@ public class CameraUIViewImpl implements CameraUIView {
+             cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.fps_entry_layout, View.VISIBLE);
+             cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.timer_entry_layout, View.VISIBLE);
+             cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.hdrx_entry_layout, View.GONE);
+-            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.saveraw_entry_layout, View.VISIBLE);
++            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.saveraw_entry_layout, m10m ? View.GONE : View.VISIBLE);
+             cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.batterysaver_entry_layout, View.VISIBLE);
+-            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.bracketing_entry_layout, View.VISIBLE);
+-            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.quad_entry_layout, enableQuadRes ? View.VISIBLE : View.GONE);
++            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.bracketing_entry_layout, m10m ? View.GONE : View.VISIBLE);
++            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.quad_entry_layout, enableQuadRes && !m10m ? View.VISIBLE : View.GONE);
+             mShutterButton.setBackground(mShutterMorph);
+             //cameraFragment.cameraFragmentBinding.layoutBottombar.layoutBottombar.setBackground(null);
+             //cameraFragment.cameraFragmentBinding.getRoot().setBackground(Utilities.resolveDrawable(cameraFragment.requireActivity(), R.attr.cameraFragmentBackground));
+ 
+-            if(PhotonCamera.getSettings().aspect169) {
++            if (!m10m && PhotonCamera.getSettings().aspect169) {
+                 // Set the dummy view's aspect ratio to 16:9
+                 if(cameraFragment.displayAspectRatio <= 16f / 9f)
+                     cameraFragment.cameraFragmentBinding.getUimodel().setDummyAspectRatio("3:4");
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/ui/settings/SettingsActivity.java b/app/src/main/java/com/particlesdevs/photoncamera/ui/settings/SettingsActivity.java
+index 1c65745d4d55d771f29bf9aff4e92ce69c1218ed..791ac8e1ffbcf08c546ba85f7decf94684ef1109 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/ui/settings/SettingsActivity.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/ui/settings/SettingsActivity.java
+@@ -821,7 +821,7 @@ public class SettingsActivity extends BaseActivity implements PreferenceFragment
+                 String packageName = mContext.getPackageName();
+                 ComponentName galleryLauncher = new ComponentName(
+                         packageName,
+-                        packageName + ".gallery.ui.GalleryActivityLauncher"
++                        PhotonCamera.GALLERY_LAUNCHER_ALIAS
+                 );
+                 
+                 // Get the package manager
 diff --git a/app/src/main/res/layout/camera_fragment.xml b/app/src/main/res/layout/camera_fragment.xml
 index e9248696c2440632ccaf81c24f81c226ec2cb333..b476415ce122c397d8f0f882cd3e9554b324632c 100644
 --- a/app/src/main/res/layout/camera_fragment.xml
@@ -277,7 +347,7 @@ index e9248696c2440632ccaf81c24f81c226ec2cb333..b476415ce122c397d8f0f882cd3e9554
          <!--    Contains viewfinder,bottombar and manualbar-->
          <!--    this boxing has been done in order to exclude topbar from layout parameter adjustments-->
 diff --git a/app/src/main/res/layout/layout_main_viewfinder.xml b/app/src/main/res/layout/layout_main_viewfinder.xml
-index 9d6f9340ff3ddf9120799008a2b37ffdaa69e6b0..30782bafb2103f9aec5e77d5a319ce6a19539763 100644
+index 9d6f9340ff3ddf9120799008a2b37ffdaa69e6b0..aa10f51914ab1a1bc88f1c29261d8e252c685c4b 100644
 --- a/app/src/main/res/layout/layout_main_viewfinder.xml
 +++ b/app/src/main/res/layout/layout_main_viewfinder.xml
 @@ -55,6 +55,12 @@
@@ -288,7 +358,7 @@ index 9d6f9340ff3ddf9120799008a2b37ffdaa69e6b0..30782bafb2103f9aec5e77d5a319ce6a
 +                    android:layout_height="wrap_content" android:layout_margin="8dp"
 +                    android:visibility="gone" android:textAllCaps="false"
 +                    app:layout_constraintEnd_toEndOf="@id/viewfinder_frame"
-+                    app:layout_constraintTop_toTopOf="@id/viewfinder_frame" />
++                    app:layout_constraintBottom_toBottomOf="@id/viewfinder_frame" />
 +
              <com.particlesdevs.photoncamera.ui.camera.views.FocusCircleView
                      android:id="@+id/touchFocus"
