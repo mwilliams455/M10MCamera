@@ -37,15 +37,23 @@ public final class M10MBayerProbe {
      */
     public void renderRowPair(ByteBuffer raw, int top, int bottom, int width, int pixelStride,
                               short[] coordinates, byte[] gray) {
-        int count = width / 2;
-        long extent = count == 0 ? 0 : (2L * count - 1) * pixelStride + 2;
+        renderSampledRowPair(raw, top, bottom, width, pixelStride, 1, coordinates, gray);
+    }
+
+    /** Preview samples complete tiles from the same sensor positions and transfer as the still. */
+    public void renderSampledRowPair(ByteBuffer raw, int top, int bottom, int width, int pixelStride,
+                                     int tileStep, short[] coordinates, byte[] gray) {
+        if (tileStep < 1) throw new IllegalArgumentException("Invalid RAW sample step");
+        int tiles = width / 2;
+        int count = tiles == 0 ? 0 : 1 + (tiles - 1) / tileStep;
+        long extent = count == 0 ? 0 : (2L * (count - 1) * tileStep + 1) * pixelStride + 2;
         if (width < 0 || pixelStride < 2 || top < 0 || bottom < 0
                 || top + extent > raw.limit() || bottom + extent > raw.limit()
                 || count > coordinates.length || count > gray.length) {
             throw new IllegalArgumentException("Invalid Bayer row extent");
         }
         for (int x = 0; x < count; x++) {
-            int offset = 2 * x * pixelStride;
+            int offset = (int) (2L * x * tileStep * pixelStride);
             double sum = normalized(raw.getShort(top + offset) & 0xffff, 0)
                     + normalized(raw.getShort(top + offset + pixelStride) & 0xffff, 1)
                     + normalized(raw.getShort(bottom + offset) & 0xffff, 2)
