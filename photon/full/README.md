@@ -8,6 +8,8 @@ M10M is a shooting mode in Photon's camera screen. It uses the same PhotonCamera
 2. Select **M10M** in Photon's shooting-mode strip. Select a rear lens that exposes Bayer RAW. Tap **Contrast** in the viewfinder to choose **Low**, **Standard** or **High**.
 3. Use the ordinary Photon shutter. The JPEG and source DNG appear in **DCIM/M10M**. **Download/M10M** holds a JSON file with the same filename stem, lens, exposure, selected curve and measurements.
 
+To view the shots in Photon's gallery, select **M10M** under **Gallery Folders** after the first capture. The camera-screen thumbnail currently searches Photon's standard camera directories and can show an older picture.
+
 The current phone conversion averages one 2 × 2 Bayer tile per output pixel. A 12 MP visible RAW frame therefore yields about a 3 MP JPEG. The Bayer DNG retains full sensor resolution. Matching the Xiaomi 15 Ultra's response to coloured subjects with that of a physical M10 Monochrom requires paired captures. The profile selector in the separate M9 camera app is a later integration.
 
 ## Build from source
@@ -36,3 +38,13 @@ python3 tools/check_handset_shot.py /path/to/shot.dng /path/to/shot.jpg /path/to
 ## Signed build
 
 The packaged 0.2.0 APK is **86,656,605 bytes**. SHA-256 is `875b60b78d293d9be0c916fed7640e0aa7015bf350ee0f41cd85dc66b0cf6157`. The verifier found 1,050 Photon classes, 209 shader assets and four model assets. It checked native camera and processing libraries for arm64-v8a, armeabi-v7a and x86_64. The launcher is Photon's `SplashActivity`. The package ID and signing certificate match 0.1.0.
+
+On an Android 11 emulator advertising a rear RGGB camera, Android accepted an in-place upgrade from version code 1 to 2. The installed APK matched the digest above. The live RAW viewfinder displayed a neutral image. For each contrast setting, Photon's on-screen shutter saved a 1856 × 1392 source DNG, a 928 × 696 neutral JPEG and matching exposure measurements. The four central RAW measurements and the JPEG/DNG orientation agreed in all three captures.
+
+| Contrast | Mean absolute JPEG difference from a desktop render of the same DNG (0–255) | 99th percentile |
+| --- | ---: | ---: |
+| Low | 0.0891 | 1 |
+| Standard | 0.0779 | 1 |
+| High | 0.0156 | 1 |
+
+These checks establish agreement between the Android and desktop renderers. The Xiaomi 15 Ultra still needs a physical comparison with the Leica.
