@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trace M10M contrast, toning or sharpness records in the supplied image processor firmware."""
+"""Trace M10M contrast, toning, sharpness or lens shading in the supplied image processor firmware."""
 
 import argparse
 from pathlib import Path
@@ -31,6 +31,13 @@ STAGES = {
     "sharpness": (
         ("high-frequency edge record selection", 0x42153BEE, 0x42153C02),
         ("low-frequency edge record selection", 0x42153EC6, 0x42153EDA),
+    ),
+    "shading": (
+        ("full-frame grid dimensions and aperture count", 0x420B0F3A, 0x420B0FC6),
+        ("focal length, focus position and soft factor", 0x420B101A, 0x420B10DC),
+        ("full-frame enable, aperture threshold and end behaviour", 0x420EB20A, 0x420EB2A6),
+        ("selected full-frame map", 0x420EB42C, 0x420EB46C),
+        ("lens-correction data loader", 0x420F18F6, 0x420F1916),
     ),
 }
 

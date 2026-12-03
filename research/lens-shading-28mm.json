@@ -1,0 +1,426 @@
+{
+  "profile_firmware": "5.26.35.51",
+  "profile": {
+    "lens": "Summicron-M 1:2/28 ASPH.",
+    "master_label": "28 f/2 ASPH. 11604",
+    "asset": "M-2,0_28_ASPH_VIGF_28mm_SHDfile.shb",
+    "section": 26,
+    "bytes": 89732,
+    "sha256": "9b864e1dc9ccc0804939599555a5dc8715d577a78df5e28ff2056e221e0d80fc",
+    "grid_width_height": [
+      63,
+      43
+    ],
+    "aperture_records": [
+      {
+        "av_code": 640,
+        "first_coefficient_offset": "0x64",
+        "f_number_from_av": 2.3784,
+        "focal_mm": 28,
+        "focus_code": 200,
+        "soft_factor": 1.0,
+        "centre": 8192,
+        "top_midpoint": 9200,
+        "side_midpoint": 10440,
+        "corner": 11485,
+        "corner_gain_ev": 0.48746
+      },
+      {
+        "av_code": 768,
+        "first_coefficient_offset": "0x3ff4",
+        "f_number_from_av": 2.8284,
+        "focal_mm": 28,
+        "focus_code": 200,
+        "soft_factor": 1.0,
+        "centre": 8192,
+        "top_midpoint": 8953,
+        "side_midpoint": 10129,
+        "corner": 11152,
+        "corner_gain_ev": 0.44501
+      },
+      {
+        "av_code": 896,
+        "first_coefficient_offset": "0x7f84",
+        "f_number_from_av": 3.3636,
+        "focal_mm": 28,
+        "focus_code": 200,
+        "soft_factor": 1.0,
+        "centre": 8192,
+        "top_midpoint": 8853,
+        "side_midpoint": 9867,
+        "corner": 10843,
+        "corner_gain_ev": 0.40448
+      },
+      {
+        "av_code": 1024,
+        "first_coefficient_offset": "0xbf14",
+        "f_number_from_av": 4.0,
+        "focal_mm": 28,
+        "focus_code": 200,
+        "soft_factor": 1.0,
+        "centre": 8192,
+        "top_midpoint": 8852,
+        "side_midpoint": 9661,
+        "corner": 10569,
+        "corner_gain_ev": 0.36755
+      },
+      {
+        "av_code": 1152,
+        "first_coefficient_offset": "0xfea4",
+        "f_number_from_av": 4.7568,
+        "focal_mm": 28,
+        "focus_code": 200,
+        "soft_factor": 1.0,
+        "centre": 8192,
+        "top_midpoint": 8850,
+        "side_midpoint": 9589,
+        "corner": 10328,
+        "corner_gain_ev": 0.33427
+      }
+    ]
+  },
+  "error_unit": "8-bit grey levels",
+  "block_side_pixels": 32,
+  "corner_band_fraction_per_axis": 0.1,
+  "pairs": [
+    {
+      "dng": "01.dng",
+      "jpeg": "04.jpg",
+      "firmware": "2.12.8.0",
+      "f_number_exif": 2.8,
+      "aperture_value_apex": 2.97,
+      "shutter_seconds": 0.08333333333333333,
+      "iso": 3200,
+      "opcode_list_tags": [],
+      "corner_block_count": 1536,
+      "total_block_count": 39690,
+      "errors": {
+        "standard_only": {
+          "mean_absolute_all": 0.2438,
+          "mean_absolute_corners": 0.3223,
+          "mean_signed_corners": 0.2587
+        },
+        "apply_av_640": {
+          "mean_absolute_all": 7.0799,
+          "mean_absolute_corners": 11.8551,
+          "mean_signed_corners": 11.8551
+        },
+        "apply_av_768": {
+          "mean_absolute_all": 5.7533,
+          "mean_absolute_corners": 10.5269,
+          "mean_signed_corners": 10.5269
+        },
+        "apply_av_896": {
+          "mean_absolute_all": 5.067,
+          "mean_absolute_corners": 9.3399,
+          "mean_signed_corners": 9.3399
+        },
+        "apply_av_1024": {
+          "mean_absolute_all": 4.7817,
+          "mean_absolute_corners": 8.3308,
+          "mean_signed_corners": 8.3308
+        },
+        "apply_av_1152": {
+          "mean_absolute_all": 4.704,
+          "mean_absolute_corners": 7.6739,
+          "mean_signed_corners": 7.6739
+        },
+        "invert_av_1152": {
+          "mean_absolute_all": 4.4394,
+          "mean_absolute_corners": 6.4123,
+          "mean_signed_corners": -6.4123
+        }
+      }
+    },
+    {
+      "dng": "02.dng",
+      "jpeg": "16.jpg",
+      "firmware": "2.12.8.0",
+      "f_number_exif": 4.0,
+      "aperture_value_apex": 4.0,
+      "shutter_seconds": 0.002,
+      "iso": 160,
+      "opcode_list_tags": [],
+      "corner_block_count": 1536,
+      "total_block_count": 39690,
+      "errors": {
+        "standard_only": {
+          "mean_absolute_all": 0.3842,
+          "mean_absolute_corners": 0.2341,
+          "mean_signed_corners": 0.0292
+        },
+        "apply_av_640": {
+          "mean_absolute_all": 4.668,
+          "mean_absolute_corners": 12.039,
+          "mean_signed_corners": 12.039
+        },
+        "apply_av_768": {
+          "mean_absolute_all": 3.8701,
+          "mean_absolute_corners": 10.768,
+          "mean_signed_corners": 10.768
+        },
+        "apply_av_896": {
+          "mean_absolute_all": 3.4517,
+          "mean_absolute_corners": 9.6115,
+          "mean_signed_corners": 9.6115
+        },
+        "apply_av_1024": {
+          "mean_absolute_all": 3.2638,
+          "mean_absolute_corners": 8.61,
+          "mean_signed_corners": 8.61
+        },
+        "apply_av_1152": {
+          "mean_absolute_all": 3.2043,
+          "mean_absolute_corners": 7.9469,
+          "mean_signed_corners": 7.9469
+        },
+        "invert_av_1152": {
+          "mean_absolute_all": 2.6097,
+          "mean_absolute_corners": 7.9378,
+          "mean_signed_corners": -7.9378
+        }
+      }
+    },
+    {
+      "dng": "03.dng",
+      "jpeg": "18.jpg",
+      "firmware": "2.12.8.0",
+      "f_number_exif": 5.6,
+      "aperture_value_apex": 4.96,
+      "shutter_seconds": 0.0005,
+      "iso": 160,
+      "opcode_list_tags": [],
+      "corner_block_count": 1536,
+      "total_block_count": 39690,
+      "errors": {
+        "standard_only": {
+          "mean_absolute_all": 0.369,
+          "mean_absolute_corners": 0.4225,
+          "mean_signed_corners": 0.4209
+        },
+        "apply_av_640": {
+          "mean_absolute_all": 2.7826,
+          "mean_absolute_corners": 4.4009,
+          "mean_signed_corners": 4.4009
+        },
+        "apply_av_768": {
+          "mean_absolute_all": 2.2766,
+          "mean_absolute_corners": 3.9329,
+          "mean_signed_corners": 3.9329
+        },
+        "apply_av_896": {
+          "mean_absolute_all": 2.0807,
+          "mean_absolute_corners": 3.5146,
+          "mean_signed_corners": 3.5146
+        },
+        "apply_av_1024": {
+          "mean_absolute_all": 2.0063,
+          "mean_absolute_corners": 3.1624,
+          "mean_signed_corners": 3.1624
+        },
+        "apply_av_1152": {
+          "mean_absolute_all": 1.983,
+          "mean_absolute_corners": 2.9356,
+          "mean_signed_corners": 2.9356
+        },
+        "invert_av_1152": {
+          "mean_absolute_all": 1.3582,
+          "mean_absolute_corners": 1.9116,
+          "mean_signed_corners": -1.7498
+        }
+      }
+    },
+    {
+      "dng": "16.dng",
+      "jpeg": "33.jpg",
+      "firmware": "2.12.8.0",
+      "f_number_exif": null,
+      "aperture_value_apex": 4.0,
+      "shutter_seconds": 27.0,
+      "iso": 160,
+      "opcode_list_tags": [],
+      "corner_block_count": 1536,
+      "total_block_count": 39690,
+      "errors": {
+        "standard_only": {
+          "mean_absolute_all": 0.2558,
+          "mean_absolute_corners": 0.3148,
+          "mean_signed_corners": -0.3142
+        },
+        "apply_av_640": {
+          "mean_absolute_all": 8.0778,
+          "mean_absolute_corners": 20.2738,
+          "mean_signed_corners": 20.2738
+        },
+        "apply_av_768": {
+          "mean_absolute_all": 6.6474,
+          "mean_absolute_corners": 18.2016,
+          "mean_signed_corners": 18.2016
+        },
+        "apply_av_896": {
+          "mean_absolute_all": 5.8558,
+          "mean_absolute_corners": 16.2942,
+          "mean_signed_corners": 16.2942
+        },
+        "apply_av_1024": {
+          "mean_absolute_all": 5.4908,
+          "mean_absolute_corners": 14.6288,
+          "mean_signed_corners": 14.6288
+        },
+        "apply_av_1152": {
+          "mean_absolute_all": 5.3779,
+          "mean_absolute_corners": 13.5096,
+          "mean_signed_corners": 13.5096
+        },
+        "invert_av_1152": {
+          "mean_absolute_all": 5.7839,
+          "mean_absolute_corners": 15.0067,
+          "mean_signed_corners": -15.0067
+        }
+      }
+    }
+  ],
+  "phone": {
+    "source_sha256": "afbc73f7714fd0d69d6632d240054bd5efa6ba087602c99c425895167c971785",
+    "model": "25010PN30G",
+    "raw_width_height": [
+      4096,
+      3072
+    ],
+    "opcode_list_2": true,
+    "gain_maps": [
+      {
+        "bounds_tlbr": [
+          0,
+          0,
+          3072,
+          4096
+        ],
+        "pitch_yx": [
+          2,
+          2
+        ],
+        "grid_width_height": [
+          17,
+          13
+        ],
+        "centre_node": [
+          1.00390625
+        ],
+        "corners_tl_tr_bl_br": [
+          [
+            4.7470703125
+          ],
+          [
+            4.5576171875
+          ],
+          [
+            4.7119140625
+          ],
+          [
+            4.640625
+          ]
+        ]
+      },
+      {
+        "bounds_tlbr": [
+          0,
+          1,
+          3072,
+          4096
+        ],
+        "pitch_yx": [
+          2,
+          2
+        ],
+        "grid_width_height": [
+          17,
+          13
+        ],
+        "centre_node": [
+          1.001953125
+        ],
+        "corners_tl_tr_bl_br": [
+          [
+            4.5166015625
+          ],
+          [
+            4.3466796875
+          ],
+          [
+            4.4462890625
+          ],
+          [
+            4.345703125
+          ]
+        ]
+      },
+      {
+        "bounds_tlbr": [
+          1,
+          0,
+          3072,
+          4096
+        ],
+        "pitch_yx": [
+          2,
+          2
+        ],
+        "grid_width_height": [
+          17,
+          13
+        ],
+        "centre_node": [
+          1.001953125
+        ],
+        "corners_tl_tr_bl_br": [
+          [
+            4.5166015625
+          ],
+          [
+            4.3466796875
+          ],
+          [
+            4.4462890625
+          ],
+          [
+            4.345703125
+          ]
+        ]
+      },
+      {
+        "bounds_tlbr": [
+          1,
+          1,
+          3072,
+          4096
+        ],
+        "pitch_yx": [
+          2,
+          2
+        ],
+        "grid_width_height": [
+          17,
+          13
+        ],
+        "centre_node": [
+          1.0009765625
+        ],
+        "corners_tl_tr_bl_br": [
+          [
+            4.6103515625
+          ],
+          [
+            4.4072265625
+          ],
+          [
+            4.5263671875
+          ],
+          [
+            4.3984375
+          ]
+        ]
+      }
+    ]
+  }
+}
