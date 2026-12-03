@@ -32,9 +32,14 @@ final class RawCamera {
     }
     private static final class Metadata {
         final CaptureResult result;
+        final CaptureRequest request;
+        final boolean hasRawAndPreview;
         final String activeId;
         final Shot shot;
-        Metadata(CaptureResult result, String activeId, Shot shot) { this.result = result; this.activeId = activeId; this.shot = shot; }
+        Metadata(CaptureResult result, CaptureRequest request, boolean hasRawAndPreview, String activeId, Shot shot) {
+            this.result = result; this.request = request; this.hasRawAndPreview = hasRawAndPreview;
+            this.activeId = activeId; this.shot = shot;
+        }
     }
 
     private final CameraManager manager;
@@ -159,7 +164,7 @@ final class RawCamera {
 
     private final CameraCaptureSession.CaptureCallback captures = new CameraCaptureSession.CaptureCallback() {
         @Override public void onCaptureCompleted(CameraCaptureSession s, CaptureRequest r, TotalCaptureResult total) {
-            acceptResult(r.getTag(), total);
+            acceptResult(r, r.getTag(), total, false);
         }
         @Override public void onCaptureFailed(CameraCaptureSession s, CaptureRequest r, CaptureFailure failure) {
             if (!closed && pending != null && r.getTag() == pending)
@@ -167,7 +172,7 @@ final class RawCamera {
         }
     };
 
-    void acceptResult(Object tag, TotalCaptureResult total) {
+    void acceptResult(CaptureRequest request, Object tag, TotalCaptureResult total, boolean hasRawAndPreview) {
         if (closed) return;
         Shot shot = tag instanceof Shot ? (Shot) tag : null;
         if (shot != null && shot == pending) taggedResults++;
@@ -175,7 +180,8 @@ final class RawCamera {
         Long time = result == null ? null : result.get(CaptureResult.SENSOR_TIMESTAMP);
         if (time == null) return;
         lastResultTime = time;
-        Metadata meta = new Metadata(result, total.get(CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID), shot);
+        Metadata meta = new Metadata(result, request, hasRawAndPreview,
+                total.get(CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID), shot);
         Image image = images.remove(time);
         if (image != null) process(image, meta);
         else {
@@ -211,7 +217,7 @@ final class RawCamera {
             long now = SystemClock.elapsedRealtime();
             boolean preview = !previewPosted.get() && (now - lastPreview >= 120 || !ready);
             if (!still && !preview) return;
-            RawFrame frame = new RawFrame(image, lens.cc, meta.result);
+            RawFrame frame = new RawFrame(image, lens.cc, meta.result, meta.request, meta.hasRawAndPreview);
             if (still) {
                 RawFrame copy = frame.detached();
                 int rowStride = frame.rowStride, pixelStride = frame.pixelStride;

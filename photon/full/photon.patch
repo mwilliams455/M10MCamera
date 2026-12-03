@@ -1,8 +1,16 @@
 diff --git a/app/build.gradle b/app/build.gradle
-index 203e6adaa8ae5a786aa400ee45dfb1221ece21c9..75e366397add306b6cd78a22848f0c7d4a8347f3 100644
+index 203e6adaa8ae5a786aa400ee45dfb1221ece21c9..136f1606f7fdb4f548efd7ae92166f274561aead 100644
 --- a/app/build.gradle
 +++ b/app/build.gradle
-@@ -26,41 +26,21 @@ android {
+@@ -15,6 +15,7 @@ android {
+     def versionBuild
+ 
+     buildFeatures {
++        buildConfig true
+         dataBinding true
+         mlModelBinding true
+     }
+@@ -26,41 +27,21 @@ android {
          throw new FileNotFoundException("Could not read version.properties!")
      }
  
@@ -48,7 +56,7 @@ index 203e6adaa8ae5a786aa400ee45dfb1221ece21c9..75e366397add306b6cd78a22848f0c7d
      buildTypes {
          release {
              minifyEnabled true
-@@ -79,6 +59,7 @@ android {
+@@ -79,6 +60,7 @@ android {
          }
      }
  
@@ -56,7 +64,7 @@ index 203e6adaa8ae5a786aa400ee45dfb1221ece21c9..75e366397add306b6cd78a22848f0c7d
      externalNativeBuild {
          cmake {
              version "3.22.1"
-@@ -96,7 +77,7 @@ android {
+@@ -96,7 +78,7 @@ android {
      namespace 'com.particlesdevs.photoncamera'
      applicationVariants.all {
          variant -> variant.outputs.all {
@@ -135,7 +143,7 @@ index 444fe4b37f4cdf4c92dd37002883a038d43000bb..bbb12090fedebc6d8d3182c03a079460
              
              // Set the component enabled state based on the preference
 diff --git a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
-index 7039b6ec2046a1afd82d7f176c08cf15207491cc..9c707e4f4b97a0e07808a8609b0f387fe7309004 100644
+index 7039b6ec2046a1afd82d7f176c08cf15207491cc..12b229b4f7020635b7ebbc548f5ad1786ea93daa 100644
 --- a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
 +++ b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
 @@ -74,6 +74,7 @@ import androidx.core.content.ContextCompat;
@@ -186,7 +194,7 @@ index 7039b6ec2046a1afd82d7f176c08cf15207491cc..9c707e4f4b97a0e07808a8609b0f387f
          if (mIsRecordingVideo) {
              this.VideoEnd();
          }
-@@ -2835,7 +2847,27 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+@@ -2835,7 +2847,26 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
              setCaptureRequestBuilder();
  
              // Here, we create a CameraCaptureSession for camera preview.
@@ -199,10 +207,9 @@ index 7039b6ec2046a1afd82d7f176c08cf15207491cc..9c707e4f4b97a0e07808a8609b0f387f
 +                if (Objects.equals(member, mCameraDevice.getId())) member = null;
 +                try {
 +                    PhotonM10M stream = new PhotonM10M(activity, mBackgroundHandler,
-+                            mCameraDevice.getId(), member, cameraEventsListener);
++                            mCameraDevice.getId(), member, surface, cameraEventsListener);
 +                    m10mStream = stream;
-+                    mPreviewRequestBuilder.addTarget(stream.output);
-+                    mPreviewRequestBuilder.setTag(stream.tag(null));
++                    stream.targetRawAndPreview(mPreviewRequestBuilder, null);
 +                    surfaces = Arrays.asList(surface, stream.output);
 +                } catch (Exception e) {
 +                    String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
@@ -215,7 +222,28 @@ index 7039b6ec2046a1afd82d7f176c08cf15207491cc..9c707e4f4b97a0e07808a8609b0f387f
              Log.d(TAG, "createCameraPreviewSession() surfaces:" + Arrays.toString(surfaces.toArray()));
              ArrayList<OutputConfiguration> outputConfigurations = new ArrayList<>();
              long videoDynamicRange = android.hardware.camera2.params.DynamicRangeProfiles.STANDARD;
-@@ -3609,6 +3641,22 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+@@ -2927,7 +2958,10 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+                         resetPreviewAEMode();
+                         applyAeMeteringRegions(mPreviewRequestBuilder);
+                         Camera2ApiAutoFix.applyPrev(mPreviewRequestBuilder);
+-                        VendorTagUtils.builderSessionApply(mPreviewRequestBuilder, false, useMaximumResolutionKey, getTunablePhysicalId());
++                        PhotonM10M m10m = m10mStream;
++                        VendorTagUtils.builderSessionApply(mPreviewRequestBuilder, false,
++                                m10m == null && useMaximumResolutionKey, getTunablePhysicalId());
++                        if (m10m != null) m10m.useDefaultPixelMode(mPreviewRequestBuilder);
+                         // Video-only tunable keys: global list, applied in VIDEO mode only
+                         // (preview + recording share this repeating builder).
+                         // HDR recordings get the HDR list, everything else the
+@@ -3093,6 +3127,8 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+         int applied = 0;
+         applied += setSessionKeys(builder, sensorKeys);
+         applied += setSessionKeys(builder, videoKeys);
++        PhotonM10M m10m = m10mStream;
++        if (m10m != null) m10m.useDefaultPixelMode(builder);
+         if (videoFpsRange != null) {
+             try {
+                 builder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, videoFpsRange);
+@@ -3609,6 +3645,22 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
       * Initiate a still image capture.
       */
      public void takePicture() {
@@ -229,7 +257,7 @@ index 7039b6ec2046a1afd82d7f176c08cf15207491cc..9c707e4f4b97a0e07808a8609b0f387f
 +                if (stream != m10mStream || mCaptureSession == null || mPreviewRequestBuilder == null) {
 +                    throw new IllegalStateException("Camera changed before M10M capture");
 +                }
-+                mPreviewRequestBuilder.setTag(stream.tag(tag));
++                stream.targetRawAndPreview(mPreviewRequestBuilder, tag);
 +                mPreviewInputRequest = mPreviewRequestBuilder.build();
 +                mCaptureSession.setRepeatingRequest(mPreviewInputRequest, mCaptureCallback, mBackgroundHandler);
 +            });
@@ -238,6 +266,13 @@ index 7039b6ec2046a1afd82d7f176c08cf15207491cc..9c707e4f4b97a0e07808a8609b0f387f
          if (mPreviewRequestBuilder == null || mCaptureSession == null) {
              Log.w(TAG, "takePicture(): camera not ready, ignoring shutter press");
              return;
+@@ -5416,4 +5468,4 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+         }
+ 
+     }
+-}
+\ No newline at end of file
++}
 diff --git a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java
 index da7311d8794a8d4e6ec18d0a27f7dc146cee53df..ccc4ee3fe5eab4dcc2f8ff6a0dbe2fa39f2d8c11 100644
 --- a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java
@@ -347,22 +382,30 @@ index e9248696c2440632ccaf81c24f81c226ec2cb333..b476415ce122c397d8f0f882cd3e9554
          <!--    Contains viewfinder,bottombar and manualbar-->
          <!--    this boxing has been done in order to exclude topbar from layout parameter adjustments-->
 diff --git a/app/src/main/res/layout/layout_main_viewfinder.xml b/app/src/main/res/layout/layout_main_viewfinder.xml
-index 9d6f9340ff3ddf9120799008a2b37ffdaa69e6b0..aa10f51914ab1a1bc88f1c29261d8e252c685c4b 100644
+index 9d6f9340ff3ddf9120799008a2b37ffdaa69e6b0..e7614871c9a62f17758bdcd512493f6500f344a0 100644
 --- a/app/src/main/res/layout/layout_main_viewfinder.xml
 +++ b/app/src/main/res/layout/layout_main_viewfinder.xml
-@@ -55,6 +55,12 @@
+@@ -55,6 +55,13 @@
                      app:layout_constraintStart_toStartOf="parent"
                      app:layout_constraintTop_toTopOf="parent" />
  
 +            <Button android:id="@+id/m10m_contrast" android:layout_width="wrap_content"
 +                    android:layout_height="wrap_content" android:layout_margin="8dp"
 +                    android:visibility="gone" android:textAllCaps="false"
++                    app:layout_constraintStart_toStartOf="@id/viewfinder_frame"
 +                    app:layout_constraintEnd_toEndOf="@id/viewfinder_frame"
 +                    app:layout_constraintBottom_toBottomOf="@id/viewfinder_frame" />
 +
              <com.particlesdevs.photoncamera.ui.camera.views.FocusCircleView
                      android:id="@+id/touchFocus"
                      android:layout_width="@dimen/focus_circle_size"
+@@ -134,4 +141,4 @@
+                 android:visibility="visible"
+                 android:layout_gravity="center" />
+     </FrameLayout>
+-</layout>
+\ No newline at end of file
++</layout>
 diff --git a/app/src/main/res/values/default_prefs.xml b/app/src/main/res/values/default_prefs.xml
 index f11157bb4c7e805837478d63208056c873867e78..f910ca384f95d6e40074d392feb693da8d1f112a 100644
 --- a/app/src/main/res/values/default_prefs.xml
@@ -398,15 +441,15 @@ index fd4b267916e51bf2cb55381d30c9b5d3229fa901..bdf466120db02380746257b170e49a07
      <string name="mode_night">Night</string>
      <string name="mode_video">Video</string>
 diff --git a/app/version.properties b/app/version.properties
-index b90bc293b7cb74d23713f8db8139e98f0fee6caf..202928c9d00c14c957648b9e28bfd12c04731f00 100644
+index b90bc293b7cb74d23713f8db8139e98f0fee6caf..c5cf1a3397508f8c2294375d736bb213d115a4ba 100644
 --- a/app/version.properties
 +++ b/app/version.properties
 @@ -1,3 +1,2 @@
 -#Thu Sep 17 21:48:27 KGT 2026
 -VERSION_BUILD=27167
 -VERSION_NAME=0.93
-+VERSION_BUILD=2
-+VERSION_NAME=0.2.0
++VERSION_BUILD=3
++VERSION_NAME=0.2.1
 diff --git a/build.gradle b/build.gradle
 index dadb00ffd48a5292fcc8abe00cfc354ef907d243..f041afcedab49d83d03060828832c5f60057b00a 100644
 --- a/build.gradle

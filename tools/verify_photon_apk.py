@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "com.m10mproject.m10mcam.photon"
 PHOTON = "Lcom/particlesdevs/photoncamera/"
 SIGNER = "255cb09eaddd26a9cc680786e4985372cf24d0e54bb120fc44d48f3273ff3956"
+VERSION_CODES = {"0.2.0": 2, "0.2.1": 3}
 
 
 def class_definitions(dex):
@@ -37,11 +38,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
     parser.add_argument("--build-tools", required=True, type=Path)
+    parser.add_argument("--version", choices=VERSION_CODES, default="0.2.1")
     args = parser.parse_args()
     def command(tool, *arguments):
         return subprocess.check_output([args.build_tools / tool, *arguments], text=True)
     badging = command("aapt", "dump", "badging", args.apk)
-    if not re.search(r"package: name='" + re.escape(PACKAGE) + r"' versionCode='2' versionName='0.2.0'", badging):
+    identity = f"package: name='{PACKAGE}' versionCode='{VERSION_CODES[args.version]}' versionName='{args.version}'"
+    if identity not in badging:
         raise ValueError("Incorrect Android application or version")
     if "launchable-activity: name='com.particlesdevs.photoncamera.ui.SplashActivity'" not in badging:
         raise ValueError("PhotonCamera launcher missing")
@@ -60,6 +63,8 @@ def main():
                 raise ValueError("Missing implementation: " + name)
         if PHOTON + "m10m/HandsetActivity;" in classes:
             raise ValueError("Unexpected standalone calibration activity in the full app")
+        if args.version == "0.2.1" and PHOTON + "m10m/RawLayout;" not in classes:
+            raise ValueError("Missing RAW layout check for the paired viewfinder and sensor stream")
         abis = {}
         for abi in ["arm64-v8a", "armeabi-v7a", "x86_64"]:
             libraries = sorted(n.split("/")[-1] for n in names if n.startswith("lib/" + abi + "/") and n.endswith(".so"))
@@ -73,7 +78,7 @@ def main():
         models = sum(n.startswith("assets/models/") and not n.endswith("/") for n in names)
         if not shaders or not models:
             raise ValueError("Missing upstream shaders or camera models")
-    print(json.dumps({"package": PACKAGE, "version": "0.2.0", "bytes": args.apk.stat().st_size,
+    print(json.dumps({"package": PACKAGE, "version": args.version, "bytes": args.apk.stat().st_size,
                       "sha256": hashlib.sha256(args.apk.read_bytes()).hexdigest(), "dexFiles": len(dexes),
                       "classes": len(classes), "photonClasses": sum(c.startswith(PHOTON) for c in classes),
                       "shaderAssets": shaders, "modelAssets": models, "nativeLibraries": abis}, indent=2))

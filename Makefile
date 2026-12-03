@@ -10,6 +10,7 @@ $(CLASSES)/.built: $(CORE) host/RenderPlane.java
 	touch $@
 
 test: host
-	java -m jdk.compiler/com.sun.tools.javac.Main -cp $(CLASSES) -d $(CLASSES) tests/RowStrideCheck.java
+	java -m jdk.compiler/com.sun.tools.javac.Main -cp $(CLASSES) -d $(CLASSES) tests/RowStrideCheck.java tests/RawLayoutCheck.java
 	java -cp $(CLASSES) RowStrideCheck build/curves/standard.u16le
+	java -cp $(CLASSES) com.particlesdevs.photoncamera.m10m.RawLayoutCheck
 	python3 -m unittest discover -s tests

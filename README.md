@@ -1,6 +1,6 @@
 # Leica M10 Monochrom for PhotonCamera
 
-**M10M Camera 0.2.0** adds an M10M mode to the full PhotonCamera Android app. The viewfinder and shutter apply the Low, Standard and High JPEG contrast curves recovered from Leica M10 Monochrom firmware **5.26.35.51**. Each shot saves a monochrome JPEG, its original phone Bayer DNG and sensor measurements. The desktop DNG renderer uses the same tone and Bayer classes. [Full PhotonCamera build and capture guide](photon/full/README.md)
+**M10M Camera 0.2.1** runs the M10M mode in the full PhotonCamera Android app. It fixes the 1× black viewfinder reported on the Xiaomi 15 Ultra. The viewfinder and shutter apply the Low, Standard and High JPEG contrast curves recovered from Leica M10 Monochrom firmware **5.26.35.51**. Each shot saves a monochrome JPEG, its original phone Bayer DNG and sensor measurements. The desktop DNG renderer uses the same tone and Bayer classes. [Full PhotonCamera build and capture guide](photon/full/README.md)
 
 Version 0.1.0 was a 90,863-byte standalone Camera2 calibration app. It reused Photon's orientation helper. [Original calibration build](photon/HANDSET.md)
 

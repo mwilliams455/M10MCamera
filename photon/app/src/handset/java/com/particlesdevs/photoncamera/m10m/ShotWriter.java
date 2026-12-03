@@ -85,6 +85,12 @@ final class ShotWriter {
                     .put("sensorTimestampNs", Long.toString(frame.timestamp)).put("sensorOrientationDegrees", lens.orientation)
                     .put("rotationDegrees", rotation).put("cfa", new String[]{"RGGB","GRBG","GBRG","BGGR"}[frame.cfa])
                     .put("rawWidth", frame.width).put("rawHeight", frame.height)
+                    .put("bayerLayoutSource", frame.layoutSource.name())
+                    .put("requestedSensorPixelMode", frame.requestedPixelMode == null ? JSONObject.NULL : frame.requestedPixelMode)
+                    .put("resultSensorPixelMode", frame.resultPixelMode == null ? JSONObject.NULL : frame.resultPixelMode)
+                    .put("rawBinningFactorUsed", frame.usesBinningFactor == null ? JSONObject.NULL : frame.usesBinningFactor)
+                    .put("sensorBinningFactor", frame.binningFactor == null ? JSONObject.NULL :
+                            new JSONArray(new int[]{frame.binningFactor.getWidth(), frame.binningFactor.getHeight()}))
                     .put("inputRowStrideBytes", originalRowStride).put("inputPixelStrideBytes", originalPixelStride)
                     .put("cropLTRB", new JSONArray(new int[]{frame.crop.left, frame.crop.top, frame.crop.right, frame.crop.bottom}))
                     .put("jpegWidth", frame.crop.width() / 2).put("jpegHeight", frame.crop.height() / 2)

@@ -3,6 +3,7 @@ package com.particlesdevs.photoncamera.m10m;
 import android.graphics.Bitmap;
 import android.graphics.Rect;
 import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CaptureRequest;
 import android.hardware.camera2.CaptureResult;
 import android.hardware.camera2.params.BlackLevelPattern;
 import android.media.Image;
@@ -22,12 +23,16 @@ final class RawFrame {
     final Rect crop;
     final int[] black;
     final int white, cfa;
+    final RawLayout layoutSource;
+    final Integer requestedPixelMode, resultPixelMode;
+    final Boolean usesBinningFactor;
+    final Size binningFactor;
     final String blackSource, whiteSource;
     final CameraCharacteristics characteristics;
     final CaptureResult result;
     final long timestamp;
 
-    RawFrame(Image image, CameraCharacteristics cc, CaptureResult result) {
+    RawFrame(Image image, CameraCharacteristics cc, CaptureResult result, CaptureRequest request, boolean hasRawAndPreview) {
         this.characteristics = cc;
         this.result = result;
         timestamp = image.getTimestamp();
@@ -43,11 +48,15 @@ final class RawFrame {
         }
         Integer layout = cc.get(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT);
         if (layout == null || layout < 0 || layout > 3) throw new IllegalArgumentException("Requires 2×2 RGB Bayer RAW");
-        if (Build.VERSION.SDK_INT >= 31 && Boolean.TRUE.equals(result.get(CaptureResult.SENSOR_RAW_BINNING_FACTOR_USED))) {
-            Size factor = cc.get(CameraCharacteristics.SENSOR_INFO_BINNING_FACTOR);
-            if (factor == null || factor.getWidth() != 1 || factor.getHeight() != 1)
-                throw new IllegalArgumentException("Grouped-colour RAW requires a different sampling layout");
-        }
+        boolean hasPixelModes = Build.VERSION.SDK_INT >= 31;
+        requestedPixelMode = hasPixelModes ? request.get(CaptureRequest.SENSOR_PIXEL_MODE) : null;
+        resultPixelMode = hasPixelModes ? result.get(CaptureResult.SENSOR_PIXEL_MODE) : null;
+        usesBinningFactor = hasPixelModes ? result.get(CaptureResult.SENSOR_RAW_BINNING_FACTOR_USED) : null;
+        binningFactor = hasPixelModes ? cc.get(CameraCharacteristics.SENSOR_INFO_BINNING_FACTOR) : null;
+        boolean defaultPixelMode = (requestedPixelMode == null || requestedPixelMode == CaptureRequest.SENSOR_PIXEL_MODE_DEFAULT)
+                && (resultPixelMode == null || resultPixelMode == CaptureResult.SENSOR_PIXEL_MODE_DEFAULT);
+        layoutSource = RawLayout.regularBayer(hasRawAndPreview, defaultPixelMode, usesBinningFactor,
+                binningFactor == null ? 0 : binningFactor.getWidth(), binningFactor == null ? 0 : binningFactor.getHeight());
         cfa = layout;
         crop = new Rect(image.getCropRect());
         Size full = cc.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE);
@@ -83,6 +92,8 @@ final class RawFrame {
         characteristics = frame.characteristics; result = frame.result; timestamp = frame.timestamp;
         pixels = copy; width = frame.width; height = frame.height; rowStride = width * 2; pixelStride = 2;
         crop = frame.crop; black = frame.black; white = frame.white; cfa = frame.cfa;
+        layoutSource = frame.layoutSource; requestedPixelMode = frame.requestedPixelMode; resultPixelMode = frame.resultPixelMode;
+        usesBinningFactor = frame.usesBinningFactor; binningFactor = frame.binningFactor;
         blackSource = frame.blackSource; whiteSource = frame.whiteSource;
     }
 

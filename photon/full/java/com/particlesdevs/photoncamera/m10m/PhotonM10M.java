@@ -7,11 +7,13 @@ import android.graphics.Bitmap;
 import android.hardware.camera2.*;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Build;
 import android.view.Surface;
 import android.view.View;
 import android.widget.Button;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.particlesdevs.photoncamera.R;
+import com.particlesdevs.photoncamera.BuildConfig;
 import com.particlesdevs.photoncamera.api.CameraEventsListener;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,14 +31,20 @@ public final class PhotonM10M implements RawCamera.Listener {
     private final ExecutorService preview, writer;
     private final CameraEventsListener events;
     private final RawCamera raw;
+    private final Surface processedPreview;
+    private final boolean canSelectPixelMode;
     public final Surface output;
     private volatile boolean closed;
 
     public PhotonM10M(Activity activity, Handler handler, String deviceId, String physicalId,
-                      CameraEventsListener events) throws CameraAccessException, IOException {
+                      Surface processedPreview, CameraEventsListener events) throws CameraAccessException, IOException {
         this.activity = activity; this.handler = handler; this.events = events;
+        this.processedPreview = processedPreview;
         CameraManager manager = activity.getSystemService(CameraManager.class);
-        CameraCharacteristics cc = manager.getCameraCharacteristics(physicalId == null ? deviceId : physicalId);
+        CameraCharacteristics opened = manager.getCameraCharacteristics(deviceId);
+        CameraCharacteristics cc = physicalId == null ? opened : manager.getCameraCharacteristics(physicalId);
+        canSelectPixelMode = Build.VERSION.SDK_INT >= 31
+                && opened.getAvailableCaptureRequestKeys().contains(CaptureRequest.SENSOR_PIXEL_MODE);
         RawLens lens = RawLens.selected(deviceId, physicalId, cc);
         EnumMap<M10MToneCurve.Contrast, M10MToneCurve> curves = new EnumMap<>(M10MToneCurve.Contrast.class);
         for (M10MToneCurve.Contrast c : M10MToneCurve.Contrast.values())
@@ -44,7 +52,7 @@ public final class PhotonM10M implements RawCamera.Listener {
         preview = Executors.newSingleThreadExecutor();
         writer = Executors.newSingleThreadExecutor();
         raw = new RawCamera(manager, lens, handler, new Handler(Looper.getMainLooper()), preview, writer,
-                new ShotWriter(activity.getContentResolver(), "0.2.0", "PhotonCamera"), this, curves, selected(activity));
+                new ShotWriter(activity.getContentResolver(), BuildConfig.VERSION_NAME, "PhotonCamera"), this, curves, selected(activity));
         try { output = raw.createRawOutput(); }
         catch (RuntimeException e) { raw.close(); preview.shutdown(); writer.shutdown(); throw e; }
         activity.runOnUiThread(() -> {
@@ -93,11 +101,20 @@ public final class PhotonM10M implements RawCamera.Listener {
         final Object shutter;
         Tag(PhotonM10M stream, Object shutter) { this.stream = stream; this.shutter = shutter; }
     }
-    public Object tag(Object shutter) { return new Tag(this, shutter); }
+    public void targetRawAndPreview(CaptureRequest.Builder builder, Object shutter) {
+        builder.addTarget(processedPreview);
+        builder.addTarget(output);
+        builder.setTag(new Tag(this, shutter));
+    }
+    public void useDefaultPixelMode(CaptureRequest.Builder builder) {
+        if (canSelectPixelMode) builder.set(CaptureRequest.SENSOR_PIXEL_MODE, CaptureRequest.SENSOR_PIXEL_MODE_DEFAULT);
+    }
     public void result(CaptureRequest request, TotalCaptureResult metadata) {
         Object value = request.getTag();
-        if (!closed && value instanceof Tag && ((Tag) value).stream == this)
-            raw.acceptResult(((Tag) value).shutter, metadata);
+        if (!closed && value instanceof Tag && ((Tag) value).stream == this) {
+            // Only targetRawAndPreview creates this tag, after it adds both outputs.
+            raw.acceptResult(request, ((Tag) value).shutter, metadata, true);
+        }
     }
 
     public void shutter(int rotation, Repeat repeat) {
