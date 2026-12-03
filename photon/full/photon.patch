@@ -1,0 +1,366 @@
+diff --git a/app/build.gradle b/app/build.gradle
+index 203e6adaa8ae5a786aa400ee45dfb1221ece21c9..75e366397add306b6cd78a22848f0c7d4a8347f3 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -26,41 +26,21 @@ android {
+         throw new FileNotFoundException("Could not read version.properties!")
+     }
+ 
+-    ext.autoIncrementBuildNumber = {
+-        if (versionPropsFile.canRead()) {
+-            versionProps.load(new FileInputStream(versionPropsFile))
+-            versionBuild = versionProps['VERSION_BUILD'].toInteger() + 1
+-            versionProps['VERSION_BUILD'] = versionBuild.toString()
+-            versionProps.store(versionPropsFile.newWriter(), null)
+-        } else {
+-            throw new FileNotFoundException("Could not read version.properties!")
+-        }
+-    }
+-
+     defaultConfig {
+         compileSdk 36
+-        applicationId 'com.particlesdevs.photoncamera'
+-        minSdkVersion 26
++        applicationId 'com.m10mproject.m10mcam.photon'
++        minSdkVersion 29
+         targetSdkVersion 35
+         versionCode versionBuild
+         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+         ndk {
+             //noinspection ChromeOsAbiSupport
+-            abiFilters "arm64-v8a", "armeabi-v7a"
++            abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
+         }
+-        versionName '0.97'
+-        versionProps['VERSION_NAME'] = versionName
++        versionName versionProps.getProperty('VERSION_NAME')
+         proguardFiles
+     }
+ 
+-    gradle.taskGraph.whenReady { taskGraph ->
+-        if (taskGraph.hasTask(assembleDebug)) {
+-            autoIncrementBuildNumber()
+-        } else if (taskGraph.hasTask(assembleRelease)) {
+-            autoIncrementBuildNumber()
+-        }
+-    }
+-
+     buildTypes {
+         release {
+             minifyEnabled true
+@@ -79,6 +59,7 @@ android {
+         }
+     }
+ 
++    ndkVersion '27.0.12077973'
+     externalNativeBuild {
+         cmake {
+             version "3.22.1"
+@@ -96,7 +77,7 @@ android {
+     namespace 'com.particlesdevs.photoncamera'
+     applicationVariants.all {
+         variant -> variant.outputs.all {
+-            outputFileName = "PhotonCamera-${versionName}${versionBuild}-${variant.name}.apk"
++            outputFileName = "M10M_PhotonCamera_${variant.versionName}-${variant.name}.apk"
+         }
+     }
+     testOptions {
+diff --git a/app/src/main/cpp/CMakeLists.txt b/app/src/main/cpp/CMakeLists.txt
+index 4285faa32f98cea48b1a3026bfa80fc2c135a0a9..13dc0b9e75d43989671d0c6a1117fa6731531b98 100644
+--- a/app/src/main/cpp/CMakeLists.txt
++++ b/app/src/main/cpp/CMakeLists.txt
+@@ -15,28 +15,7 @@ set(VERSION_BUILD ${CMAKE_MATCH_1})
+ string(REGEX MATCH "VERSION_NAME=([0-9,.]*)" _ ${ver})
+ set(VERSION_NAME ${CMAKE_MATCH_1})
+ 
+-file(DOWNLOAD
+-        https://raw.githubusercontent.com/ParticlesDevs/tinydng/refs/heads/master/tiny_dng_writer.h
+-        ${CMAKE_CURRENT_SOURCE_DIR}/deps/tiny_dng_writer.h)
+-
+-if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/deps/technicallyflac.h)
+-    file(DOWNLOAD
+-            https://raw.githubusercontent.com/ParticlesDevs/technicallyflac/main/technicallyflac.h
+-            ${CMAKE_CURRENT_SOURCE_DIR}/deps/technicallyflac.h)
+-endif()
+-
+-if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/deps/archive.h)
+-    file(DOWNLOAD
+-            https://raw.githubusercontent.com/libarchive/libarchive/master/libarchive/archive.h
+-            ${CMAKE_CURRENT_SOURCE_DIR}/deps/archive.h)
+-endif()
+-
+-if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/deps/archive_entry.h)
+-    file(DOWNLOAD
+-            https://raw.githubusercontent.com/libarchive/libarchive/master/libarchive/archive_entry.h
+-            ${CMAKE_CURRENT_SOURCE_DIR}/deps/archive_entry.h)
+-endif()
+-
++# tools/prepare_full_photon.py supplies the pinned native API headers.
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/deps)
+ 
+ set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java b/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java
+index e8eac3eeb7b573d61c090edc7b807284d570902d..0b670b1c77601c68bb042ef6923eaccd4fab2db0 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java
+@@ -13,7 +13,8 @@ public enum CameraMode {
+     MOTION(R.string.mode_motion),
+     PHOTO(R.string.mode_photo),
+     NIGHT(R.string.mode_night),
+-    VIDEO(R.string.mode_video);
++    VIDEO(R.string.mode_video),
++    M10M(R.string.mode_m10m);
+ 
+     int stringId;
+ 
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
+index 7039b6ec2046a1afd82d7f176c08cf15207491cc..9c707e4f4b97a0e07808a8609b0f387fe7309004 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
+@@ -74,6 +74,7 @@ import androidx.core.content.ContextCompat;
+ import com.particlesdevs.photoncamera.R;
+ import com.particlesdevs.photoncamera.api.Camera2ApiAutoFix;
+ import com.particlesdevs.photoncamera.api.CameraEventsListener;
++import com.particlesdevs.photoncamera.m10m.PhotonM10M;
+ import com.particlesdevs.photoncamera.api.CameraManager2;
+ import com.particlesdevs.photoncamera.processing.render.SpecificSettingSensor;
+ import com.particlesdevs.photoncamera.api.CameraMode;
+@@ -302,6 +303,7 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+ 
+     public final boolean mFlashEnabled = false;
+     private CameraEventsListener cameraEventsListener;
++    private volatile PhotonM10M m10mStream;
+     /**
+      * A {@link Semaphore} to prevent the app from exiting before closing the camera.
+      */
+@@ -664,6 +666,8 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+         public void onCaptureCompleted(@NonNull CameraCaptureSession session,
+                                        @NonNull CaptureRequest request,
+                                        @NonNull TotalCaptureResult result) {
++            PhotonM10M stream = m10mStream;
++            if (stream != null) stream.result(request, result);
+             Object exposure = result.get(CaptureResult.SENSOR_EXPOSURE_TIME);
+             Object iso = result.get(CaptureResult.SENSOR_SENSITIVITY);
+             Object focus = result.get(CaptureResult.LENS_FOCUS_DISTANCE);
+@@ -1163,7 +1167,14 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+     /**
+      * Closes the current {@link CameraDevice}.
+      */
++    private void releaseM10M() {
++        PhotonM10M stream = m10mStream;
++        m10mStream = null;
++        if (stream != null) stream.close();
++    }
++
+     public void closeCamera() {
++        releaseM10M();
+         mCameraOpening.set(false);
+         isCameraResumed = false;
+         cancelLogicalZoom();
+@@ -1929,6 +1940,7 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+ 
+     /** Closes the session, device, readers and surfaces. Caller holds the lock. */
+     private void closeCameraResourcesLocked() {
++        releaseM10M();
+         if (mIsRecordingVideo) {
+             this.VideoEnd();
+         }
+@@ -2835,7 +2847,27 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+             setCaptureRequestBuilder();
+ 
+             // Here, we create a CameraCaptureSession for camera preview.
+-            List<Surface> surfaces = configureSurfaces(isBurstSession);
++            releaseM10M();
++            List<Surface> surfaces;
++            if (PhotonCamera.getSettings().selectedMode == CameraMode.M10M) {
++                surfaces = java.util.Collections.singletonList(surface);
++                String member = getSessionStreamPhysicalId();
++                if (Objects.equals(member, mCameraDevice.getId())) member = null;
++                try {
++                    PhotonM10M stream = new PhotonM10M(activity, mBackgroundHandler,
++                            mCameraDevice.getId(), member, cameraEventsListener);
++                    m10mStream = stream;
++                    mPreviewRequestBuilder.addTarget(stream.output);
++                    mPreviewRequestBuilder.setTag(stream.tag(null));
++                    surfaces = Arrays.asList(surface, stream.output);
++                } catch (Exception e) {
++                    String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
++                    Log.e(TAG, "Cannot start M10M RAW: " + reason);
++                    PhotonM10M.unavailable(activity, reason);
++                }
++            } else {
++                surfaces = configureSurfaces(isBurstSession);
++            }
+             Log.d(TAG, "createCameraPreviewSession() surfaces:" + Arrays.toString(surfaces.toArray()));
+             ArrayList<OutputConfiguration> outputConfigurations = new ArrayList<>();
+             long videoDynamicRange = android.hardware.camera2.params.DynamicRangeProfiles.STANDARD;
+@@ -3609,6 +3641,22 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+      * Initiate a still image capture.
+      */
+     public void takePicture() {
++        if (PhotonCamera.getSettings().selectedMode == CameraMode.M10M) {
++            PhotonM10M stream = m10mStream;
++            if (stream == null || mCaptureSession == null || mPreviewRequestBuilder == null) {
++                showToast("M10M RAW is unavailable on this lens");
++                return;
++            }
++            stream.shutter(PhotonCamera.getGravity().getCameraRotation(mSensorOrientation), tag -> {
++                if (stream != m10mStream || mCaptureSession == null || mPreviewRequestBuilder == null) {
++                    throw new IllegalStateException("Camera changed before M10M capture");
++                }
++                mPreviewRequestBuilder.setTag(stream.tag(tag));
++                mPreviewInputRequest = mPreviewRequestBuilder.build();
++                mCaptureSession.setRepeatingRequest(mPreviewInputRequest, mCaptureCallback, mBackgroundHandler);
++            });
++            return;
++        }
+         if (mPreviewRequestBuilder == null || mCaptureSession == null) {
+             Log.w(TAG, "takePicture(): camera not ready, ignoring shutter press");
+             return;
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java
+index da7311d8794a8d4e6ec18d0a27f7dc146cee53df..ccc4ee3fe5eab4dcc2f8ff6a0dbe2fa39f2d8c11 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java
+@@ -47,6 +47,7 @@ final class CameraUIController implements CameraUIEventsListener,
+                 shutterButton = view;
+                 switch (PhotonCamera.getSettings().selectedMode) {
+                     case PHOTO:
++                    case M10M:
+                     case MOTION:
+                     case NIGHT:
+                         if (view.isHovered()) resetTimer();
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java
+index 3d9b8506e44b6ef9b5fca1adfa92521f0f1f6a77..3ecb4ac52ee839f379c6a7a2664690fecc48c817 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java
+@@ -93,6 +93,7 @@ public class CameraUIViewImpl implements CameraUIView {
+                 break;
+         }
+         currentState.reConfigureModeViews(mode);
++        com.particlesdevs.photoncamera.m10m.PhotonM10M.setMode(cameraFragment.requireActivity(), mode == CameraMode.M10M);
+     }
+ 
+     private void initListeners() {
+@@ -162,6 +163,7 @@ public class CameraUIViewImpl implements CameraUIView {
+                 currentState = new UnlimitedModeState();
+                 break;
+             case PHOTO:
++            case M10M:
+             case MOTION:
+                 currentState = new PhotoMotionModeState();
+                 break;
+@@ -171,6 +173,7 @@ public class CameraUIViewImpl implements CameraUIView {
+         }
+ 
+         currentState.reConfigureModeViews(cameraMode);
++        com.particlesdevs.photoncamera.m10m.PhotonM10M.setMode(cameraFragment.requireActivity(), cameraMode == CameraMode.M10M);
+         if (uiEventsListener != null) uiEventsListener.onCameraModeChanged(cameraMode);
+     }
+ 
+diff --git a/app/src/main/res/layout/camera_fragment.xml b/app/src/main/res/layout/camera_fragment.xml
+index e9248696c2440632ccaf81c24f81c226ec2cb333..b476415ce122c397d8f0f882cd3e9554b324632c 100644
+--- a/app/src/main/res/layout/camera_fragment.xml
++++ b/app/src/main/res/layout/camera_fragment.xml
+@@ -32,6 +32,14 @@
+                 app:layout_constraintTop_toTopOf="parent"
+                 app:layout_constraintBottom_toBottomOf="parent" />
+ 
++        <com.particlesdevs.photoncamera.m10m.PhotonM10MView
++                android:id="@+id/m10m_raw_view"
++                android:layout_width="0dp" android:layout_height="0dp"
++                android:visibility="gone" android:clickable="false"
++                android:importantForAccessibility="no"
++                app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
++                app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" />
++
+         <!--    Block 1-->
+         <!--    Contains viewfinder,bottombar and manualbar-->
+         <!--    this boxing has been done in order to exclude topbar from layout parameter adjustments-->
+diff --git a/app/src/main/res/layout/layout_main_viewfinder.xml b/app/src/main/res/layout/layout_main_viewfinder.xml
+index 9d6f9340ff3ddf9120799008a2b37ffdaa69e6b0..30782bafb2103f9aec5e77d5a319ce6a19539763 100644
+--- a/app/src/main/res/layout/layout_main_viewfinder.xml
++++ b/app/src/main/res/layout/layout_main_viewfinder.xml
+@@ -55,6 +55,12 @@
+                     app:layout_constraintStart_toStartOf="parent"
+                     app:layout_constraintTop_toTopOf="parent" />
+ 
++            <Button android:id="@+id/m10m_contrast" android:layout_width="wrap_content"
++                    android:layout_height="wrap_content" android:layout_margin="8dp"
++                    android:visibility="gone" android:textAllCaps="false"
++                    app:layout_constraintEnd_toEndOf="@id/viewfinder_frame"
++                    app:layout_constraintTop_toTopOf="@id/viewfinder_frame" />
++
+             <com.particlesdevs.photoncamera.ui.camera.views.FocusCircleView
+                     android:id="@+id/touchFocus"
+                     android:layout_width="@dimen/focus_circle_size"
+diff --git a/app/src/main/res/values/default_prefs.xml b/app/src/main/res/values/default_prefs.xml
+index f11157bb4c7e805837478d63208056c873867e78..f910ca384f95d6e40074d392feb693da8d1f112a 100644
+--- a/app/src/main/res/values/default_prefs.xml
++++ b/app/src/main/res/values/default_prefs.xml
+@@ -27,7 +27,7 @@
+     <bool name="pref_fps_preview_default">false</bool>
+     <bool name="pref_hdrx_mode_default">true</bool>
+     <string name="pref_ae_mode_default" translatable="false">1</string>
+-    <string name="pref_camera_mode_default" translatable="false">2</string>
++    <string name="pref_camera_mode_default" translatable="false">6</string>
+ 
+     <string name="camera_id_default" translatable="false">0</string>
+     <string name="tonemap_default" translatable="false">[0f, 0.0036874f, 0.00740041f, 0.0111387f, 0.0149021f, 0.0186902f, 0.0225028f,
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index fd4b267916e51bf2cb55381d30c9b5d3229fa901..bdf466120db02380746257b170e49a07e5ea2528 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -3,7 +3,7 @@
+     <string name="iso" translatable="false">"ISO "</string>
+     <string name="icon_string" translatable="false">Icon</string>
+     <string name="backup_file_name" translatable="false">PCAM_BKP_%1$s</string>
+-    <string name="app_name" translatable="false">PhotonCamera</string>
++    <string name="app_name" translatable="false">M10M Camera</string>
+     <string name="gallery_name" translatable="false">PGallery</string>
+     <string name="device_support" translatable="false">PhotonCamera Pro</string>
+     <string name="request_permission">This app needs camera permission.</string>
+@@ -146,6 +146,7 @@
+     <string name="mode_unlimited">Unlimited</string>
+     <string name="mode_rawvideo">RAW Video</string>
+     <string name="mode_motion">Motion</string>
++    <string name="mode_m10m" translatable="false">M10M</string>
+     <string name="mode_photo">Photo</string>
+     <string name="mode_night">Night</string>
+     <string name="mode_video">Video</string>
+diff --git a/app/version.properties b/app/version.properties
+index b90bc293b7cb74d23713f8db8139e98f0fee6caf..202928c9d00c14c957648b9e28bfd12c04731f00 100644
+--- a/app/version.properties
++++ b/app/version.properties
+@@ -1,3 +1,2 @@
+-#Thu Sep 17 21:48:27 KGT 2026
+-VERSION_BUILD=27167
+-VERSION_NAME=0.93
++VERSION_BUILD=2
++VERSION_NAME=0.2.0
+diff --git a/build.gradle b/build.gradle
+index dadb00ffd48a5292fcc8abe00cfc354ef907d243..f041afcedab49d83d03060828832c5f60057b00a 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,6 +1,6 @@
+ // Top-level build file where you can add configuration options common to all sub-projects/modules.
+ buildscript {
+-    ext.kotlin_version = '2.2.0'
++    ext.kotlin_version = '2.3.21'
+ 
+     repositories {
+         google()
+diff --git a/circularbarlib/build.gradle b/circularbarlib/build.gradle
+index 2b6ebce2b548ba477745c2da46baab4fec358c77..012b86f425f05fcb5cc348379fa85f95073d3b60 100644
+--- a/circularbarlib/build.gradle
++++ b/circularbarlib/build.gradle
+@@ -5,8 +5,8 @@ plugins {
+ apply plugin: 'kotlin-android'
+ 
+ android {
+-    compileSdkVersion 33
+-    buildToolsVersion "30.0.3"
++    compileSdkVersion 36
++    buildToolsVersion "35.0.0"
+ 
+     defaultConfig {
+         minSdkVersion 26

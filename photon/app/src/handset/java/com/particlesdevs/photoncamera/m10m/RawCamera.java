@@ -10,6 +10,7 @@ import android.media.ImageReader;
 import android.os.Handler;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.Surface;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -21,7 +22,9 @@ final class RawCamera {
     interface Listener {
         void preview(RawCamera source, Bitmap bitmap);
         void status(RawCamera source, String message, boolean canShoot);
+        default void saved(RawCamera source, String stem) {}
     }
+    interface RepeatingRequest { void submit(Object shutterTag) throws CameraAccessException; }
     private static final class Shot {
         final M10MToneCurve.Contrast contrast;
         final int rotation;
@@ -61,10 +64,15 @@ final class RawCamera {
         this.files = files; this.listener = listener; this.curves = curves; this.contrast = contrast;
     }
 
+    Surface createRawOutput() {
+        reader = ImageReader.newInstance(lens.size.getWidth(), lens.size.getHeight(), ImageFormat.RAW_SENSOR, 5);
+        reader.setOnImageAvailableListener(this::readImages, handler);
+        return reader.getSurface();
+    }
+
     void start() {
         try {
-            reader = ImageReader.newInstance(lens.size.getWidth(), lens.size.getHeight(), ImageFormat.RAW_SENSOR, 5);
-            reader.setOnImageAvailableListener(this::readImages, handler);
+            createRawOutput();
             manager.openCamera(lens.openId, new CameraDevice.StateCallback() {
                 public void onOpened(CameraDevice opened) {
                     if (closed) { opened.close(); return; }
@@ -121,7 +129,14 @@ final class RawCamera {
     }
 
     void shoot(M10MToneCurve.Contrast selection, int rotation) {
-        if (closed || !ready || saving || pending != null) return;
+        shoot(selection, rotation, tag -> session.setRepeatingRequest(request((Shot) tag), captures, handler));
+    }
+
+    void shoot(M10MToneCurve.Contrast selection, int rotation, RepeatingRequest repeat) {
+        if (closed || !ready || saving || pending != null) {
+            if (!closed) status(saving || pending != null ? "Shot in progress" : "Waiting for RAW", false);
+            return;
+        }
         Shot shot = new Shot(selection, rotation);
         pending = shot;
         status("Capturing…", false);
@@ -130,7 +145,7 @@ final class RawCamera {
         try {
             // A new repeating request fences out pre-tap/in-flight frames on every sensor clock.
             // Any one of its matched exposures can satisfy the shutter if the reader dropped an earlier one.
-            session.setRepeatingRequest(request(shot), captures, handler);
+            repeat.submit(shot);
             handler.postDelayed(() -> {
                 if (pending == shot) {
                     Log.w("M10M", "Shutter timeout on " + lens.label + ", tagged results " + taggedResults
@@ -144,26 +159,30 @@ final class RawCamera {
 
     private final CameraCaptureSession.CaptureCallback captures = new CameraCaptureSession.CaptureCallback() {
         @Override public void onCaptureCompleted(CameraCaptureSession s, CaptureRequest r, TotalCaptureResult total) {
-            if (closed) return;
-            Shot shot = (Shot) r.getTag();
-            if (shot != null && shot == pending) taggedResults++;
-            CaptureResult result = lens.physicalId == null ? total : total.getPhysicalCameraResults().get(lens.physicalId);
-            Long time = result == null ? null : result.get(CaptureResult.SENSOR_TIMESTAMP);
-            if (time == null) return;
-            lastResultTime = time;
-            Metadata meta = new Metadata(result, total.get(CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID), shot);
-            Image image = images.remove(time);
-            if (image != null) process(image, meta);
-            else {
-                results.put(time, meta);
-                while (results.size() > 16) results.remove(results.keySet().iterator().next());
-            }
+            acceptResult(r.getTag(), total);
         }
         @Override public void onCaptureFailed(CameraCaptureSession s, CaptureRequest r, CaptureFailure failure) {
             if (!closed && pending != null && r.getTag() == pending)
                 Log.w("M10M", "Dropped shutter exposure " + failure.getFrameNumber() + " on " + lens.label);
         }
     };
+
+    void acceptResult(Object tag, TotalCaptureResult total) {
+        if (closed) return;
+        Shot shot = tag instanceof Shot ? (Shot) tag : null;
+        if (shot != null && shot == pending) taggedResults++;
+        CaptureResult result = lens.physicalId == null ? total : total.getPhysicalCameraResults().get(lens.physicalId);
+        Long time = result == null ? null : result.get(CaptureResult.SENSOR_TIMESTAMP);
+        if (time == null) return;
+        lastResultTime = time;
+        Metadata meta = new Metadata(result, total.get(CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID), shot);
+        Image image = images.remove(time);
+        if (image != null) process(image, meta);
+        else {
+            results.put(time, meta);
+            while (results.size() > 16) results.remove(results.keySet().iterator().next());
+        }
+    }
 
     private void readImages(ImageReader source) {
         if (closed) return;
@@ -204,6 +223,7 @@ final class RawCamera {
                     try {
                         String stem = files.save(copy, lens, meta.activeId, meta.shot.contrast,
                                 curves.get(meta.shot.contrast), meta.shot.rotation, rowStride, pixelStride);
+                        ui.post(() -> listener.saved(this, stem));
                         text = "Saved " + stem.substring(0, 20);
                     } catch (Exception e) {
                         Log.e("M10M", "Save failed", e);

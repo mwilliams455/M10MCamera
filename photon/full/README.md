@@ -1,0 +1,34 @@
+# M10M on PhotonCamera 0.2.0
+
+M10M is a shooting mode in Photon's camera screen. It uses the same PhotonCamera revision as the full M10-R 1.60 build. Photon opens the selected camera and controls focus and exposure. M10M adds a RAW16 output to that session and uses sensor timestamps to match RAW pixels to the exposure metadata. Both the viewfinder and JPEG use the selected Leica firmware curve. [PhotonCamera source revision](https://github.com/eszdman/PhotonCamera/tree/4ee108e169496f429c0afa0cc33e57bb6b2ec724)
+
+## Take a photo
+
+1. Install the APK on Android 10 or later and open **M10M Camera**. It can update the 0.1.0 calibration app and installs alongside the M9 camera.
+2. Select **M10M** in Photon's shooting-mode strip. Select a rear lens that exposes Bayer RAW. Tap **Contrast** in the viewfinder to choose **Low**, **Standard** or **High**.
+3. Use the ordinary Photon shutter. The JPEG and source DNG appear in **DCIM/M10M**. **Download/M10M** holds a JSON file with the same filename stem, lens, exposure, selected curve and measurements.
+
+The current phone conversion averages one 2 × 2 Bayer tile per output pixel. A 12 MP visible RAW frame therefore yields about a 3 MP JPEG. The Bayer DNG retains full sensor resolution. Matching the Xiaomi 15 Ultra's response to coloured subjects with that of a physical M10 Monochrom requires paired captures. The profile selector in the separate M9 camera app is a later integration.
+
+## Build from source
+
+Use Python 3.10 or newer, JDK 17, the Android SDK with platform 36 and Build Tools 35.0.0, NDK 27.0.12077973 and CMake 3.22.1. Run from the M10MCamera repository root. Gradle and the Android plugins use the upstream project's pinned versions.
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 tools/extract_curves.py /path/to/M10-M-5.26.35.51-Customer.FW build/curves
+make test
+python3 tools/prepare_full_photon.py build/PhotonCamera
+(cd build/PhotonCamera && bash gradlew :app:assembleDebug)
+apk=build/PhotonCamera/app/build/outputs/apk/debug/M10M_PhotonCamera_0.2.0-debug.apk
+python3 tools/verify_photon_apk.py "$apk" --build-tools "$ANDROID_HOME/build-tools/35.0.0"
+adb install -r "$apk"
+```
+
+The preparation script can also take `--photon /path/to/PhotonCamera` to read the pinned commit from a local checkout. It applies the host patch to the entire upstream source tree, adds the M10M renderer and verifies the hashes of all three firmware curves and four native dependency headers. The build signs with the Photon development certificate used for 0.1.0.
+
+The APK verifier checks the Android package, launcher, version, signature, ZIP alignment, DEX class definitions, native libraries, shaders, models and packed firmware curves. To compare one phone JPEG with a desktop render from the same exposure, run the following.
+
+```sh
+python3 tools/check_handset_shot.py /path/to/shot.dng /path/to/shot.jpg /path/to/shot.json
+```

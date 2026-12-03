@@ -24,8 +24,14 @@ import java.util.Locale;
 
 final class ShotWriter {
     private final ContentResolver resolver;
+    private final String version, host;
 
-    ShotWriter(ContentResolver resolver) { this.resolver = resolver; }
+    ShotWriter(ContentResolver resolver) { this(resolver, "0.1.0", "Camera2 calibration"); }
+    ShotWriter(ContentResolver resolver, String version, String host) {
+        this.resolver = resolver;
+        this.version = version;
+        this.host = host;
+    }
 
     private Uri create(Uri collection, String path, String name, String mime, ArrayList<Uri> created) throws IOException {
         ContentValues values = new ContentValues();
@@ -68,10 +74,10 @@ final class ShotWriter {
                 if (fd == null) throw new IOException("Cannot write JPEG orientation");
                 ExifInterface tags = new ExifInterface(fd.getFileDescriptor());
                 tags.setAttribute(ExifInterface.TAG_ORIENTATION, Integer.toString(exif));
-                tags.setAttribute(ExifInterface.TAG_SOFTWARE, "M10M Camera 0.1.0");
+                tags.setAttribute(ExifInterface.TAG_SOFTWARE, "M10M Camera " + version);
                 tags.saveAttributes();
             }
-            JSONObject info = new JSONObject().put("build", "0.1.0").put("stem", stem)
+            JSONObject info = new JSONObject().put("build", version).put("host", host).put("stem", stem)
                     .put("deviceManufacturer", Build.MANUFACTURER).put("deviceModel", Build.MODEL)
                     .put("contrast", contrast.name()).put("sourceFrames", 1).put("bayerTileWeights", new JSONArray(new double[]{0.25, 0.25, 0.25, 0.25}))
                     .put("openCameraId", lens.openId).put("physicalOutputId", lens.physicalId == null ? JSONObject.NULL : lens.physicalId)

@@ -1,6 +1,8 @@
 # Leica M10 Monochrom for PhotonCamera
 
-The renderer applies the Low, Standard and High JPEG contrast curves recovered from Leica M10 Monochrom firmware **5.26.35.51**. The Android 0.1.0 test camera runs these curves on a live single-frame RAW viewfinder and saves a monochrome JPEG, the source Bayer DNG and sensor measurements. The desktop DNG renderer uses the same Java classes. [Handset build and capture guide](photon/HANDSET.md)
+**M10M Camera 0.2.0** adds an M10M mode to the full PhotonCamera Android app. The viewfinder and shutter apply the Low, Standard and High JPEG contrast curves recovered from Leica M10 Monochrom firmware **5.26.35.51**. Each shot saves a monochrome JPEG, its original phone Bayer DNG and sensor measurements. The desktop DNG renderer uses the same tone and Bayer classes. [Full PhotonCamera build and capture guide](photon/full/README.md)
+
+Version 0.1.0 was a 90,863-byte standalone Camera2 calibration app. It reused Photon's orientation helper. [Original calibration build](photon/HANDSET.md)
 
 On four physical M10 Monochrom DNG/JPEG pairs, the Standard output differed from the camera JPEG by **0.24–0.38 grey levels** on average across 32 × 32 regions, on a 0–255 scale. The camera samples span ISO 160 to 3200 and use firmware 2.12.8.0. [Measurements, limitations and firmware trace](research/README.md)
 
