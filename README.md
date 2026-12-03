@@ -1,6 +1,6 @@
 # Leica M10 Monochrom for PhotonCamera
 
-**M10M Camera 0.2.1** runs the M10M mode in the full PhotonCamera Android app. It fixes the 1× black viewfinder reported on the Xiaomi 15 Ultra. The viewfinder and shutter apply the Low, Standard and High JPEG contrast curves recovered from Leica M10 Monochrom firmware **5.26.35.51**. Each shot saves a monochrome JPEG, its original phone Bayer DNG and sensor measurements. The desktop DNG renderer uses the same tone and Bayer classes. [Full PhotonCamera build and capture guide](photon/full/README.md)
+**M10M Camera 0.2.2** renders a monochrome JPEG at the visible dimensions of a single phone RAW frame. The Xiaomi 15 Ultra 1× stream yields **4096 × 3072 pixels (12.58 MP)**. The RAW viewfinder samples the same reconstruction and firmware curve as the JPEG. Each shot also saves its original Bayer DNG and sensor measurements. Low, Standard and High come from Leica M10 Monochrom firmware **5.26.35.51**. [Full PhotonCamera build and capture guide](photon/full/README.md)
 
 Version 0.1.0 was a 90,863-byte standalone Camera2 calibration app. It reused Photon's orientation helper. [Original calibration build](photon/HANDSET.md)
 
@@ -8,7 +8,7 @@ On four physical M10 Monochrom DNG/JPEG pairs, the Standard output differed from
 
 ## Render a DNG
 
-Use Python 3.10 or newer, a JDK 11 or newer and Make. Download the Leica M10-M update or use your own copy. The extractor checks the original firmware and the decoded image against pinned SHA-256 values. [Leica firmware download](https://leica-camera.com/sites/default/files/M10-M-5.26.35.51-Customer.FW)
+Use Python 3.10 or newer, a JDK 11 or newer, a C++14 compiler and Make. Download the Leica M10-M update or use your own copy. The extractor checks the original firmware and the decoded image against pinned SHA-256 values. [Leica firmware download](https://leica-camera.com/sites/default/files/M10-M-5.26.35.51-Customer.FW)
 
 ```sh
 python3 -m pip install -r requirements.txt
@@ -16,6 +16,7 @@ python3 tools/extract_curves.py /path/to/M10-M-5.26.35.51-Customer.FW build/curv
 make host
 python3 tools/render_dng.py /path/to/leica.dng build/standard.png
 python3 tools/render_dng.py /path/to/leica.dng build/high.jpg --contrast high
+python3 tools/render_dng.py /path/to/phone.dng build/phone.jpg --bayer-full
 make test
 ```
 
@@ -27,7 +28,7 @@ The example uses an Open Camera DNG from a Redmi Note 8T. It was rendered on the
 
 ## Path into the M9 app
 
-The reusable sources are under `photon/app/src/main/java/com/particlesdevs/photoncamera/m10m/`. Generate the three local curve assets into `app/src/main/assets/m10m/` when assembling a PhotonCamera checkout. Load the curve once per contrast selection. The immutable curve can serve simultaneous preview and still jobs. The Bayer adapter accepts visible row offsets, pixel stride, byte order and phase-specific sensor levels.
+The firmware curve loader is under `photon/app/src/main/java/com/particlesdevs/photoncamera/m10m/`. The full-resolution reconstruction shared by the phone and desktop lives in `photon/full/cpp/`. Generate the three local curve assets into `app/src/main/assets/m10m/` when assembling a PhotonCamera checkout. Load the curve once per contrast selection. The immutable curve can serve simultaneous preview and still jobs.
 
 1. Use a Xiaomi 15 Ultra single-frame RAW to establish how its physical camera streams should map to the Leica's monochrome response. Compare neutral patches and coloured subjects under daylight and tungsten. Preserve each lens's RAW metadata. A matched camera/phone chart capture would measure how red, green and blue subjects should translate to grey.
 2. Apply the measured phone input to the shared renderer. Use the Android build to check shadow placement, highlight roll-off and preview agreement. Trace the M10M edge processing and toning controls before adding them to the JPEG path.

@@ -28,7 +28,26 @@ final class RawCamera {
     private static final class Shot {
         final M10MToneCurve.Contrast contrast;
         final int rotation;
-        Shot(M10MToneCurve.Contrast contrast, int rotation) { this.contrast = contrast; this.rotation = rotation; }
+        final Double rawFps, previewFps;
+        Shot(M10MToneCurve.Contrast contrast, int rotation, Double rawFps, Double previewFps) {
+            this.contrast = contrast; this.rotation = rotation; this.rawFps = rawFps; this.previewFps = previewFps;
+        }
+    }
+    private static final class Cadence {
+        final long[] times = new long[32];
+        int next, count;
+        synchronized void record(long ns) {
+            if (count > 0 && ns <= times[(next + times.length - 1) % times.length]) return;
+            times[next] = ns;
+            next = (next + 1) % times.length;
+            count = Math.min(count + 1, times.length);
+        }
+        synchronized Double fps() {
+            if (count < 2) return null;
+            long first = times[(next + times.length - count) % times.length];
+            long last = times[(next + times.length - 1) % times.length];
+            return (count - 1) * 1e9 / (last - first);
+        }
     }
     private static final class Metadata {
         final CaptureResult result;
@@ -47,6 +66,7 @@ final class RawCamera {
     private final Handler handler, ui;
     private final ExecutorService previewWorker, writer;
     private final ShotWriter files;
+    private final RawFrame.Renderer renderer;
     private final Listener listener;
     private final EnumMap<M10MToneCurve.Contrast, M10MToneCurve> curves;
     private final LinkedHashMap<Long, Image> images = new LinkedHashMap<>();
@@ -57,16 +77,23 @@ final class RawCamera {
     private ImageReader reader;
     private Shot pending;
     private boolean ready, saving, closed;
-    private long lastPreview;
+    private final Cadence matchedCadence = new Cadence(), deliveredCadence = new Cadence();
     private long taggedResults, matchedFrames, lastImageTime, lastResultTime;
     volatile M10MToneCurve.Contrast contrast;
 
     RawCamera(CameraManager manager, RawLens lens, Handler handler, Handler ui, ExecutorService previewWorker, ExecutorService writer,
               ShotWriter files, Listener listener, EnumMap<M10MToneCurve.Contrast, M10MToneCurve> curves,
               M10MToneCurve.Contrast contrast) {
+        this(manager, lens, handler, ui, previewWorker, writer, files, listener, curves, contrast, RawFrame::renderProbe);
+    }
+
+    RawCamera(CameraManager manager, RawLens lens, Handler handler, Handler ui, ExecutorService previewWorker, ExecutorService writer,
+              ShotWriter files, Listener listener, EnumMap<M10MToneCurve.Contrast, M10MToneCurve> curves,
+              M10MToneCurve.Contrast contrast, RawFrame.Renderer renderer) {
         this.manager = manager; this.lens = lens; this.handler = handler; this.ui = ui;
         this.previewWorker = previewWorker; this.writer = writer;
         this.files = files; this.listener = listener; this.curves = curves; this.contrast = contrast;
+        this.renderer = renderer;
     }
 
     Surface createRawOutput() {
@@ -142,7 +169,7 @@ final class RawCamera {
             if (!closed) status(saving || pending != null ? "Shot in progress" : "Waiting for RAW", false);
             return;
         }
-        Shot shot = new Shot(selection, rotation);
+        Shot shot = new Shot(selection, rotation, matchedCadence.fps(), deliveredCadence.fps());
         pending = shot;
         status("Capturing…", false);
         taggedResults = 0;
@@ -212,10 +239,10 @@ final class RawCamera {
     private void process(Image image, Metadata meta) {
         boolean still = meta.shot != null && meta.shot == pending;
         matchedFrames++;
+        matchedCadence.record(image.getTimestamp());
         boolean passedToPreview = false;
         try {
-            long now = SystemClock.elapsedRealtime();
-            boolean preview = !previewPosted.get() && (now - lastPreview >= 120 || !ready);
+            boolean preview = !previewPosted.get();
             if (!still && !preview) return;
             RawFrame frame = new RawFrame(image, lens.cc, meta.result, meta.request, meta.hasRawAndPreview);
             if (still) {
@@ -228,7 +255,8 @@ final class RawCamera {
                     String text;
                     try {
                         String stem = files.save(copy, lens, meta.activeId, meta.shot.contrast,
-                                curves.get(meta.shot.contrast), meta.shot.rotation, rowStride, pixelStride);
+                                curves.get(meta.shot.contrast), renderer, meta.shot.rotation, rowStride, pixelStride,
+                                meta.shot.rawFps, meta.shot.previewFps);
                         ui.post(() -> listener.saved(this, stem));
                         text = "Saved " + stem.substring(0, 20);
                     } catch (Exception e) {
@@ -240,7 +268,6 @@ final class RawCamera {
                 });
             }
             if (preview) {
-                lastPreview = now;
                 previewPosted.set(true);
                 M10MToneCurve.Contrast selected = still ? meta.shot.contrast : contrast;
                 previewWorker.execute(() -> renderPreview(image, frame, selected));
@@ -256,12 +283,13 @@ final class RawCamera {
 
     private void renderPreview(Image image, RawFrame frame, M10MToneCurve.Contrast selected) {
         try (Image owned = image) {
-            int tiles = Math.max(frame.crop.width(), frame.crop.height()) / 2;
-            Bitmap bitmap = frame.render(curves.get(selected), Math.max(1, (tiles + 639) / 640));
+            Bitmap bitmap = renderer.render(frame, curves.get(selected), true);
             ui.post(() -> {
                 try {
-                    if (selected == contrast) listener.preview(this, bitmap);
-                    else bitmap.recycle();
+                    if (selected == contrast) {
+                        listener.preview(this, bitmap);
+                        deliveredCadence.record(SystemClock.elapsedRealtimeNanos());
+                    }
                 } finally { previewPosted.set(false); }
             });
             handler.post(() -> {

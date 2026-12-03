@@ -1,16 +1,16 @@
-# M10M on PhotonCamera 0.2.1
+# M10M on PhotonCamera 0.2.2
 
 M10M is a shooting mode in Photon's camera screen. It uses the same PhotonCamera revision as the full M10-R 1.60 build. Photon opens the selected camera and controls focus and exposure. M10M adds a RAW16 output to that session and uses sensor timestamps to match RAW pixels to the exposure metadata. Both the viewfinder and JPEG use the selected Leica firmware curve. [PhotonCamera source revision](https://github.com/eszdman/PhotonCamera/tree/4ee108e169496f429c0afa0cc33e57bb6b2ec724)
 
 ## Take a photo
 
-1. Install the APK on Android 10 or later and open **M10M Camera**. It upgrades 0.2.0 or the 0.1.0 calibration app in place and installs alongside the M9 camera. On first launch, follow Photon's permission prompts and select **Use this folder** when Android opens **DCIM**.
+1. Install the APK on Android 10 or later and open **M10M Camera**. It uses the same package and signing certificate as 0.2.1 and installs alongside the M9 camera. On first launch, follow Photon's permission prompts and select **Use this folder** when Android opens **DCIM**.
 2. Select **M10M** in Photon's shooting-mode strip. Select a rear lens that exposes Bayer RAW. Tap **Contrast** in the viewfinder to choose **Low**, **Standard** or **High**.
 3. Use the ordinary Photon shutter. The JPEG and source DNG appear in **DCIM/M10M**. **Download/M10M** holds a JSON file with the same filename stem, lens, exposure, selected curve and measurements.
 
 To view the shots in Photon's gallery, select **M10M** under **Gallery Folders** after the first capture. The camera-screen thumbnail currently searches Photon's standard camera directories and can show an older picture.
 
-The current phone conversion averages one 2 × 2 Bayer tile per output pixel. A 12 MP visible RAW frame therefore yields about a 3 MP JPEG. The Bayer DNG retains full sensor resolution. Matching the Xiaomi 15 Ultra's response to coloured subjects with that of a physical M10 Monochrom requires paired captures. The profile selector in the separate M9 camera app is a later integration.
+The JPEG uses the visible RAW crop at one output pixel per sensor position. The conversion subtracts each site's black level, bilinearly reconstructs the missing colours and mixes linear RGB at 25%, 50% and 25% before applying the Leica curve. These weights are provisional. Calibrating how coloured subjects translate to grey on a physical M10 Monochrom requires paired captures. The source DNG retains the received sensor dimensions.
 
 ## Build from source
 
@@ -22,7 +22,7 @@ python3 tools/extract_curves.py /path/to/M10-M-5.26.35.51-Customer.FW build/curv
 make test
 python3 tools/prepare_full_photon.py build/PhotonCamera
 (cd build/PhotonCamera && bash gradlew :app:assembleDebug)
-apk=build/PhotonCamera/app/build/outputs/apk/debug/M10M_PhotonCamera_0.2.1-debug.apk
+apk=build/PhotonCamera/app/build/outputs/apk/debug/M10M_PhotonCamera_0.2.2-debug.apk
 python3 tools/verify_photon_apk.py "$apk" --build-tools "$ANDROID_HOME/build-tools/35.0.0"
 adb install -r "$apk"
 ```
@@ -34,6 +34,16 @@ The APK verifier checks the Android package, launcher, version, signature, ZIP a
 ```sh
 python3 tools/check_handset_shot.py /path/to/shot.dng /path/to/shot.jpg /path/to/shot.json
 ```
+
+## 0.2.2 full-resolution JPEG and viewfinder cadence
+
+The 0.2.1 portrait sample measured 1536 × 2048 (3.15 MP). Between 9 and 20 seconds of the accompanying recording, the central scene changed 82 times, about 7.45 updates per second. The 120 ms preview gate limited even a 30 fps input to roughly one accepted frame in four. The 0.2.2 preview accepts the next matched RAW as soon as the previous preview has reached the UI. A worker writes directly into a reusable bitmap. A separate display bitmap keeps worker writes away from the image being drawn.
+
+On a recorded 4096 × 3072 Xiaomi 15 Ultra 1× RAW, the desktop and Android builds share the full-resolution Bayer kernel. In the desktop replay, all 257,254 samples in the 586 × 439 preview matched the corresponding pixels in the full render at all three contrast settings. Across 160 runs on the build host, the preview kernel took 2.49 ms at the median and 2.74 ms at the 95th percentile. These timings cover the kernel alone. For handset cadence, the capture JSON reports `matchedRawFps` and `previewDeliveredFps`, each measured over the most recent 32 frames or fewer before the shutter tap.
+
+The signed version-code 4 APK is **87,492,417 bytes**, with SHA-256 `c0212972d7b9e227c440e00dbe67286843db0c04226178f48e7ef665e0052fa8`. An Android 11 emulator accepted the upgrade, displayed the live RAW viewfinder and saved a Standard shutter capture. Both its DNG and JPEG measured 1856 × 1392, the emulator's visible sensor size. All four RAW patch measurements matched.
+
+In a separate Android replay, the installed app's native renderer processed the recorded Xiaomi sensor buffer. Android encoded and reopened a **4096 × 3072** Standard JPEG. The full image before JPEG encoding and the sampled preview each matched the desktop output byte for byte. Live frame delivery on a physical Xiaomi still needs a new recording or capture JSON.
 
 ## 0.2.1 Xiaomi 15 Ultra viewfinder fix
 

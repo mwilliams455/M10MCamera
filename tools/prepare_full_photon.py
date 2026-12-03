@@ -49,6 +49,7 @@ def main():
         run("git", "apply", "--check", FULL / "photon.patch", cwd=stage)
         run("git", "apply", FULL / "photon.patch", cwd=stage)
         main = stage / "app/src/main"
+        shutil.copytree(FULL / "cpp", main / "cpp/m10m")
         dest = main / "java" / PACKAGE
         dest.mkdir(parents=True)
         for path in [ROOT / "photon/app/src/main/java" / PACKAGE, FULL / "java" / PACKAGE]:

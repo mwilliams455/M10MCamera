@@ -52,7 +52,8 @@ final class ShotWriter {
     }
 
     String save(RawFrame frame, RawLens lens, String activeId, M10MToneCurve.Contrast contrast,
-                M10MToneCurve curve, int rotation, int originalRowStride, int originalPixelStride) throws Exception {
+                M10MToneCurve curve, RawFrame.Renderer renderer, int rotation, int originalRowStride, int originalPixelStride,
+                Double rawFps, Double previewFps) throws Exception {
         String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.ROOT).format(new Date());
         String stem = "M10M_" + stamp + "_" + Long.toHexString(frame.timestamp);
         ArrayList<Uri> created = new ArrayList<>();
@@ -66,7 +67,8 @@ final class ShotWriter {
             try (DngCreator creator = new DngCreator(frame.characteristics, frame.result); OutputStream stream = output(dng)) {
                 creator.setOrientation(exif).writeByteBuffer(stream, new Size(frame.width, frame.height), frame.pixels.duplicate(), 0);
             }
-            Bitmap bitmap = frame.render(curve, 1);
+            Bitmap bitmap = renderer.render(frame, curve, false);
+            int jpegWidth = bitmap.getWidth(), jpegHeight = bitmap.getHeight();
             try (OutputStream stream = output(jpeg)) {
                 if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)) throw new IOException("JPEG compression failed");
             } finally { bitmap.recycle(); }
@@ -79,7 +81,7 @@ final class ShotWriter {
             }
             JSONObject info = new JSONObject().put("build", version).put("host", host).put("stem", stem)
                     .put("deviceManufacturer", Build.MANUFACTURER).put("deviceModel", Build.MODEL)
-                    .put("contrast", contrast.name()).put("sourceFrames", 1).put("bayerTileWeights", new JSONArray(new double[]{0.25, 0.25, 0.25, 0.25}))
+                    .put("contrast", contrast.name()).put("sourceFrames", 1)
                     .put("openCameraId", lens.openId).put("physicalOutputId", lens.physicalId == null ? JSONObject.NULL : lens.physicalId)
                     .put("activePhysicalId", activeId == null ? JSONObject.NULL : activeId)
                     .put("sensorTimestampNs", Long.toString(frame.timestamp)).put("sensorOrientationDegrees", lens.orientation)
@@ -93,9 +95,18 @@ final class ShotWriter {
                             new JSONArray(new int[]{frame.binningFactor.getWidth(), frame.binningFactor.getHeight()}))
                     .put("inputRowStrideBytes", originalRowStride).put("inputPixelStrideBytes", originalPixelStride)
                     .put("cropLTRB", new JSONArray(new int[]{frame.crop.left, frame.crop.top, frame.crop.right, frame.crop.bottom}))
-                    .put("jpegWidth", frame.crop.width() / 2).put("jpegHeight", frame.crop.height() / 2)
+                    .put("jpegWidth", jpegWidth).put("jpegHeight", jpegHeight)
+                    .put("matchedRawFps", rawFps == null ? JSONObject.NULL : rawFps)
+                    .put("previewDeliveredFps", previewFps == null ? JSONObject.NULL : previewFps)
                     .put("blackLevelSource", frame.blackSource).put("whiteLevelSource", frame.whiteSource)
                     .put("centrePatch", frame.measurement());
+            if (jpegWidth == frame.crop.width() && jpegHeight == frame.crop.height()) {
+                info.put("jpegReconstruction", "bilinear-bayer-luma-v1")
+                        .put("linearRgbWeights", new JSONArray(new double[]{0.25, 0.5, 0.25}));
+            } else {
+                info.put("jpegReconstruction", "bayer-tile-average")
+                        .put("bayerTileWeights", new JSONArray(new double[]{0.25, 0.25, 0.25, 0.25}));
+            }
             info.put("iso", frame.result.get(CaptureResult.SENSOR_SENSITIVITY));
             info.put("exposureNs", frame.result.get(CaptureResult.SENSOR_EXPOSURE_TIME));
             info.put("focalLengthMm", frame.result.get(CaptureResult.LENS_FOCAL_LENGTH));

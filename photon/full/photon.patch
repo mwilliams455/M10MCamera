@@ -74,10 +74,10 @@ index 203e6adaa8ae5a786aa400ee45dfb1221ece21c9..136f1606f7fdb4f548efd7ae92166f27
      }
      testOptions {
 diff --git a/app/src/main/cpp/CMakeLists.txt b/app/src/main/cpp/CMakeLists.txt
-index 4285faa32f98cea48b1a3026bfa80fc2c135a0a9..13dc0b9e75d43989671d0c6a1117fa6731531b98 100644
+index 4285faa32f98cea48b1a3026bfa80fc2c135a0a9..66545b6c6e12d402d98e976486594585e8d0e3c5 100644
 --- a/app/src/main/cpp/CMakeLists.txt
 +++ b/app/src/main/cpp/CMakeLists.txt
-@@ -15,28 +15,7 @@ set(VERSION_BUILD ${CMAKE_MATCH_1})
+@@ -15,32 +15,15 @@ set(VERSION_BUILD ${CMAKE_MATCH_1})
  string(REGEX MATCH "VERSION_NAME=([0-9,.]*)" _ ${ver})
  set(VERSION_NAME ${CMAKE_MATCH_1})
  
@@ -107,6 +107,14 @@ index 4285faa32f98cea48b1a3026bfa80fc2c135a0a9..13dc0b9e75d43989671d0c6a1117fa67
  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/deps)
  
  set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+ 
++add_library(m10mbayer SHARED m10m/bayer_luma.cpp m10m/bayer_jni.cpp)
++target_compile_options(m10mbayer PRIVATE -O3)
++target_link_libraries(m10mbayer PRIVATE jnigraphics)
++
+ find_program(PYTHON3_EXECUTABLE python3)
+ 
+ # ---------------------------------------------------------------------------
 diff --git a/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java b/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java
 index e8eac3eeb7b573d61c090edc7b807284d570902d..0b670b1c77601c68bb042ef6923eaccd4fab2db0 100644
 --- a/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java
@@ -441,15 +449,15 @@ index fd4b267916e51bf2cb55381d30c9b5d3229fa901..bdf466120db02380746257b170e49a07
      <string name="mode_night">Night</string>
      <string name="mode_video">Video</string>
 diff --git a/app/version.properties b/app/version.properties
-index b90bc293b7cb74d23713f8db8139e98f0fee6caf..c5cf1a3397508f8c2294375d736bb213d115a4ba 100644
+index b90bc293b7cb74d23713f8db8139e98f0fee6caf..5b71f1e6a8f16aa02dc62241d9bf0a80945c6724 100644
 --- a/app/version.properties
 +++ b/app/version.properties
 @@ -1,3 +1,2 @@
 -#Thu Sep 17 21:48:27 KGT 2026
 -VERSION_BUILD=27167
 -VERSION_NAME=0.93
-+VERSION_BUILD=3
-+VERSION_NAME=0.2.1
++VERSION_BUILD=4
++VERSION_NAME=0.2.2
 diff --git a/build.gradle b/build.gradle
 index dadb00ffd48a5292fcc8abe00cfc354ef907d243..f041afcedab49d83d03060828832c5f60057b00a 100644
 --- a/build.gradle

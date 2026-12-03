@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "com.m10mproject.m10mcam.photon"
 PHOTON = "Lcom/particlesdevs/photoncamera/"
 SIGNER = "255cb09eaddd26a9cc680786e4985372cf24d0e54bb120fc44d48f3273ff3956"
-VERSION_CODES = {"0.2.0": 2, "0.2.1": 3}
+VERSION_CODES = {"0.2.0": 2, "0.2.1": 3, "0.2.2": 4}
 
 
 def class_definitions(dex):
@@ -38,7 +38,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
     parser.add_argument("--build-tools", required=True, type=Path)
-    parser.add_argument("--version", choices=VERSION_CODES, default="0.2.1")
+    parser.add_argument("--version", choices=VERSION_CODES, default="0.2.2")
     args = parser.parse_args()
     def command(tool, *arguments):
         return subprocess.check_output([args.build_tools / tool, *arguments], text=True)
@@ -63,13 +63,17 @@ def main():
                 raise ValueError("Missing implementation: " + name)
         if PHOTON + "m10m/HandsetActivity;" in classes:
             raise ValueError("Unexpected standalone calibration activity in the full app")
-        if args.version == "0.2.1" and PHOTON + "m10m/RawLayout;" not in classes:
+        if VERSION_CODES[args.version] >= 3 and PHOTON + "m10m/RawLayout;" not in classes:
             raise ValueError("Missing RAW layout check for the paired viewfinder and sensor stream")
+        if VERSION_CODES[args.version] >= 4 and PHOTON + "m10m/FullBayerRenderer;" not in classes:
+            raise ValueError("Missing full-resolution M10M renderer")
         abis = {}
         for abi in ["arm64-v8a", "armeabi-v7a", "x86_64"]:
             libraries = sorted(n.split("/")[-1] for n in names if n.startswith("lib/" + abi + "/") and n.endswith(".so"))
             if not {"liballocator.so", "libdngCreator.so", "libcamera2native.so", "libmcraw.so"}.issubset(libraries):
                 raise ValueError("Missing native PhotonCamera processing for " + abi)
+            if VERSION_CODES[args.version] >= 4 and "libm10mbayer.so" not in libraries:
+                raise ValueError("Missing native RAW renderer for " + abi)
             abis[abi] = libraries
         for mode, entry in json.loads((ROOT / "research/firmware.json").read_text())["curves"].items():
             if hashlib.sha256(apk.read("assets/m10m/" + mode + ".u16le")).hexdigest() != entry["curve_sha256"]:

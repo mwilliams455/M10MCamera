@@ -52,7 +52,8 @@ public final class PhotonM10M implements RawCamera.Listener {
         preview = Executors.newSingleThreadExecutor();
         writer = Executors.newSingleThreadExecutor();
         raw = new RawCamera(manager, lens, handler, new Handler(Looper.getMainLooper()), preview, writer,
-                new ShotWriter(activity.getContentResolver(), BuildConfig.VERSION_NAME, "PhotonCamera"), this, curves, selected(activity));
+                new ShotWriter(activity.getContentResolver(), BuildConfig.VERSION_NAME, "PhotonCamera"), this, curves, selected(activity),
+                new FullBayerRenderer(curves.values()));
         try { output = raw.createRawOutput(); }
         catch (RuntimeException e) { raw.close(); preview.shutdown(); writer.shutdown(); throw e; }
         activity.runOnUiThread(() -> {
@@ -124,7 +125,7 @@ public final class PhotonM10M implements RawCamera.Listener {
 
     @Override public void preview(RawCamera source, Bitmap image) {
         PhotonM10MView view = activity.findViewById(R.id.m10m_raw_view);
-        if (closed || view == null || view.owner != this) { image.recycle(); return; }
+        if (closed || view == null || view.owner != this) return;
         view.frame(image, source.lens.orientation);
     }
     @Override public void status(RawCamera source, String message, boolean canShoot) {

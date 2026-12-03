@@ -18,6 +18,9 @@ import java.util.Arrays;
 
 /** One sensor frame and its own metadata. The Image owns the live buffer until detached(). */
 final class RawFrame {
+    interface Renderer {
+        Bitmap render(RawFrame frame, M10MToneCurve curve, boolean preview);
+    }
     final ByteBuffer pixels;
     final int width, height, rowStride, pixelStride;
     final Rect crop;
@@ -101,7 +104,10 @@ final class RawFrame {
         ByteBuffer copy = ByteBuffer.allocateDirect(Math.multiplyExact(Math.multiplyExact(width, height), 2))
                 .order(ByteOrder.nativeOrder());
         ByteBuffer source = pixels.duplicate().order(pixels.order());
-        for (int y = 0; y < height; y++) {
+        if (pixelStride == 2 && rowStride == width * 2) {
+            source.limit(copy.capacity());
+            copy.put(source);
+        } else for (int y = 0; y < height; y++) {
             int start = y * rowStride;
             if (pixelStride == 2) {
                 source.limit(start + width * 2).position(start);
@@ -114,7 +120,9 @@ final class RawFrame {
         return new RawFrame(this, copy);
     }
 
-    Bitmap render(M10MToneCurve curve, int step) {
+    Bitmap renderProbe(M10MToneCurve curve, boolean preview) {
+        int tiles = Math.max(crop.width(), crop.height()) / 2;
+        int step = preview ? Math.max(1, (tiles + 639) / 640) : 1;
         int[] whites = new int[4];
         Arrays.fill(whites, white);
         M10MBayerProbe probe = new M10MBayerProbe(curve, black, whites);

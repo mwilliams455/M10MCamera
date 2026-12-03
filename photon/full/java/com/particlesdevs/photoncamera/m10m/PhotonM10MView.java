@@ -15,6 +15,7 @@ public final class PhotonM10MView extends View {
     private final RectF bitmapBounds = new RectF();
     private final int[] anchorPos = new int[2], selfPos = new int[2];
     private Bitmap bitmap;
+    private Canvas copyCanvas;
     private int orientation;
     private String status = "";
     PhotonM10M owner;
@@ -25,9 +26,18 @@ public final class PhotonM10MView extends View {
         paint.setTextAlign(Paint.Align.CENTER);
     }
 
-    void reset() { owner = null; bitmap = null; status = ""; invalidate(); }
+    void reset() { owner = null; bitmap = null; copyCanvas = null; status = ""; invalidate(); }
     void message(String text) { status = text; invalidate(); }
-    void frame(Bitmap image, int sensorOrientation) { bitmap = image; orientation = sensorOrientation; invalidate(); }
+    void frame(Bitmap image, int sensorOrientation) {
+        if (bitmap == null || bitmap.getWidth() != image.getWidth() || bitmap.getHeight() != image.getHeight()) {
+            bitmap = Bitmap.createBitmap(image.getWidth(), image.getHeight(), Bitmap.Config.ARGB_8888);
+            copyCanvas = new Canvas(bitmap);
+        }
+        // A software Canvas finishes the copy here. The worker can immediately reuse its bitmap.
+        copyCanvas.drawBitmap(image, 0f, 0f, null);
+        orientation = sensorOrientation;
+        postInvalidateOnAnimation();
+    }
 
     @Override protected void onDraw(Canvas canvas) {
         View anchor = getRootView().findViewById(R.id.viewfinder_frame);
