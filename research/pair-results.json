@@ -1,0 +1,106 @@
+[
+  {
+    "dng": "01.dng",
+    "jpeg": "04.jpg",
+    "camera_firmware": "2.12.8.0",
+    "capture_time": "2020:02:15 19:54:20",
+    "iso": 3200,
+    "shutter_seconds": 0.08333333333333333,
+    "block_count": 39690,
+    "metrics": {
+      "low": {
+        "mean_absolute_32x32_block_error": 13.6975,
+        "p95_absolute_32x32_block_error": 24.0303,
+        "mean_absolute_pixel_error": 15.2929
+      },
+      "standard": {
+        "mean_absolute_32x32_block_error": 0.2438,
+        "p95_absolute_32x32_block_error": 0.4727,
+        "mean_absolute_pixel_error": 1.4779
+      },
+      "high": {
+        "mean_absolute_32x32_block_error": 9.7458,
+        "p95_absolute_32x32_block_error": 16.1406,
+        "mean_absolute_pixel_error": 11.2658
+      }
+    }
+  },
+  {
+    "dng": "02.dng",
+    "jpeg": "16.jpg",
+    "camera_firmware": "2.12.8.0",
+    "capture_time": "2020:03:10 14:08:20",
+    "iso": 160,
+    "shutter_seconds": 0.002,
+    "block_count": 39690,
+    "metrics": {
+      "low": {
+        "mean_absolute_32x32_block_error": 16.8881,
+        "p95_absolute_32x32_block_error": 24.374,
+        "mean_absolute_pixel_error": 18.3014
+      },
+      "standard": {
+        "mean_absolute_32x32_block_error": 0.3842,
+        "p95_absolute_32x32_block_error": 0.9502,
+        "mean_absolute_pixel_error": 1.7124
+      },
+      "high": {
+        "mean_absolute_32x32_block_error": 9.5938,
+        "p95_absolute_32x32_block_error": 15.3242,
+        "mean_absolute_pixel_error": 10.3679
+      }
+    }
+  },
+  {
+    "dng": "03.dng",
+    "jpeg": "18.jpg",
+    "camera_firmware": "2.12.8.0",
+    "capture_time": "2020:03:10 14:10:26",
+    "iso": 160,
+    "shutter_seconds": 0.0005,
+    "block_count": 39690,
+    "metrics": {
+      "low": {
+        "mean_absolute_32x32_block_error": 15.702,
+        "p95_absolute_32x32_block_error": 24.0244,
+        "mean_absolute_pixel_error": 16.3699
+      },
+      "standard": {
+        "mean_absolute_32x32_block_error": 0.369,
+        "p95_absolute_32x32_block_error": 0.6187,
+        "mean_absolute_pixel_error": 1.0692
+      },
+      "high": {
+        "mean_absolute_32x32_block_error": 8.2636,
+        "p95_absolute_32x32_block_error": 16.2881,
+        "mean_absolute_pixel_error": 8.6775
+      }
+    }
+  },
+  {
+    "dng": "16.dng",
+    "jpeg": "33.jpg",
+    "camera_firmware": "2.12.8.0",
+    "capture_time": "2020:02:19 23:17:29",
+    "iso": 160,
+    "shutter_seconds": 27.0,
+    "block_count": 39690,
+    "metrics": {
+      "low": {
+        "mean_absolute_32x32_block_error": 13.0017,
+        "p95_absolute_32x32_block_error": 24.1455,
+        "mean_absolute_pixel_error": 13.3772
+      },
+      "standard": {
+        "mean_absolute_32x32_block_error": 0.2558,
+        "p95_absolute_32x32_block_error": 0.4551,
+        "mean_absolute_pixel_error": 0.6144
+      },
+      "high": {
+        "mean_absolute_32x32_block_error": 12.8825,
+        "p95_absolute_32x32_block_error": 19.4072,
+        "mean_absolute_pixel_error": 13.2068
+      }
+    }
+  }
+]

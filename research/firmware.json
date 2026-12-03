@@ -1,0 +1,115 @@
+{
+  "model": "Leica M10 Monochrom",
+  "firmware": "5.26.35.51",
+  "firmware_sha256": "ddff1ae142e74b45a539dc689d1ae0ddf930448747d7314223c05559d6553efd",
+  "comp_chunks": 8,
+  "decoded_bytes": 130998114,
+  "decoded_sha256": "d0ed5c13d8d0e97e9c8daffc9788c461ba2c1238151106bd0330cc32b82315ba",
+  "section_count": 108,
+  "sections": {
+    "IMG Calibration Data/data/calib/B2Y.bin": {
+      "index": 80,
+      "decoded_offset": "0x589ed0",
+      "bytes": 838384,
+      "sha256": "c73ca157b8f49783a6331e9c80025301de94ad4c01e615d9818d3b8942121588"
+    },
+    "IMG-System": {
+      "index": 98,
+      "decoded_offset": "0x678ad4e",
+      "bytes": 9954584,
+      "sha256": "bd2cdac5be0930d37ee8e406cb446fc0789b2f8c550b9983e9cd5ed931dce5e9"
+    }
+  },
+  "b2y_records": 142,
+  "tone_gain_bank_records": {
+    "0x19": 0,
+    "0x1a": 0
+  },
+  "tone_control_first_two_words": [
+    0,
+    0
+  ],
+  "curves": {
+    "low": {
+      "key": "_CONTRAST:LOW",
+      "control_record": 10,
+      "control_words": [
+        1,
+        1
+      ],
+      "increments": {
+        "record": 11,
+        "id": "0x1c",
+        "offset_in_b2y": "0x5deb4",
+        "stored_bytes": 65536,
+        "upload_bytes": 32768,
+        "upload_sha256": "ac241296d1e3aab3ebbde9a1a6fe179bf5b04969377a8e9b415f711c52c74caa"
+      },
+      "anchors": {
+        "record": 12,
+        "id": "0x1d",
+        "offset_in_b2y": "0x6deb4",
+        "stored_bytes": 8192,
+        "upload_bytes": 4096,
+        "upload_sha256": "737c72eebd0fb9f693e88dabed00fb3a4ccc4578e30805b3220dee81f756a3b0"
+      },
+      "entries": 32768,
+      "curve_sha256": "c24d0adbacc3c15567cedde9b3cf1097fdc716d623cf92d1a4794a920f5654be",
+      "first_input_at_white": 13869
+    },
+    "standard": {
+      "key": "_CONTRAST:MEDIUM",
+      "control_record": 10,
+      "control_words": [
+        1,
+        1
+      ],
+      "increments": {
+        "record": 13,
+        "id": "0x1c",
+        "offset_in_b2y": "0x6feb4",
+        "stored_bytes": 65536,
+        "upload_bytes": 32768,
+        "upload_sha256": "f924c9aa139e5d1e5ce51331d8779bf9611604ae1e89b48b2c1f08d64f34a41b"
+      },
+      "anchors": {
+        "record": 14,
+        "id": "0x1d",
+        "offset_in_b2y": "0x7feb4",
+        "stored_bytes": 8192,
+        "upload_bytes": 4096,
+        "upload_sha256": "0e184e0d83dc0423e55645f8dcb8f3e36b610e42471ae61c098c66242406cda2"
+      },
+      "entries": 32768,
+      "curve_sha256": "48062fc4e8001c84bdf3a5ff8c8daf8b36970fcd1f965c140e34c0a6a6a2c555",
+      "first_input_at_white": 12399
+    },
+    "high": {
+      "key": "_CONTRAST:HIGH",
+      "control_record": 10,
+      "control_words": [
+        1,
+        1
+      ],
+      "increments": {
+        "record": 15,
+        "id": "0x1c",
+        "offset_in_b2y": "0x81eb4",
+        "stored_bytes": 65536,
+        "upload_bytes": 32768,
+        "upload_sha256": "c00362ab4a0e54c8970404dc86fa0053a204f620862ba30ba1a4f16be7847ff4"
+      },
+      "anchors": {
+        "record": 16,
+        "id": "0x1d",
+        "offset_in_b2y": "0x91eb4",
+        "stored_bytes": 8192,
+        "upload_bytes": 4096,
+        "upload_sha256": "9701b2fe9a332d673a5bc64f8fe561fc85f9de26616d626c8dfca453509e9a60"
+      },
+      "entries": 32768,
+      "curve_sha256": "4d45df9252c03245fbbc8b441eddfd96f92e079c7557312ce86bf76c94acfe5f",
+      "first_input_at_white": 8331
+    }
+  }
+}

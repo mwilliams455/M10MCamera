@@ -1,0 +1,26 @@
+[
+  {
+    "dng": "01.dng",
+    "dng_sha256": "f8d7788124e6849698dccb25348305579506c5f5f3b361b2fcaaecec609aff78",
+    "jpeg": "04.jpg",
+    "jpeg_sha256": "33bf3c21b323b94fe540461b994822ad3352ed3fb2b873eaa8f1a21ff5d30b0f"
+  },
+  {
+    "dng": "02.dng",
+    "dng_sha256": "d44079d0c9513c2bc587cb057849961e2c21a664058c38fdd199ea9568ff5d8b",
+    "jpeg": "16.jpg",
+    "jpeg_sha256": "635004ef0a553425c5e65c3fc996c70410e7b0b0337cf97cea2f2c3575cf45e2"
+  },
+  {
+    "dng": "03.dng",
+    "dng_sha256": "b16ee211e30038966e8808bb73f4bae60c36a826e4e07fda3cccca4d781e0aaf",
+    "jpeg": "18.jpg",
+    "jpeg_sha256": "e574b03965a45d359f30fec4d7f6ce8042197e5fc7e03b36345f7a4ce52849c5"
+  },
+  {
+    "dng": "16.dng",
+    "dng_sha256": "9649fc6cd2f050db0ec0dded8e5c2f5e111da2fda3cdf448fa7c258382877b59",
+    "jpeg": "33.jpg",
+    "jpeg_sha256": "3c845c2f2a8d49e735261c3f1ac82f9829354a85eac68c73fcc13ea6830b9ab6"
+  }
+]
