@@ -37,7 +37,32 @@ None of the four DNGs carries an OpcodeList1, 2 or 3 in its RAW or preview image
 
 The project's existing **15 Ultra 1×** reference, captured through the M10-R app, contains four 17 × 13 DNG gain maps, one per RGGB position. The centre nodes range from **1.001× to 1.004×**. The sixteen corner nodes range from **4.35× to 4.75×**. These are the corrections requested by that particular file. Android can already apply part of its shading correction to RAW and report the remainder in the map. The 0.2.4 M10M renderer takes the RAW samples, black and white levels and Bayer layout as input. It has no per-site gain-map input. A RAW editor following the DNG instructions can therefore develop different edge brightness from an app JPEG. A paired native M10M phone capture is still needed to establish the size of that difference. [Pinned phone reference](../photon/full/README.md#024-tap-to-focus) · [M10M renderer input](../photon/full/cpp/bayer_luma.h) · [Android RAW shading metadata](https://developer.android.com/reference/android/hardware/camera2/CameraCharacteristics#SENSOR_INFO_LENS_SHADING_APPLIED)
 
-**Next measurement.** Photograph an evenly illuminated, filter-free flat field with the M10 Monochrom and this 28 mm lens at marked f/2, f/2.8, f/4 and f/5.6. Record the ring setting, focus distance and lens identification. Use manual exposure, keep the centre unclipped and save DNG and Large Standard JPEG together. Repeat on the 15 Ultra 1× M10M path, keeping its metering fixed. Record the phone's RAW shading flag and map if available. Measure the linear centre-to-edge loss as `log2((centre − black) / (edge − black))` at corresponding positions in an agreed output crop. On the phone, compare the Bayer measurements before and after its declared gain map. This yields the residual shading to match in a rendered phone preview, JPEG and editable monochrome DNG.
+### How much the phone map changes one real exposure
+
+The 0.2.4 desktop renderer processed the same 4096 × 3072 Xiaomi RAW twice. The second render applied the four gain maps from that DNG, once each, after black subtraction and before combining the Bayer sites into monochrome. Both used Standard contrast, the same native reconstruction and the original exposure. The source was captured by the M10-R app at 1×, 8.72 mm, f/1.63, ISO 100 and 37.18 ms. The existing M10M handset sidecar describes a different exposure at ISO 2389. [Replay code](../tools/replay_phone_shading.py) · [Measurements and image hashes](phone-shading-replay.json)
+
+| Region as the portrait is displayed | Linear change | Current still mean | With phone map | Change in preview mean |
+| --- | ---: | ---: | ---: | ---: |
+| Centre | +0.08 stop | 30.6 | 32.0 | +1.4 |
+| Upper left | +1.85 stops | 20.4 | 58.7 | +38.4 |
+| Upper right | +1.87 stops | 27.0 | 78.6 | +51.7 |
+| Lower left | +1.81 stops | 3.3 | 13.8 | +10.4 |
+| Lower right | +1.84 stops | 1.6 | 6.6 | +5.1 |
+| Whole frame | +0.84 stop | 30.1 | 47.1 | +17.0 |
+
+Still and preview values use the 0–255 rendered scale. Each corner covers approximately the outer 10% on both axes. The central patch covers 20% on both axes. Linear change is the ratio of the two mean black-subtracted signals, expressed in stops before limiting to display white. Each region uses the same sensor sites in both trials. The table follows the upright photograph. The JSON keeps native sensor coordinates and records EXIF orientation 6.
+
+For the control, the uncompressed TIFF samples and LibRaw's visible input matched byte-for-byte. Re-encoding the same signal with unit gain reproduced every pixel of the current preview and still, including the independently recorded 0.2.4 hashes. The measured gain uses bilinear interpolation at pixel centres with the DNG's own origins, spacing and Bayer offsets. A synthetic uniform field under four different known shading gradients also recovers its input level within source quantisation. [Adobe DNG SDK interpolation](https://android.googlesource.com/platform/external/dng_sdk/+/refs/heads/android14-prebuilt-test/source/dng_gain_map.cpp) · [Flat-field test](../tests/test_phone_shading_replay.py)
+
+The gain lifted **1,921 of 12,582,912** sensor sites from below the phone's white level to above it. Their linear values are counted before the replay limits them for the native display renderer. An editable monochrome DNG can reserve headroom for those values. If the four phone maps have already been applied to its pixels, the writer should record that conversion and omit the consumed Bayer correction instructions. The original Bayer DNG remains the record of what the handset measured.
+
+In the M10M app, Photon's non-video repeating request asks Camera2 for lens-shading statistics. M10M takes the shutter frame from that repeating request. Its file writer gives the matched capture result to Android's DNG writer, while the JPEG renderer uses the RAW buffer and black and white levels. Android's DNG writer can include gain maps when the capture result contains them. The original .dng and .jpg from one 0.2.4 handset shutter release would establish which instructions that file actually contains and how closely the native replay reproduces its JPEG. [Photon request](https://github.com/eszdman/PhotonCamera/blob/4ee108e169496f429c0afa0cc33e57bb6b2ec724/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java#L2948-L2958) · [M10M shutter path](../photon/full/photon.patch) · [M10M writer](../photon/app/src/handset/java/com/particlesdevs/photoncamera/m10m/ShotWriter.java) · [Android DNG writer](https://android.googlesource.com/platform/frameworks/base/+/HEAD/core/jni/android_hardware_camera2_DngCreator.cpp)
+
+### Physical Leica reference
+
+The public references checked still leave the finished M10M corner-to-centre ratio open. Photography Blog provides genuine Leica DNGs and paired JPEGs of ordinary scenes. LensTip published a controlled 28 mm Summicron vignetting test in 2010 using the M9 as its test body. Lensfun's Summicron-M 1:2/28 ASPH. entry lists distortion and lateral chromatic aberration calibration only. None supplies a uniform field recorded with this lens on an M10 Monochrom. [Camera samples](https://www.photographyblog.com/reviews/leica_m10_monochrom_review) · [LensTip test body](https://www.lenstip.com/233.4-Lens_review-Leica_Summicron-M_28_mm_f_2.0_Asph_Image_resolution.html) · [LensTip vignetting](https://www.lenstip.com/233.8-Lens_review-Leica_Summicron-M_28_mm_f_2.0_Asph_Vignetting.html) · [Lensfun lens list](https://lensfun.github.io/lenslist/)
+
+**Next measurement.** Record the M10 Monochrom and the 15 Ultra 1× separately against a uniformly lit target. Each can use a different session and shutter speed because the measurement normalises each frame to its own centre. For the Leica, use the unfiltered 28 mm lens at marked f/2, f/2.8, f/4 and f/5.6. Record the ring setting, focus distance and lens identification. Use manual exposure, keep the centre unclipped and save DNG and Large Standard JPEG together. For the phone, lock exposure and record the RAW shading flag and map if available. Measure linear centre-to-edge loss as `log2((centre − black) / (edge − black))` at corresponding positions in an agreed output crop. On the phone, compare the measurements before and after its declared gain map. This yields the residual shading to match in a rendered preview, JPEG and editable monochrome DNG.
 
 ## Reproduce the replay
 
@@ -46,4 +71,10 @@ Use the Python dependencies in the repository and the four hash-pinned originals
 ```sh
 python3 tools/audit_lens_shading.py /path/to/M10-M-5.26.35.51-Customer.FW /path/to/reference-pairs --phone-dng /path/to/phone.dng
 python3 tools/trace_gamma.py /path/to/M10-M-5.26.35.51-Customer.FW --stage shading
+```
+
+To replay the 15 Ultra render, build the host renderer and extract the firmware curves as described in the project README. The optional render directory receives two full-size, orientation-correct PNGs. [Host setup](../README.md#render-a-dng)
+
+```sh
+python3 tools/replay_phone_shading.py /path/to/phone.dng --render-dir build/shading-comparison
 ```

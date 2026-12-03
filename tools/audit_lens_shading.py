@@ -2,6 +2,7 @@
 """Measure the 28 mm shading tables and test them against four same-shot Leica JPEGs."""
 
 import argparse
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import struct
@@ -144,23 +145,40 @@ def replay(dng, jpeg, table, maps):
     return shot
 
 
-def phone_gain_maps(dng):
-    """Inspect OpcodeList2 on the source Bayer DNG without developing its pixels."""
+@dataclass(frozen=True)
+class GainMap:
+    bounds: tuple
+    plane: int
+    plane_count: int
+    pitch: tuple
+    spacing: tuple
+    origin: tuple
+    values: np.ndarray
+
+
+def bayer_ifd(tiff):
+    pages = [*tiff.pages, *(tiff.pages[0].pages or ())]
+    raw, = [p for p in pages if int(p.photometric) == 32803]
+    return raw
+
+
+def read_phone_maps(dng):
+    """Read the actual DNG GainMap arrays and their geometry on the Bayer image."""
     with tifffile.TiffFile(dng) as tiff:
         primary = tiff.pages[0]
-        pages = [*tiff.pages, *(primary.pages or ())]
-        raw, = [p for p in pages if int(p.photometric) == 32803]
+        raw = bayer_ifd(tiff)
         tag = raw.tags.get(51009)
         result = {"source_sha256": digest(dng.read_bytes()), "model": primary.tags[272].value,
-                  "raw_width_height": [raw.imagewidth, raw.imagelength], "opcode_list_2": tag is not None,
-                  "gain_maps": []}
+                  "raw_width_height": [raw.imagewidth, raw.imagelength], "opcode_list_2": tag is not None}
         if tag is None:
-            return result
+            return result, [], []
         opcodes = tag.value
     count, = struct.unpack_from(">I", opcodes)
     cursor = 4
+    maps, ids = [], []
     for _ in range(count):
         opcode, _, _, size = struct.unpack_from(">4I", opcodes, cursor)
+        ids.append(opcode)
         cursor += 16
         payload = opcodes[cursor:cursor + size]
         if len(payload) != size:
@@ -168,16 +186,28 @@ def phone_gain_maps(dng):
         cursor += size
         if opcode != 9:
             continue
-        top, left, bottom, right, _, _, row_pitch, col_pitch, rows, cols = struct.unpack_from(">10I", payload)
+        top, left, bottom, right, plane, n_planes, row_pitch, col_pitch, rows, cols = struct.unpack_from(">10I", payload)
+        dy, dx, y0, x0 = struct.unpack_from(">4d", payload, 40)
         planes, = struct.unpack_from(">I", payload, 72)
         gains = np.frombuffer(payload, dtype=">f4", offset=76).reshape(rows, cols, planes)
+        maps.append(GainMap((top, left, bottom, right), plane, n_planes, (row_pitch, col_pitch),
+                            (dy, dx), (y0, x0), gains))
+    if cursor != len(opcodes):
+        raise ValueError("Unexpected trailing data in DNG OpcodeList2")
+    return result, maps, ids
+
+
+def phone_gain_maps(dng):
+    result, maps, _ = read_phone_maps(dng)
+    result["gain_maps"] = []
+    for entry in maps:
+        gains = entry.values
+        rows, cols, _ = gains.shape
         result["gain_maps"].append({
-            "bounds_tlbr": [top, left, bottom, right], "pitch_yx": [row_pitch, col_pitch],
+            "bounds_tlbr": list(entry.bounds), "pitch_yx": list(entry.pitch),
             "grid_width_height": [cols, rows], "centre_node": gains[rows // 2, cols // 2].tolist(),
             "corners_tl_tr_bl_br": gains[[0, 0, -1, -1], [0, -1, 0, -1]].tolist(),
         })
-    if cursor != len(opcodes):
-        raise ValueError("Unexpected trailing data in DNG OpcodeList2")
     return result
 
 
