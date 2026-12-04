@@ -125,14 +125,35 @@ For this capture, nominal white is code 15,000 and the largest reconstructed sam
 
 An additional copy carried the firmware Standard curve as an optional DNG `ProfileToneCurve`. The experiment converted the firmware's display values to linear sRGB before building the profile. Each reader produced byte-identical developed pixels with and without that profile. Adobe's reference code skips camera-profile lookup for single-channel negatives. The M9 colour-DNG writer uses a named camera profile on Bayer data, so that implementation alone provides no basis for claiming an M10M default-editor match. [Adobe SDK monochrome lookup](https://android.googlesource.com/platform/external/dng_sdk/+/de700ad461e35af50b28b861943a0b0753b10929/source/dng_negative.cpp#1685) · [M9 colour-DNG implementation notes](https://github.com/mwilliams455/M9Camera_refresh/blob/95dbeedad9f93e90c21bcd0ca4d5540a6c75c83b/patches/dngprofile1a/README.md)
 
-The next Lightroom Mobile measurement uses an original-size JPEG export of the freshly imported DNG with the user's normal RAW default and no edits. Compare it to the embedded Standard JPEG from this shot, then repeat at −1 EV to check highlight separation. Record the Lightroom version and import default alongside the exports. A matched physical M10 Monochrom exposure remains necessary to measure the sensor's response to different colours and the lens's residual fall-off. [Lightroom Mobile RAW defaults](https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/set-raw-import-defaults.html)
+### Shadow rendering in RAW editors
+
+The shared M9 app's Monochrom writer provides a precedent for keeping the sensor-derived luminance editable. It takes reconstructed camera RGB, applies the per-capture luminance weights from the camera-to-XYZ transform, and writes a 16-bit monochrome plane before the JPEG contrast, sharpness and toning stages. The exporter takes a thumbnail from the finished render at up to 256 pixels on the long edge. The M10M prototype carries a full-size Standard preview and uses the port's provisional 25:50:25 channel mix. Matching a Leica sensor's response to different colours still requires paired captures. [Monochrom implementation in shared app 3.77](https://github.com/mwilliams455/M9Camera_refresh/blob/95dbeedad9f93e90c21bcd0ca4d5540a6c75c83b/patches/monomerge1a/monomerge1a.patch.gz)
+
+Adobe’s reference renderer uses the DNG `ShadowScale` tag when setting its black point. The DNG specification describes it as a hint for the Blacks slider in older Camera Raw versions and gives a default of 1. To test it independently of any photographed scene, the audit generated a linear greyscale ramp using the phone DNG’s encoding (nominal white 15,000, declared white 60,000, baseline +2 EV). It tried 16 values in steps of 1/16 against the 5.26.35.51 Standard firmware curve. For each occupied 8-bit target grey from 1 through 254, it averaged the absolute error across the contributing input codes and then weighted those grey levels equally. The lowest error occurred at **1/2**, falling from **7.42 to 3.23 grey levels**. This value was fitted for this encoding and reader. [Adobe DNG specification, p. 40](https://helpx.adobe.com/content/dam/help/en/camera-raw/digital-negative/jcr_content/root/content/flex/items/position/position-par/download_section_733958301/download-1/DNG_Spec_1_7_1_0.pdf#page=40) · [Adobe reference renderer](https://android.googlesource.com/platform/external/dng_sdk/+/de700ad461e35af50b28b861943a0b0753b10929/source/dng_render.cpp#979) · [All ramp measurements](handset-shadow-scale.json)
+
+| Linear input as a fraction of nominal white | Firmware Standard grey | Adobe default | Adobe with ShadowScale 1/2 |
+| --- | ---: | ---: | ---: |
+| 1% | 17 | 0 | 3 |
+| 2% | 30 | 7 | 23 |
+| 4% | 53 | 40 | 55 |
+| 18% | 165 | 160 | 164 |
+| 72% | 250 | 247 | 247 |
+
+The tree photograph supplied no pixels to the choice of setting. Both files contain byte-identical compressed RAW tiles and embedded JPEGs. Their photographic tags match apart from `ShadowScale`. Adobe DNG SDK 1.7.1 and LibRaw 0.22.2 independently recovered the same 12,582,912 linear samples from each file. The regional measurements below compare the developed photo with its Standard JPEG. Of the pixels that the firmware lifts above black before JPEG compression, **562,716** became visible above black in Adobe’s test render. **949,637** still rendered black. Some deep shadow detail still develops darker than the Standard preview. [Photo metrics and hashes](handset-shadow-scale.json) · [Reproducible audit](../tools/audit_editor_shadows.py)
+
+| No-edit development of the tree | Original vs Standard, mean absolute regional error | With ShadowScale 1/2 vs Standard |
+| --- | ---: | ---: |
+| Adobe DNG SDK | 7.80 | 2.13 |
+| LibRaw default | 46.45 | 46.45 (identical developed pixels) |
+
+The next measurement uses the user's normal Lightroom Mobile import settings. Import the shadow-test DNG and export one original-size JPEG with no adjustments. Compare it with the full-size Standard reference already provided. An export from the original untagged DNG can also establish whether this particular Lightroom installation responds to the hint. Record the Lightroom version and import default if known. An edit at −1 EV is a separate highlight test. These comparisons measure editor behaviour on a phone exposure. A matched physical M10 Monochrom exposure is needed to measure the sensor's response to colour and the lens's residual fall-off. [Lightroom Mobile RAW defaults](https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/set-raw-import-defaults.html)
 
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The tested DNG camera-profile tag produced no change in the two independent default developments. Check a fresh Lightroom Mobile import against the preview, then measure the same adjustments on matched phone and Leica captures. Any editor-specific starting recipe needs verification on that reader. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The tested DNG camera-profile tag produced no change in either reader. The shadow hint brought Adobe’s reference render closer to Standard, while LibRaw produced identical output. Check a fresh Lightroom Mobile import against the preview, then measure the same adjustments on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -156,4 +177,11 @@ To reproduce the phone prototype and both reader comparisons, use the original p
 ```sh
 python3 tools/write_editable_dng.py /path/to/M10M_capture.dng build/M10M_Editable_Standard.dng
 python3 tools/audit_editable_dng.py /path/to/M10M_capture.dng build/M10M_Editable_Standard.dng --sdk /path/to/dng_validate
+```
+
+To reproduce the shadow experiment, keep that baseline file, create the candidate, then run the ramp and photo comparison with the same Adobe executable.
+
+```sh
+python3 tools/write_editable_dng.py /path/to/M10M_capture.dng build/M10M_Standard_Shadow_Test.dng --shadow-scale 1/2
+python3 tools/audit_editor_shadows.py /path/to/M10M_capture.dng build/M10M_Editable_Standard.dng build/M10M_Standard_Shadow_Test.dng --sdk /path/to/dng_validate
 ```

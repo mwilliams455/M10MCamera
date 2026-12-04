@@ -1,3 +1,4 @@
+from fractions import Fraction
 from io import BytesIO
 from pathlib import Path
 import struct
@@ -11,6 +12,7 @@ import rawpy
 import tifffile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from audit_editor_shadows import balanced_grey_error, photo_signature
 from render_dng import DEFAULT_CURVES, render_full_bayer
 from write_editable_dng import display_codes, embedded_jpeg, firmware_curve, identity_warp, reconstruct_mono, write_dng
 
@@ -59,3 +61,25 @@ class EditableDngTest(unittest.TestCase):
 
         self.assertTrue(identity_warp(warp(0)))
         self.assertFalse(identity_warp(warp(0.02)))
+
+    def test_shadow_hint_only_changes_the_requested_tag(self):
+        with TemporaryDirectory() as tmp:
+            original, hinted = [Path(tmp) / name for name in ("original.dng", "hinted.dng")]
+            raw = np.arange(65536, dtype=np.uint16).reshape(256, 256)
+            shot = {"capture_tags": [], "model": "Test", "orientation": 1, "shading": False,
+                    "source_sha256": "00" * 32, "date": None, "white": 65535, "nominal": 15000, "stops": 2}
+            curve = firmware_curve(DEFAULT_CURVES, "standard")
+            write_dng(original, raw, shot, curve, "standard")
+            write_dng(hinted, raw, shot, curve, "standard", shadow_scale=Fraction(2, 4))
+            self.assertEqual(photo_signature(original, None), photo_signature(hinted, Fraction(1, 2)))
+            self.assertEqual(embedded_jpeg(original), embedded_jpeg(hinted))
+            prior = hinted.read_bytes()
+            for invalid in (-1, "1/0", Fraction(1, 1 << 32), 1 << 32):
+                with self.assertRaises(ValueError):
+                    write_dng(hinted, raw, shot, curve, "standard", shadow_scale=invalid)
+            self.assertEqual(hinted.read_bytes(), prior)
+
+    def test_ramp_score_weights_occupied_interior_greys_equally(self):
+        target = np.array([0, 1, 1, 1, 1, 5, 255], dtype=np.uint8)
+        measured = np.array([10, 3, 3, 3, 3, 0, 0], dtype=np.uint8)
+        self.assertEqual(balanced_grey_error(measured, target), (2 + 5) / 2)

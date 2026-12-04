@@ -2,6 +2,7 @@
 """Build a scene-linear monochrome research DNG and its M10M JPEG preview from an Android Bayer DNG."""
 
 import argparse
+from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -152,7 +153,17 @@ def embedded_jpeg(path):
         return tiff.filehandle.read(preview.databytecounts[0])
 
 
-def write_dng(destination, raw, shot, curve, contrast, *, try_profile=False):
+def shadow_rational(value):
+    try:
+        scale = Fraction(value)
+    except (ZeroDivisionError, OverflowError) as exc:
+        raise ValueError("ShadowScale must be finite") from exc
+    if not 0 <= scale.numerator <= 0xffffffff or scale.denominator > 0xffffffff:
+        raise ValueError("ShadowScale must fit an unsigned TIFF rational")
+    return scale
+
+
+def write_dng(destination, raw, shot, curve, contrast, *, try_profile=False, shadow_scale=None):
     h, w = raw.shape
     name = "M10M " + contrast.title()
     shading = "Per-site DNG gain maps applied once" if shot["shading"] else "Source gain maps left unapplied"
@@ -170,6 +181,9 @@ def write_dng(destination, raw, shot, curve, contrast, *, try_profile=False):
         points = profile_points(curve)
         tags.extend([(50936, "s", 0, name, False), (50940, "f", points.size, points, False),
                      (51110, "I", 1, 1, False)])
+    if shadow_scale is not None:
+        scale = shadow_rational(shadow_scale)
+        tags.append((50739, "2I", 1, (scale.numerator, scale.denominator), False))
     jpeg = jpeg_preview(display_codes(raw, shot["nominal"], curve), shot["orientation"])
     destination.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=destination.parent, suffix=".dng", delete=False) as tmp:
@@ -197,12 +211,13 @@ def main():
     parser.add_argument("--contrast", choices=PROFILES, default="standard")
     parser.add_argument("--without-shading", action="store_true", help="control for parity with the 0.2.4 JPEG")
     parser.add_argument("--try-profile", action="store_true", help="include a ProfileToneCurve for reader comparison")
+    parser.add_argument("--shadow-scale", type=shadow_rational, help="optional legacy DNG shadow hint, e.g. 1/2")
     args = parser.parse_args()
     if args.source.resolve() == args.destination.resolve() or args.destination.suffix.lower() != ".dng":
         parser.error("choose a separate .dng destination")
     raw, shot = linear_image(args.source, apply_shading=not args.without_shading)
     write_dng(args.destination, raw, shot, firmware_curve(args.curves, args.contrast), args.contrast,
-              try_profile=args.try_profile)
+              try_profile=args.try_profile, shadow_scale=args.shadow_scale)
 
 
 if __name__ == "__main__":
