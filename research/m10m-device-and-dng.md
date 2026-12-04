@@ -160,14 +160,20 @@ We oriented the full-size firmware JPEG and both Adobe reference developments, t
 
 The 270 regions averaging below 16 in the firmware reference were 1.45 levels darker in the export. The 310 regions in the 64–96 range were 9.00 levels brighter. This points to a midtone difference on this exposure. The 32 × 32 measurements do not establish the shape of the highlight shoulder. No region in the reference averaged 224 or above.
 
-The remaining file in this A/B is `M10M_Standard_Shadow_Test.dng`. Export it from Lightroom Mobile with the same settings. Compare both files at the shared copy's dimensions, then compare the second export with Standard at its native dimensions if available. An original JPEG supplied in a ZIP preserves the native dimensions and any metadata the editor wrote. An edit at −1 EV is a separate highlight test. Measuring the sensor's response to colour and the lens's residual fall-off still requires matched camera and phone captures. [Lightroom Mobile RAW defaults](https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/set-raw-import-defaults.html)
+### Shadow-test export on the phone
+
+The second file arrived as `M10M_Standard_Shadow_Test.webp`. Both supplied WebPs are **1536 × 2048 (3.15 MP)**, half the 3072 × 4096 portrait DNG dimensions on each axis. Each file is 194,214 bytes, with SHA-256 `3cd51f59b517cc99ea0406444e2eda7dcba4f3a1c982365a22729faf138d7a6d`. A direct byte comparison matched. Across all **3,145,728 decoded RGB pixels**, the number of changed pixels and the largest channel difference were both zero. The original and shadow-test DNGs themselves have different hashes and carry the expected difference in the shadow tag. [DNG inputs and desktop reader measurements](handset-shadow-scale.json)
+
+At this size both exports still average 114.24, compared with 107.73 for the M10M Standard JPEG. As a control, reducing Adobe's original and shadow-test TIFFs to these same dimensions retained a **6.59-level** mean difference between them. Encoding the reduced controls as WebP at quality 75 and 90 retained mean differences of 6.59 and 6.61 respectively. An effect the size seen in the desktop test remains measurable through those example conversions.
+
+The shadow hint produced no observable improvement in the two shared copies. Native Lightroom JPEG dimensions and any differences between those original JPEGs remain unverified. The WebPs have no EXIF or XMP with which to establish how either file was exported or shared. The midtone difference measured above remains the target for a Lightroom-specific calibration. An exposure edit at −1 EV and matched physical-camera captures address separate questions about highlight recovery and the response to colour. [Lightroom Mobile RAW defaults](https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/set-raw-import-defaults.html)
 
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The tested DNG camera-profile tag produced no change in either reader. The shadow hint brought Adobe’s reference render closer to Standard, while LibRaw produced identical output. The first supplied tree export was brighter through the midtones. Complete the same-settings A/B in Lightroom Mobile, then measure the same adjustments on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The tested DNG camera-profile tag produced no change in either reader. The shadow hint brought Adobe’s reference render closer to Standard. LibRaw and the two shared mobile exports showed no difference within each pair. Use the measured midtone difference as the starting point for an editor-specific test, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -206,4 +212,11 @@ The editor-export comparison accepts the Standard JPEG first, followed by any ot
 /path/to/dng_validate -tif build/base.tif build/M10M_Editable_Standard.dng
 /path/to/dng_validate -tif build/half.tif build/M10M_Standard_Shadow_Test.dng
 python3 tools/compare_editor_export.py /path/to/M10M_Editable_Standard.webp /path/to/M10M_Standard_Reference.jpg build/base.tif build/half.tif --patch wall 100 740 400 1120 --patch chair 400 1670 560 1820 --patch monitor 1300 1320 1480 1510
+```
+
+The first command below checks every byte of the two received files. The second independently measures the decoded shadow-test export against the original export and the firmware JPEG on the same grid.
+
+```sh
+cmp /path/to/M10M_Editable_Standard.webp /path/to/M10M_Standard_Shadow_Test.webp
+python3 tools/compare_editor_export.py /path/to/M10M_Standard_Shadow_Test.webp /path/to/M10M_Editable_Standard.webp /path/to/M10M_Standard_Reference.jpg
 ```
