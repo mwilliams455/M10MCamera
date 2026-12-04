@@ -9,10 +9,10 @@ from PIL import Image
 import rawpy
 import tifffile
 
-from render_dng import DEFAULT_CURVES, render_plane
+from render_dng import DEFAULT_CURVES, render_full_bayer, render_plane
 
 
-def verify(dng, jpeg, measurement, curves):
+def verify(dng, jpeg, measurement, curves, *, max_mean_error=4):
     info = json.loads(measurement.read_text())
     if any(p.stem != info["stem"] for p in (dng, jpeg, measurement)) or info["sourceFrames"] != 1:
         raise ValueError("Expected three files from the same shutter press")
@@ -35,7 +35,16 @@ def verify(dng, jpeg, measurement, curves):
                 raise ValueError(f"DNG and JSON disagree about clipping at site {i}")
         left, top, right, bottom = info["cropLTRB"]
         levels = [site["black"] for site in phases], [site["white"] for site in phases]
-        expected = render_plane(plane[top:bottom, left:right], info["contrast"].lower(), curves, levels)
+        visible = plane[top:bottom, left:right]
+        contrast = info["contrast"].lower()
+        method = info.get("jpegReconstruction", "bayer-tile-average")
+        if method == "bilinear-bayer-luma-v1":
+            first_green = info["cfa"][2 * (top % 2) + left % 2] == "G"
+            expected = render_full_bayer(visible, contrast, curves, levels, first_green)
+        elif method == "bayer-tile-average":
+            expected = render_plane(visible, contrast, curves, levels)
+        else:
+            raise ValueError(f"Unrecognised JPEG reconstruction {method}")
     with Image.open(jpeg) as image:
         if image.getexif().get(274, 1) != dng_orientation:
             raise ValueError("JPEG and DNG have different EXIF orientations")
@@ -49,7 +58,7 @@ def verify(dng, jpeg, measurement, curves):
                "jpegDimensions": list(expected.shape[::-1]), "iso": info.get("iso"), "exposureNs": info.get("exposureNs"),
                "exifOrientation": dng_orientation, "centreSitesMatched": len(phases),
                "meanAbsoluteJpegError": round(float(error.mean()), 4), "p99AbsoluteJpegError": float(np.percentile(error, 99))}
-    if error.mean() > 4:
+    if max_mean_error is not None and error.mean() > max_mean_error:
         raise ValueError(f"JPEG differs from the host RAW render by {error.mean():.2f} grey levels on average")
     return summary
 

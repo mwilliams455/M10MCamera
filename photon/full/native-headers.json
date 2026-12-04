@@ -1,0 +1,26 @@
+[
+  {
+    "name": "tiny_dng_writer.h",
+    "url": "https://raw.githubusercontent.com/ParticlesDevs/tinydng/7262d1cd6061c4f67ecd8da53b66a47d2231d95d/attic/v1/tiny_dng_writer.h",
+    "sha256": "b899e0832b331897467e7092d74e9d3b5dc45917ae921cb5ddacb22b282140f9",
+    "bytes": 93979
+  },
+  {
+    "name": "technicallyflac.h",
+    "url": "https://raw.githubusercontent.com/ParticlesDevs/technicallyflac/68f95c983413de3ee245538e1c17b75e201d721b/technicallyflac.h",
+    "sha256": "7877dfd21152cd383812a860e18feab667ac8543c55a6b80118b9c1a5f654449",
+    "bytes": 38012
+  },
+  {
+    "name": "archive.h",
+    "url": "https://raw.githubusercontent.com/libarchive/libarchive/a0334ab00073333babe99cfe28069cfc09ec140b/libarchive/archive.h",
+    "sha256": "b76c3b36535875e26763dd458eee339bda6503bc6ad165c8f68b088ca9d8c6f4",
+    "bytes": 56352
+  },
+  {
+    "name": "archive_entry.h",
+    "url": "https://raw.githubusercontent.com/libarchive/libarchive/1e14d08c82832dff86a827907bb74c3dfb73dfb4/libarchive/archive_entry.h",
+    "sha256": "66298c6f4f4788d887d3ae2008175f2ad6b4f9c6fada8169025b3515923afb65",
+    "bytes": 36454
+  }
+]

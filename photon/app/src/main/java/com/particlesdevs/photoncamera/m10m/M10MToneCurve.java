@@ -63,6 +63,13 @@ public final class M10MToneCurve {
         return values[Math.max(0, Math.min(coordinate, ENTRIES - 1))];
     }
 
+    /** Make one immutable native display table when opening the camera. */
+    ByteBuffer directDisplayTable() {
+        ByteBuffer table = ByteBuffer.allocateDirect(gray8.length);
+        table.put(gray8).flip();
+        return table.asReadOnlyBuffer();
+    }
+
     /** Maps a slice of unsigned 16-bit coordinates to neutral, display-encoded grey bytes. */
     public void renderGray8(short[] input, int inputOffset, byte[] output, int outputOffset, int count) {
         if (count < 0 || inputOffset < 0 || inputOffset > input.length - count

@@ -1,0 +1,795 @@
+diff --git a/app/build.gradle b/app/build.gradle
+index 203e6adaa8ae5a786aa400ee45dfb1221ece21c9..136f1606f7fdb4f548efd7ae92166f274561aead 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -15,6 +15,7 @@ android {
+     def versionBuild
+ 
+     buildFeatures {
++        buildConfig true
+         dataBinding true
+         mlModelBinding true
+     }
+@@ -26,41 +27,21 @@ android {
+         throw new FileNotFoundException("Could not read version.properties!")
+     }
+ 
+-    ext.autoIncrementBuildNumber = {
+-        if (versionPropsFile.canRead()) {
+-            versionProps.load(new FileInputStream(versionPropsFile))
+-            versionBuild = versionProps['VERSION_BUILD'].toInteger() + 1
+-            versionProps['VERSION_BUILD'] = versionBuild.toString()
+-            versionProps.store(versionPropsFile.newWriter(), null)
+-        } else {
+-            throw new FileNotFoundException("Could not read version.properties!")
+-        }
+-    }
+-
+     defaultConfig {
+         compileSdk 36
+-        applicationId 'com.particlesdevs.photoncamera'
+-        minSdkVersion 26
++        applicationId 'com.m10mproject.m10mcam.photon'
++        minSdkVersion 29
+         targetSdkVersion 35
+         versionCode versionBuild
+         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+         ndk {
+             //noinspection ChromeOsAbiSupport
+-            abiFilters "arm64-v8a", "armeabi-v7a"
++            abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
+         }
+-        versionName '0.97'
+-        versionProps['VERSION_NAME'] = versionName
++        versionName versionProps.getProperty('VERSION_NAME')
+         proguardFiles
+     }
+ 
+-    gradle.taskGraph.whenReady { taskGraph ->
+-        if (taskGraph.hasTask(assembleDebug)) {
+-            autoIncrementBuildNumber()
+-        } else if (taskGraph.hasTask(assembleRelease)) {
+-            autoIncrementBuildNumber()
+-        }
+-    }
+-
+     buildTypes {
+         release {
+             minifyEnabled true
+@@ -79,6 +60,7 @@ android {
+         }
+     }
+ 
++    ndkVersion '27.0.12077973'
+     externalNativeBuild {
+         cmake {
+             version "3.22.1"
+@@ -96,7 +78,7 @@ android {
+     namespace 'com.particlesdevs.photoncamera'
+     applicationVariants.all {
+         variant -> variant.outputs.all {
+-            outputFileName = "PhotonCamera-${versionName}${versionBuild}-${variant.name}.apk"
++            outputFileName = "M10M_PhotonCamera_${variant.versionName}-${variant.name}.apk"
+         }
+     }
+     testOptions {
+diff --git a/app/src/main/cpp/CMakeLists.txt b/app/src/main/cpp/CMakeLists.txt
+index 4285faa32f98cea48b1a3026bfa80fc2c135a0a9..66545b6c6e12d402d98e976486594585e8d0e3c5 100644
+--- a/app/src/main/cpp/CMakeLists.txt
++++ b/app/src/main/cpp/CMakeLists.txt
+@@ -15,32 +15,15 @@ set(VERSION_BUILD ${CMAKE_MATCH_1})
+ string(REGEX MATCH "VERSION_NAME=([0-9,.]*)" _ ${ver})
+ set(VERSION_NAME ${CMAKE_MATCH_1})
+ 
+-file(DOWNLOAD
+-        https://raw.githubusercontent.com/ParticlesDevs/tinydng/refs/heads/master/tiny_dng_writer.h
+-        ${CMAKE_CURRENT_SOURCE_DIR}/deps/tiny_dng_writer.h)
+-
+-if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/deps/technicallyflac.h)
+-    file(DOWNLOAD
+-            https://raw.githubusercontent.com/ParticlesDevs/technicallyflac/main/technicallyflac.h
+-            ${CMAKE_CURRENT_SOURCE_DIR}/deps/technicallyflac.h)
+-endif()
+-
+-if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/deps/archive.h)
+-    file(DOWNLOAD
+-            https://raw.githubusercontent.com/libarchive/libarchive/master/libarchive/archive.h
+-            ${CMAKE_CURRENT_SOURCE_DIR}/deps/archive.h)
+-endif()
+-
+-if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/deps/archive_entry.h)
+-    file(DOWNLOAD
+-            https://raw.githubusercontent.com/libarchive/libarchive/master/libarchive/archive_entry.h
+-            ${CMAKE_CURRENT_SOURCE_DIR}/deps/archive_entry.h)
+-endif()
+-
++# tools/prepare_full_photon.py supplies the pinned native API headers.
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/deps)
+ 
+ set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+ 
++add_library(m10mbayer SHARED m10m/bayer_luma.cpp m10m/bayer_jni.cpp)
++target_compile_options(m10mbayer PRIVATE -O3)
++target_link_libraries(m10mbayer PRIVATE jnigraphics)
++
+ find_program(PYTHON3_EXECUTABLE python3)
+ 
+ # ---------------------------------------------------------------------------
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java b/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java
+index e8eac3eeb7b573d61c090edc7b807284d570902d..0b670b1c77601c68bb042ef6923eaccd4fab2db0 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/api/CameraMode.java
+@@ -13,7 +13,8 @@ public enum CameraMode {
+     MOTION(R.string.mode_motion),
+     PHOTO(R.string.mode_photo),
+     NIGHT(R.string.mode_night),
+-    VIDEO(R.string.mode_video);
++    VIDEO(R.string.mode_video),
++    M10M(R.string.mode_m10m);
+ 
+     int stringId;
+ 
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/app/PhotonCamera.java b/app/src/main/java/com/particlesdevs/photoncamera/app/PhotonCamera.java
+index 444fe4b37f4cdf4c92dd37002883a038d43000bb..bbb12090fedebc6d8d3182c03a079460fe9cc1c6 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/app/PhotonCamera.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/app/PhotonCamera.java
+@@ -46,6 +46,7 @@ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.Executors;
+ 
+ public class PhotonCamera extends Application {
++    public static final String GALLERY_LAUNCHER_ALIAS = "com.particlesdevs.photoncamera.gallery.ui.GalleryActivityLauncher";
+     public static final boolean DEBUG = false;
+     private static PhotonCamera sPhotonCamera;
+     //    private final ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+@@ -278,7 +279,7 @@ public class PhotonCamera extends Application {
+             String packageName = getPackageName();
+             ComponentName galleryLauncher = new ComponentName(
+                     packageName,
+-                    packageName + ".gallery.ui.GalleryActivityLauncher"
++                    PhotonCamera.GALLERY_LAUNCHER_ALIAS
+             );
+             
+             // Set the component enabled state based on the preference
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
+index 7039b6ec2046a1afd82d7f176c08cf15207491cc..1a4fde7de48d824945fec709c1087e9ab5ee8275 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
+@@ -74,6 +74,7 @@ import androidx.core.content.ContextCompat;
+ import com.particlesdevs.photoncamera.R;
+ import com.particlesdevs.photoncamera.api.Camera2ApiAutoFix;
+ import com.particlesdevs.photoncamera.api.CameraEventsListener;
++import com.particlesdevs.photoncamera.m10m.PhotonM10M;
+ import com.particlesdevs.photoncamera.api.CameraManager2;
+ import com.particlesdevs.photoncamera.processing.render.SpecificSettingSensor;
+ import com.particlesdevs.photoncamera.api.CameraMode;
+@@ -302,6 +303,7 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+ 
+     public final boolean mFlashEnabled = false;
+     private CameraEventsListener cameraEventsListener;
++    private volatile PhotonM10M m10mStream;
+     /**
+      * A {@link Semaphore} to prevent the app from exiting before closing the camera.
+      */
+@@ -664,6 +666,8 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+         public void onCaptureCompleted(@NonNull CameraCaptureSession session,
+                                        @NonNull CaptureRequest request,
+                                        @NonNull TotalCaptureResult result) {
++            PhotonM10M stream = m10mStream;
++            if (stream != null) stream.result(request, result);
+             Object exposure = result.get(CaptureResult.SENSOR_EXPOSURE_TIME);
+             Object iso = result.get(CaptureResult.SENSOR_SENSITIVITY);
+             Object focus = result.get(CaptureResult.LENS_FOCUS_DISTANCE);
+@@ -1163,7 +1167,27 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+     /**
+      * Closes the current {@link CameraDevice}.
+      */
++    /** Serialize M10M tap, reset and shutter updates to the same Camera2 builder. */
++    public void runTouchFocus(Runnable change) {
++        PhotonM10M stream = m10mStream;
++        if (stream == null) {
++            change.run();
++            return;
++        }
++        Handler camera = mBackgroundHandler;
++        if (camera != null) camera.post(() -> {
++            if (stream == m10mStream) change.run();
++        });
++    }
++
++    private void releaseM10M() {
++        PhotonM10M stream = m10mStream;
++        m10mStream = null;
++        if (stream != null) stream.close();
++    }
++
+     public void closeCamera() {
++        releaseM10M();
+         mCameraOpening.set(false);
+         isCameraResumed = false;
+         cancelLogicalZoom();
+@@ -1929,6 +1953,7 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+ 
+     /** Closes the session, device, readers and surfaces. Caller holds the lock. */
+     private void closeCameraResourcesLocked() {
++        releaseM10M();
+         if (mIsRecordingVideo) {
+             this.VideoEnd();
+         }
+@@ -2835,7 +2860,26 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+             setCaptureRequestBuilder();
+ 
+             // Here, we create a CameraCaptureSession for camera preview.
+-            List<Surface> surfaces = configureSurfaces(isBurstSession);
++            releaseM10M();
++            List<Surface> surfaces;
++            if (PhotonCamera.getSettings().selectedMode == CameraMode.M10M) {
++                surfaces = java.util.Collections.singletonList(surface);
++                String member = getSessionStreamPhysicalId();
++                if (Objects.equals(member, mCameraDevice.getId())) member = null;
++                try {
++                    PhotonM10M stream = new PhotonM10M(activity, mBackgroundHandler,
++                            mCameraDevice.getId(), member, surface, cameraEventsListener);
++                    m10mStream = stream;
++                    stream.targetRawAndPreview(mPreviewRequestBuilder, null);
++                    surfaces = Arrays.asList(surface, stream.output);
++                } catch (Exception e) {
++                    String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
++                    Log.e(TAG, "Cannot start M10M RAW: " + reason);
++                    PhotonM10M.unavailable(activity, reason);
++                }
++            } else {
++                surfaces = configureSurfaces(isBurstSession);
++            }
+             Log.d(TAG, "createCameraPreviewSession() surfaces:" + Arrays.toString(surfaces.toArray()));
+             ArrayList<OutputConfiguration> outputConfigurations = new ArrayList<>();
+             long videoDynamicRange = android.hardware.camera2.params.DynamicRangeProfiles.STANDARD;
+@@ -2927,7 +2971,10 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+                         resetPreviewAEMode();
+                         applyAeMeteringRegions(mPreviewRequestBuilder);
+                         Camera2ApiAutoFix.applyPrev(mPreviewRequestBuilder);
+-                        VendorTagUtils.builderSessionApply(mPreviewRequestBuilder, false, useMaximumResolutionKey, getTunablePhysicalId());
++                        PhotonM10M m10m = m10mStream;
++                        VendorTagUtils.builderSessionApply(mPreviewRequestBuilder, false,
++                                m10m == null && useMaximumResolutionKey, getTunablePhysicalId());
++                        if (m10m != null) m10m.useDefaultPixelMode(mPreviewRequestBuilder);
+                         // Video-only tunable keys: global list, applied in VIDEO mode only
+                         // (preview + recording share this repeating builder).
+                         // HDR recordings get the HDR list, everything else the
+@@ -3093,6 +3140,8 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+         int applied = 0;
+         applied += setSessionKeys(builder, sensorKeys);
+         applied += setSessionKeys(builder, videoKeys);
++        PhotonM10M m10m = m10mStream;
++        if (m10m != null) m10m.useDefaultPixelMode(builder);
+         if (videoFpsRange != null) {
+             try {
+                 builder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, videoFpsRange);
+@@ -3609,6 +3658,22 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+      * Initiate a still image capture.
+      */
+     public void takePicture() {
++        if (PhotonCamera.getSettings().selectedMode == CameraMode.M10M) {
++            PhotonM10M stream = m10mStream;
++            if (stream == null || mCaptureSession == null || mPreviewRequestBuilder == null) {
++                showToast("M10M RAW is unavailable on this lens");
++                return;
++            }
++            stream.shutter(PhotonCamera.getGravity().getCameraRotation(mSensorOrientation), tag -> {
++                if (stream != m10mStream || mCaptureSession == null || mPreviewRequestBuilder == null) {
++                    throw new IllegalStateException("Camera changed before M10M capture");
++                }
++                stream.targetRawAndPreview(mPreviewRequestBuilder, tag);
++                mPreviewInputRequest = mPreviewRequestBuilder.build();
++                mCaptureSession.setRepeatingRequest(mPreviewInputRequest, mCaptureCallback, mBackgroundHandler);
++            });
++            return;
++        }
+         if (mPreviewRequestBuilder == null || mCaptureSession == null) {
+             Log.w(TAG, "takePicture(): camera not ready, ignoring shutter press");
+             return;
+@@ -5416,4 +5481,4 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+         }
+ 
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/control/Swipe.java b/app/src/main/java/com/particlesdevs/photoncamera/control/Swipe.java
+index e38c7f0b027b8b76fd6787780592d904534d44d2..2faf503ab2101daf0e052fade285a1324f4c278d 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/control/Swipe.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/control/Swipe.java
+@@ -155,29 +155,10 @@ public class Swipe {
+         if (holder != null) holder.setOnTouchListener(touchListener);
+     }
+ 
+-    private RectF getViewfinderRect() {
+-        //takes into consideration the top and bottom translation of camera_container(if it has been moved due to different display ratios)
+-        // for calculation of size of viewfinder RectF.(for touch focus detection)
+-        ConstraintLayout camera_container = cameraFragment.findViewById(R.id.camera_container);
+-        FrameLayout layout_viewfinder = cameraFragment.findViewById(R.id.layout_viewfinder);
+-        return new RectF(
+-                layout_viewfinder.getLeft(),//left edge of viewfinder
+-                camera_container.getY(), //y position of camera_container
+-                layout_viewfinder.getRight(), //right edge of viewfinder
+-                layout_viewfinder.getBottom() + camera_container.getY() //bottom edge of viewfinder + y position of camera_container
+-        );
+-    }
+-
+     private void startTouchToFocus(MotionEvent event) {
+-        ConstraintLayout camera_container = cameraFragment.findViewById(R.id.camera_container);
+-        RectF viewfinderRect = getViewfinderRect();
+-        // Interface.getCameraFragment().showToast(previewRect.toString()+"\nCurX"+event.getX()+"CurY"+event.getY());
+-        if (viewfinderRect.contains(event.getX(), event.getY())) {
+-            float translateX = event.getX() - camera_container.getLeft();
+-            float translateY = event.getY() - camera_container.getTop();
+-            if (manualModeConsole.getManualParamModel().getCurrentFocusValue() == ManualParamModel.FOCUS_AUTO)
+-                cameraFragment.getTouchFocus().processTouchToFocus(translateX, translateY);
+-        }
++        TouchFocus focus = cameraFragment.getTouchFocus();
++        if (focus != null && manualModeConsole.getManualParamModel().getCurrentFocusValue() == ManualParamModel.FOCUS_AUTO)
++            focus.processScreenTouchToFocus(event.getRawX(), event.getRawY());
+     }
+ 
+     private void startSpotWb(MotionEvent event) {
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/control/TouchFocus.java b/app/src/main/java/com/particlesdevs/photoncamera/control/TouchFocus.java
+index 40fa2cded672e5f9f605f90590de4eac99231d34..6abce7eced8a3cd26926a54d5d23c37e9bcf123a 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/control/TouchFocus.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/control/TouchFocus.java
+@@ -1,6 +1,10 @@
+ package com.particlesdevs.photoncamera.control;
+ 
+ import android.graphics.Rect;
++import com.particlesdevs.photoncamera.R;
++import com.particlesdevs.photoncamera.m10m.M10MRequestTag;
++import com.particlesdevs.photoncamera.m10m.PhotonM10M;
++import com.particlesdevs.photoncamera.m10m.PhotonM10MView;
+ import android.hardware.camera2.CameraCharacteristics;
+ import android.hardware.camera2.CameraMetadata;
+ import android.hardware.camera2.CaptureRequest;
+@@ -163,7 +167,8 @@ public class TouchFocus {
+     // Submission identity for the ack gate: every request built after the tap starts
+     // (one-shots and repeating) carries this tag, which never leaves the app process,
+     // so results gate by exact identity on every HAL.
+-    private Integer seqIdTag;
++    private Object seqIdTag;
++    private CaptureRequest.Builder sequenceBuilder;
+     // The region array written with this tap — only the LENIENT fallback of the ack
+     // gate (spec rev2: a present region array counts as ours even when the HAL
+     // normalized the rect; tags are the primary gate).
+@@ -288,13 +293,22 @@ public class TouchFocus {
+         resetSpotWbIndicator();
+     }
+ 
++    public void processScreenTouchToFocus(float rawX, float rawY) {
++        if (viewfinderFrame == null) return;
++        int[] origin = new int[2];
++        viewfinderFrame.getLocationOnScreen(origin);
++        float x = rawX - origin[0], y = rawY - origin[1];
++        if (x >= 0 && y >= 0 && x < viewfinderFrame.getWidth() && y < viewfinderFrame.getHeight())
++            processTouchToFocus(x, y);
++    }
++
+     public void processTouchToFocus(float fx, float fy) {
+         if (isTapInsideFocusCircle(fx, fy)) {
+             // Tapping the visible focus circle cancels the touch focus and restores
+             // full-frame 3A. The circle itself must stay non-clickable so taps and
+             // long-presses pass through to the viewfinder gesture handler.
+             resetFocusCircle();
+-            setInitialAFAE();
++            captureController.runTouchFocus(this::setInitialAFAE);
+             return;
+         }
+         MeteringRectangle region = computeTapRegion(fx, fy);
+@@ -304,13 +318,16 @@ public class TouchFocus {
+         }
+         focusCircleView.removeCallbacks(hideFocusCircleRunnable);
+         focusCircleView.post(() -> showFocusCircle(fx, fy));
+-        startFocusSequence(region);
++        captureController.runTouchFocus(() -> startFocusSequence(region));
+         focusCircleView.postDelayed(hideFocusCircleRunnable, AUTO_HIDE_DELAY_MS);
+     }
+ 
+     private void showFocusCircle(float fx, float fy) {
+-        focusCircleView.setX(fx - focusCircleView.getMeasuredWidth() / 2.0f);
+-        focusCircleView.setY(fy - focusCircleView.getMeasuredHeight() / 2.0f);
++        focusCircleView.animate().withEndAction(null).cancel();
++        focusCircleView.setAlpha(1f);
++        focusCircleView.setScaleX(1f);
++        focusCircleView.setScaleY(1f);
++        ((FocusCircleView) focusCircleView).positionAt(viewfinderFrame, fx, fy);
+         focusCircleView.setVisibility(View.VISIBLE);
+         focusCircleView.animate().scaleY(1.2f).scaleX(1.2f)
+                 .setDuration(Motion.durationMedium1(focusCircleView.getContext()))
+@@ -329,11 +346,7 @@ public class TouchFocus {
+      * where the circle consumed touches across its whole view.
+      */
+     private boolean isTapInsideFocusCircle(float fx, float fy) {
+-        if (focusCircleView.getVisibility() != View.VISIBLE) return false;
+-        return fx >= focusCircleView.getX()
+-                && fx <= focusCircleView.getX() + focusCircleView.getWidth()
+-                && fy >= focusCircleView.getY()
+-                && fy <= focusCircleView.getY() + focusCircleView.getHeight();
++        return ((FocusCircleView) focusCircleView).containsPoint(viewfinderFrame, fx, fy);
+     }
+ 
+     /**
+@@ -381,9 +394,17 @@ public class TouchFocus {
+         boolean mirrored = facing != null && facing == CameraCharacteristics.LENS_FACING_FRONT;
+         int gravityRotation = currentGravityRotation();
+         logPreCorrectionMismatch(characteristics);
+-        int[] r = mapTapToCrop(viewX, viewY, viewfinderFrame.getWidth(), viewfinderFrame.getHeight(),
+-                crop.left, crop.top, crop.width(), crop.height(),
+-                captureController.mSensorOrientation, gravityRotation, mirrored);
++        PhotonM10MView rawView = viewfinderFrame.getRootView().findViewById(R.id.m10m_raw_view);
++        int[] r;
++        if (rawView != null && rawView.getVisibility() == View.VISIBLE) {
++            float[] sensor = rawView.sensorPoint(viewfinderFrame, viewX, viewY);
++            if (sensor == null) return null;
++            r = regionInCrop(sensor[0], sensor[1], crop.left, crop.top, crop.width(), crop.height());
++        } else {
++            r = mapTapToCrop(viewX, viewY, viewfinderFrame.getWidth(), viewfinderFrame.getHeight(),
++                    crop.left, crop.top, crop.width(), crop.height(),
++                    captureController.mSensorOrientation, gravityRotation, mirrored);
++        }
+         if (r == null) return null;
+         Log.d(TAG, "tap (" + (int) viewX + "," + (int) viewY + ")v" + viewfinderFrame.getWidth() + "x" + viewfinderFrame.getHeight()
+                 + " so=" + captureController.mSensorOrientation + " rot=" + gravityRotation + " mirror=" + mirrored
+@@ -462,6 +483,10 @@ public class TouchFocus {
+         // Visually-clockwise rotation in a y-down coordinate system.
+         float rx = (float) (dx * cos - dy * sin) + 0.5f;
+         float ry = (float) (dx * sin + dy * cos) + 0.5f;
++        return regionInCrop(rx, ry, cropLeft, cropTop, cropWidth, cropHeight);
++    }
++
++    private static int[] regionInCrop(float rx, float ry, int cropLeft, int cropTop, int cropWidth, int cropHeight) {
+         int side = Math.max(2, Math.round(REGION_HALF_SIDE_RATIO * 2f * Math.min(cropWidth, cropHeight)));
+         int half = side / 2;
+         int cx = cropLeft + Math.round(rx * cropWidth);
+@@ -488,8 +513,8 @@ public class TouchFocus {
+ 
+             // Submission identity for the ack gate (spec rev2): every request built
+             // from now on — one-shots and the repeating update — carries this tag.
+-            seqIdTag = seqGeneration;
+-            builder.setTag(seqIdTag);
++            sequenceBuilder = builder;
++            seqIdTag = PhotonM10M.tagFocusRequest(builder, seqGeneration);
+ 
+             // Capability gating: unsupported requested modes silently fall back to the current ones.
+             // With the AUTO fallback engaged (continuous-mode touch focus repeatedly failed on
+@@ -567,7 +592,7 @@ public class TouchFocus {
+      */
+     private void sendAfStartLocked() {
+         CaptureRequest.Builder builder = captureController.mPreviewRequestBuilder;
+-        if (builder == null || CaptureController.burst) {
++        if (builder == null || builder != sequenceBuilder || CaptureController.burst) {
+             abortSequenceLocked();
+             return;
+         }
+@@ -630,7 +655,7 @@ public class TouchFocus {
+         if (seqState == SEQ_IDLE) return;
+         Integer afState = result.get(CaptureResult.CONTROL_AF_STATE);
+         synchronized (seqLock) {
+-            if (CaptureController.burst) {
++            if (CaptureController.burst || captureController.mPreviewRequestBuilder != sequenceBuilder) {
+                 abortSequenceLocked();
+                 return;
+             }
+@@ -659,7 +684,7 @@ public class TouchFocus {
+                     if (regionLive && Integer.valueOf(CameraMetadata.CONTROL_AF_STATE_PASSIVE_SCAN).equals(afState))
+                         passiveScanSeen = true;
+                     long now = SystemClock.elapsedRealtime();
+-                    if (passivePhaseComplete(afState, passiveScanSeen,
++                    if (passivePhaseComplete(regionLive ? afState : null, passiveScanSeen,
+                             now >= dwellDeadlineElapsed, now >= seqDeadlineElapsed)) {
+                         Log.d(TAG, "passive phase complete (scanCycle=" + passiveScanSeen + "), sending AF START");
+                         sendAfStartLocked();
+@@ -737,7 +762,7 @@ public class TouchFocus {
+     private boolean isRegionLiveIn(@Nullable CaptureRequest request) {
+         if (request == null) return false;
+         Object tag = request.getTag();
+-        if (tag != null) return tag.equals(seqIdTag);
++        if (tag != null) return M10MRequestTag.matchesFocus(tag, seqIdTag);
+         MeteringRectangle[] af = request.get(CaptureRequest.CONTROL_AF_REGIONS);
+         MeteringRectangle[] ae = request.get(CaptureRequest.CONTROL_AE_REGIONS);
+         if (af == null && ae == null) return armedRegionsTag == null;
+@@ -746,6 +771,7 @@ public class TouchFocus {
+ 
+     private void abortSequenceLocked() {
+         seqState = SEQ_IDLE;
++        sequenceBuilder = null;
+         scanWatchArmed = false;
+         armedRegionsTag = null;
+         lastLoggedSeqState = Integer.MIN_VALUE;
+@@ -926,7 +952,7 @@ public class TouchFocus {
+     public void resetFocusCircle() {
+         focusCircleView.removeCallbacks(hideFocusCircleRunnable);
+         focusCircleView.post(hideFocusCircleRunnable);
+-        resetAutoFocus();
++        captureController.runTouchFocus(this::resetAutoFocus);
+     }
+ 
+     //Must be run on UI Thread
+@@ -936,9 +962,7 @@ public class TouchFocus {
+                     .setDuration(Motion.durationShort2(focusCircleView.getContext()))
+                     .setInterpolator(Motion.emphasizedDecelerate(focusCircleView.getContext()))
+                     .withEndAction(() -> {
+-                        focusCircleView.setVisibility(View.GONE);
+-                        focusCircleView.setX((float) viewfinderFrame.getWidth() / 2.f);
+-                        focusCircleView.setY((float) viewfinderFrame.getHeight() / 2.f);
++                        focusCircleView.setVisibility(View.INVISIBLE);
+                         focusCircleView.setScaleY(1f);
+                         focusCircleView.setScaleX(1f);
+                         focusCircleView.setAlpha(1f);
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java
+index da7311d8794a8d4e6ec18d0a27f7dc146cee53df..ccc4ee3fe5eab4dcc2f8ff6a0dbe2fa39f2d8c11 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIController.java
+@@ -47,6 +47,7 @@ final class CameraUIController implements CameraUIEventsListener,
+                 shutterButton = view;
+                 switch (PhotonCamera.getSettings().selectedMode) {
+                     case PHOTO:
++                    case M10M:
+                     case MOTION:
+                     case NIGHT:
+                         if (view.isHovered()) resetTimer();
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java
+index 3d9b8506e44b6ef9b5fca1adfa92521f0f1f6a77..e7033baf0ec114cb31fb08f419c94471343ea4f2 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/CameraUIViewImpl.java
+@@ -93,6 +93,7 @@ public class CameraUIViewImpl implements CameraUIView {
+                 break;
+         }
+         currentState.reConfigureModeViews(mode);
++        com.particlesdevs.photoncamera.m10m.PhotonM10M.setMode(cameraFragment.requireActivity(), mode == CameraMode.M10M);
+     }
+ 
+     private void initListeners() {
+@@ -162,6 +163,7 @@ public class CameraUIViewImpl implements CameraUIView {
+                 currentState = new UnlimitedModeState();
+                 break;
+             case PHOTO:
++            case M10M:
+             case MOTION:
+                 currentState = new PhotoMotionModeState();
+                 break;
+@@ -171,6 +173,7 @@ public class CameraUIViewImpl implements CameraUIView {
+         }
+ 
+         currentState.reConfigureModeViews(cameraMode);
++        com.particlesdevs.photoncamera.m10m.PhotonM10M.setMode(cameraFragment.requireActivity(), cameraMode == CameraMode.M10M);
+         if (uiEventsListener != null) uiEventsListener.onCameraModeChanged(cameraMode);
+     }
+ 
+@@ -194,6 +197,7 @@ public class CameraUIViewImpl implements CameraUIView {
+                     break;
+                 case UNLIMITED:
+                 case PHOTO:
++                case M10M:
+                 case MOTION:
+                 case NIGHT:
+                     camera_containerLP.topToTop = -1;
+@@ -457,6 +461,7 @@ public class CameraUIViewImpl implements CameraUIView {
+     public class PhotoMotionModeState implements CameraModeState {
+         @Override
+         public void reConfigureModeViews(CameraMode mode) {
++            boolean m10m = mode == CameraMode.M10M;
+             topbar.setEisVisible(true);
+             topbar.setFpsVisible(false);
+             topbar.setTimerVisible(true);
+@@ -467,15 +472,15 @@ public class CameraUIViewImpl implements CameraUIView {
+             cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.fps_entry_layout, View.VISIBLE);
+             cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.timer_entry_layout, View.VISIBLE);
+             cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.hdrx_entry_layout, View.GONE);
+-            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.saveraw_entry_layout, View.VISIBLE);
++            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.saveraw_entry_layout, m10m ? View.GONE : View.VISIBLE);
+             cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.batterysaver_entry_layout, View.VISIBLE);
+-            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.bracketing_entry_layout, View.VISIBLE);
+-            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.quad_entry_layout, enableQuadRes ? View.VISIBLE : View.GONE);
++            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.bracketing_entry_layout, m10m ? View.GONE : View.VISIBLE);
++            cameraFragment.cameraFragmentBinding.settingsBar.setChildVisibility(R.id.quad_entry_layout, enableQuadRes && !m10m ? View.VISIBLE : View.GONE);
+             mShutterButton.setBackground(mShutterMorph);
+             //cameraFragment.cameraFragmentBinding.layoutBottombar.layoutBottombar.setBackground(null);
+             //cameraFragment.cameraFragmentBinding.getRoot().setBackground(Utilities.resolveDrawable(cameraFragment.requireActivity(), R.attr.cameraFragmentBackground));
+ 
+-            if(PhotonCamera.getSettings().aspect169) {
++            if (!m10m && PhotonCamera.getSettings().aspect169) {
+                 // Set the dummy view's aspect ratio to 16:9
+                 if(cameraFragment.displayAspectRatio <= 16f / 9f)
+                     cameraFragment.cameraFragmentBinding.getUimodel().setDummyAspectRatio("3:4");
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/views/FocusCircleView.java b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/views/FocusCircleView.java
+index e86338bbf86cd6a101c4d63ea66b4166503a48da..94fbc0081e1b937da8a9896934886bc7e8bd2545 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/views/FocusCircleView.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/ui/camera/views/FocusCircleView.java
+@@ -14,7 +14,6 @@ import androidx.annotation.Nullable;
+ 
+ import com.particlesdevs.photoncamera.R;
+ 
+-import java.util.function.Function;
+ 
+ /**
+  * Created by Vibhor on 11/01/2021
+@@ -43,6 +42,42 @@ public class FocusCircleView extends View {
+         paint.setStrokeWidth(thickness);
+     }
+ 
++    private View coordinateFrame;
++    private float pointX, pointY;
++
++    public void positionAt(View frame, float x, float y) {
++        coordinateFrame = frame;
++        pointX = x;
++        pointY = y;
++        positionFromAnchor();
++    }
++
++    private void positionFromAnchor() {
++        if (coordinateFrame == null || !(getParent() instanceof View)) return;
++        int[] frameOrigin = new int[2], parentOrigin = new int[2];
++        coordinateFrame.getLocationOnScreen(frameOrigin);
++        ((View) getParent()).getLocationOnScreen(parentOrigin);
++        setX(frameOrigin[0] - parentOrigin[0] + pointX - getWidth() / 2f);
++        setY(frameOrigin[1] - parentOrigin[1] + pointY - getHeight() / 2f);
++    }
++
++    public boolean containsPoint(View frame, float x, float y) {
++        if (getVisibility() != VISIBLE || !(getParent() instanceof View)) return false;
++        int[] frameOrigin = new int[2], parentOrigin = new int[2];
++        frame.getLocationOnScreen(frameOrigin);
++        ((View) getParent()).getLocationOnScreen(parentOrigin);
++        float parentX = frameOrigin[0] - parentOrigin[0] + x;
++        float parentY = frameOrigin[1] - parentOrigin[1] + y;
++        return parentX >= getX() && parentX <= getX() + getWidth()
++                && parentY >= getY() && parentY <= getY() + getHeight();
++    }
++
++    @Override
++    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
++        super.onLayout(changed, left, top, right, bottom);
++        positionFromAnchor();
++    }
++
+     @Override
+     protected void onDraw(Canvas canvas) {
+         paint.setColor(getPaintColor());
+@@ -50,11 +85,10 @@ public class FocusCircleView extends View {
+     }
+ 
+     private int getPaintColor() {
+-        Function<int[], Integer> color = mode -> colorStateList.getColorForState(STATE_FOCUSED_LOCKED, colorStateList.getDefaultColor());
+         if (focused_locked)
+-            return color.apply(STATE_FOCUSED_LOCKED);
++            return colorStateList.getColorForState(STATE_FOCUSED_LOCKED, colorStateList.getDefaultColor());
+         if (unfocused_locked)
+-            return color.apply(STATE_UNFOCUSED_LOCKED);
++            return colorStateList.getColorForState(STATE_UNFOCUSED_LOCKED, colorStateList.getDefaultColor());
+         return colorStateList.getDefaultColor();
+     }
+ 
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/ui/settings/SettingsActivity.java b/app/src/main/java/com/particlesdevs/photoncamera/ui/settings/SettingsActivity.java
+index 1c65745d4d55d771f29bf9aff4e92ce69c1218ed..791ac8e1ffbcf08c546ba85f7decf94684ef1109 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/ui/settings/SettingsActivity.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/ui/settings/SettingsActivity.java
+@@ -821,7 +821,7 @@ public class SettingsActivity extends BaseActivity implements PreferenceFragment
+                 String packageName = mContext.getPackageName();
+                 ComponentName galleryLauncher = new ComponentName(
+                         packageName,
+-                        packageName + ".gallery.ui.GalleryActivityLauncher"
++                        PhotonCamera.GALLERY_LAUNCHER_ALIAS
+                 );
+                 
+                 // Get the package manager
+diff --git a/app/src/main/res/layout/camera_fragment.xml b/app/src/main/res/layout/camera_fragment.xml
+index e9248696c2440632ccaf81c24f81c226ec2cb333..b476415ce122c397d8f0f882cd3e9554b324632c 100644
+--- a/app/src/main/res/layout/camera_fragment.xml
++++ b/app/src/main/res/layout/camera_fragment.xml
+@@ -32,6 +32,14 @@
+                 app:layout_constraintTop_toTopOf="parent"
+                 app:layout_constraintBottom_toBottomOf="parent" />
+ 
++        <com.particlesdevs.photoncamera.m10m.PhotonM10MView
++                android:id="@+id/m10m_raw_view"
++                android:layout_width="0dp" android:layout_height="0dp"
++                android:visibility="gone" android:clickable="false"
++                android:importantForAccessibility="no"
++                app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
++                app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" />
++
+         <!--    Block 1-->
+         <!--    Contains viewfinder,bottombar and manualbar-->
+         <!--    this boxing has been done in order to exclude topbar from layout parameter adjustments-->
+diff --git a/app/src/main/res/layout/layout_main_viewfinder.xml b/app/src/main/res/layout/layout_main_viewfinder.xml
+index 9d6f9340ff3ddf9120799008a2b37ffdaa69e6b0..e7614871c9a62f17758bdcd512493f6500f344a0 100644
+--- a/app/src/main/res/layout/layout_main_viewfinder.xml
++++ b/app/src/main/res/layout/layout_main_viewfinder.xml
+@@ -55,6 +55,13 @@
+                     app:layout_constraintStart_toStartOf="parent"
+                     app:layout_constraintTop_toTopOf="parent" />
+ 
++            <Button android:id="@+id/m10m_contrast" android:layout_width="wrap_content"
++                    android:layout_height="wrap_content" android:layout_margin="8dp"
++                    android:visibility="gone" android:textAllCaps="false"
++                    app:layout_constraintStart_toStartOf="@id/viewfinder_frame"
++                    app:layout_constraintEnd_toEndOf="@id/viewfinder_frame"
++                    app:layout_constraintBottom_toBottomOf="@id/viewfinder_frame" />
++
+             <com.particlesdevs.photoncamera.ui.camera.views.FocusCircleView
+                     android:id="@+id/touchFocus"
+                     android:layout_width="@dimen/focus_circle_size"
+@@ -134,4 +141,4 @@
+                 android:visibility="visible"
+                 android:layout_gravity="center" />
+     </FrameLayout>
+-</layout>
+\ No newline at end of file
++</layout>
+diff --git a/app/src/main/res/values/default_prefs.xml b/app/src/main/res/values/default_prefs.xml
+index f11157bb4c7e805837478d63208056c873867e78..f910ca384f95d6e40074d392feb693da8d1f112a 100644
+--- a/app/src/main/res/values/default_prefs.xml
++++ b/app/src/main/res/values/default_prefs.xml
+@@ -27,7 +27,7 @@
+     <bool name="pref_fps_preview_default">false</bool>
+     <bool name="pref_hdrx_mode_default">true</bool>
+     <string name="pref_ae_mode_default" translatable="false">1</string>
+-    <string name="pref_camera_mode_default" translatable="false">2</string>
++    <string name="pref_camera_mode_default" translatable="false">6</string>
+ 
+     <string name="camera_id_default" translatable="false">0</string>
+     <string name="tonemap_default" translatable="false">[0f, 0.0036874f, 0.00740041f, 0.0111387f, 0.0149021f, 0.0186902f, 0.0225028f,
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index fd4b267916e51bf2cb55381d30c9b5d3229fa901..bdf466120db02380746257b170e49a07e5ea2528 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -3,7 +3,7 @@
+     <string name="iso" translatable="false">"ISO "</string>
+     <string name="icon_string" translatable="false">Icon</string>
+     <string name="backup_file_name" translatable="false">PCAM_BKP_%1$s</string>
+-    <string name="app_name" translatable="false">PhotonCamera</string>
++    <string name="app_name" translatable="false">M10M Camera</string>
+     <string name="gallery_name" translatable="false">PGallery</string>
+     <string name="device_support" translatable="false">PhotonCamera Pro</string>
+     <string name="request_permission">This app needs camera permission.</string>
+@@ -146,6 +146,7 @@
+     <string name="mode_unlimited">Unlimited</string>
+     <string name="mode_rawvideo">RAW Video</string>
+     <string name="mode_motion">Motion</string>
++    <string name="mode_m10m" translatable="false">M10M</string>
+     <string name="mode_photo">Photo</string>
+     <string name="mode_night">Night</string>
+     <string name="mode_video">Video</string>
+diff --git a/app/version.properties b/app/version.properties
+index b90bc293b7cb74d23713f8db8139e98f0fee6caf..58c47ee5d002b279acb268db20e3d6675cd0b7d3 100644
+--- a/app/version.properties
++++ b/app/version.properties
+@@ -1,3 +1,2 @@
+-#Thu Sep 17 21:48:27 KGT 2026
+-VERSION_BUILD=27167
+-VERSION_NAME=0.93
++VERSION_BUILD=6
++VERSION_NAME=0.2.4
+diff --git a/build.gradle b/build.gradle
+index dadb00ffd48a5292fcc8abe00cfc354ef907d243..f041afcedab49d83d03060828832c5f60057b00a 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,6 +1,6 @@
+ // Top-level build file where you can add configuration options common to all sub-projects/modules.
+ buildscript {
+-    ext.kotlin_version = '2.2.0'
++    ext.kotlin_version = '2.3.21'
+ 
+     repositories {
+         google()
+diff --git a/circularbarlib/build.gradle b/circularbarlib/build.gradle
+index 2b6ebce2b548ba477745c2da46baab4fec358c77..012b86f425f05fcb5cc348379fa85f95073d3b60 100644
+--- a/circularbarlib/build.gradle
++++ b/circularbarlib/build.gradle
+@@ -5,8 +5,8 @@ plugins {
+ apply plugin: 'kotlin-android'
+ 
+ android {
+-    compileSdkVersion 33
+-    buildToolsVersion "30.0.3"
++    compileSdkVersion 36
++    buildToolsVersion "35.0.0"
+ 
+     defaultConfig {
+         minSdkVersion 26
