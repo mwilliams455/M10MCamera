@@ -13,7 +13,7 @@ import tifffile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from audit_editor_shadows import balanced_grey_error, photo_signature
-from compare_editor_export import measure
+from compare_editor_export import grey_image, measure
 from render_dng import DEFAULT_CURVES, render_full_bayer
 from write_editable_dng import display_codes, embedded_jpeg, firmware_curve, identity_warp, reconstruct_mono, write_dng
 
@@ -84,6 +84,31 @@ class EditableDngTest(unittest.TestCase):
         target = np.array([0, 1, 1, 1, 1, 5, 255], dtype=np.uint8)
         measured = np.array([10, 3, 3, 3, 3, 0, 0], dtype=np.uint8)
         self.assertEqual(balanced_grey_error(measured, target), (2 + 5) / 2)
+
+    def test_export_records_declared_processing_without_guessing_missing_settings(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "export.png"
+            image = Image.new("L", (32, 32), 100)
+            exif = Image.Exif()
+            exif[305] = "Test editor"
+            exif[700] = b"""<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/">
+                <rdf:Description crs:RawFileName="/photos/test.dng" crs:Whites2012="+15">
+                <crs:Blacks2012>-5</crs:Blacks2012>
+                <crs:ToneCurvePV2012><rdf:Seq><rdf:li>0, 0</rdf:li><rdf:li>255, 255</rdf:li></rdf:Seq>
+                </crs:ToneCurvePV2012><crs:Snapshots><rdf:Description crs:Whites2012="+99"/></crs:Snapshots>
+                </rdf:Description></rdf:RDF>"""
+            image.save(path, exif=exif)
+            _, info = grey_image(path)
+            self.assertEqual(info["software"], "Test editor")
+            self.assertEqual(info["camera_raw_settings"], {"RawFileName": "test.dng", "Whites2012": "+15",
+                             "Blacks2012": "-5", "ToneCurvePV2012": ["0, 0", "255, 255"]})
+            exif[700] = b"incomplete XML"
+            image.save(path, exif=exif)
+            grey, info = grey_image(path)
+            self.assertTrue(info["xmp_present"])
+            self.assertNotIn("camera_raw_settings", info)
+            self.assertEqual(grey.getpixel((1, 1)), 100)
 
     def test_export_is_measured_upright_at_its_own_size_with_signed_error(self):
         with TemporaryDirectory() as tmp:

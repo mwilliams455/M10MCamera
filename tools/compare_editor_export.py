@@ -5,7 +5,8 @@ import argparse
 from hashlib import sha256
 from io import BytesIO
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from xml.etree import ElementTree
 
 import numpy as np
 from PIL import Image, ImageCms, ImageFilter, ImageOps
@@ -13,11 +14,45 @@ from PIL import Image, ImageCms, ImageFilter, ImageOps
 from compare_pairs import block_means
 
 
+def camera_raw_settings(packet):
+    """Read only the processing fields used to interpret the measured export."""
+    try:
+        root = ElementTree.fromstring(packet)
+    except (ElementTree.ParseError, TypeError, ValueError):
+        return {}
+    rdf = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}"
+    crs = "{http://ns.adobe.com/camera-raw-settings/1.0/}"
+    graph = next(root.iter(rdf + "RDF"), None)
+    if graph is None:
+        return {}
+    fields = ("RawFileName", "Version", "ProcessVersion", "Exposure2012", "Contrast2012", "Highlights2012",
+              "Shadows2012", "Whites2012", "Blacks2012", "Texture", "Clarity2012", "Dehaze", "Sharpness",
+              "SharpenRadius", "SharpenDetail", "SharpenEdgeMasking", "LuminanceSmoothing", "ToneCurveName2012",
+              "HasCrop", "AlreadyApplied")
+    settings = {}
+    for description in graph.findall(rdf + "Description"):
+        for field in fields:
+            value = description.get(crs + field)
+            if value is None:
+                value = description.findtext(crs + field)
+            if value is not None:
+                settings[field] = PureWindowsPath(value).name if field == "RawFileName" else value
+        points = description.findall(crs + "ToneCurvePV2012/" + rdf + "Seq/" + rdf + "li")
+        if points:
+            settings["ToneCurvePV2012"] = [point.text for point in points]
+    return settings
+
+
 def grey_image(path):
     with Image.open(path) as image:
         profile = image.info.get("icc_profile")
-        info = {"name": path.name, "format": image.format, "exif_present": bool(image.getexif()),
-                "xmp_present": bool(image.info.get("xmp") or image.getexif().get(700))}
+        exif = image.getexif()
+        packet = image.info.get("xmp") or exif.get(700)
+        info = {"name": path.name, "format": image.format, "exif_present": bool(exif), "xmp_present": bool(packet)}
+        if exif.get(305):
+            info["software"] = exif[305]
+        if packet and (processing := camera_raw_settings(packet)):
+            info["camera_raw_settings"] = processing
         upright = ImageOps.exif_transpose(image)
         if profile:
             src = ImageCms.ImageCmsProfile(BytesIO(profile))

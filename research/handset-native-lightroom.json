@@ -1,0 +1,176 @@
+{
+  "export": {
+    "name": "M10M_Standard_Shadow_Test.jpg",
+    "format": "JPEG",
+    "exif_present": true,
+    "xmp_present": true,
+    "software": "Adobe Lightroom 12.0.11 (Android)",
+    "camera_raw_settings": {
+      "RawFileName": "M10M_Standard_Shadow_Test.dng",
+      "Version": "19.0.1",
+      "ProcessVersion": "15.4",
+      "Exposure2012": "0.00",
+      "Contrast2012": "0",
+      "Highlights2012": "0",
+      "Shadows2012": "0",
+      "Whites2012": "+15",
+      "Blacks2012": "-5",
+      "Texture": "0",
+      "Clarity2012": "+8",
+      "Dehaze": "0",
+      "Sharpness": "50",
+      "SharpenRadius": "+1.4",
+      "SharpenDetail": "25",
+      "SharpenEdgeMasking": "50",
+      "LuminanceSmoothing": "25",
+      "ToneCurveName2012": "Linear",
+      "HasCrop": "False",
+      "AlreadyApplied": "True",
+      "ToneCurvePV2012": [
+        "0, 0",
+        "255, 255"
+      ]
+    },
+    "icc_description": "sRGB IEC61966-2.1",
+    "sha256": "1034361d72d39a3654f6fd20375719d38fe1dc3fc24aa3db3ef2e9f71302c281",
+    "upright_size": [
+      3072,
+      4096
+    ],
+    "mean_grey": 114.1066
+  },
+  "block_size": 32,
+  "compared_blocks": 12288,
+  "references": [
+    {
+      "name": "M10M_Standard_Reference.jpg",
+      "upright_size": [
+        3072,
+        4096
+      ],
+      "mean_grey": 107.7313,
+      "aligned_grey_sha256": "e1e36010a73386cd230f42c7ac7df7f3538ddf0e5737f3697a1689212efa166f",
+      "mean_export_minus_reference": 6.3752,
+      "mean_absolute_block_error": 6.6485,
+      "edge_alignment": {
+        "reference_offset_xy_pixels": [
+          0,
+          0
+        ],
+        "correlation": 0.9605
+      },
+      "patches": {
+        "wall": {
+          "box_ltrb": [
+            200,
+            1480,
+            800,
+            2240
+          ],
+          "reference": 164.0334,
+          "export": 170.8669
+        },
+        "chair": {
+          "box_ltrb": [
+            800,
+            3340,
+            1120,
+            3640
+          ],
+          "reference": 64.1319,
+          "export": 72.649
+        },
+        "monitor": {
+          "box_ltrb": [
+            2600,
+            2640,
+            2960,
+            3020
+          ],
+          "reference": 12.1241,
+          "export": 11.2403
+        }
+      },
+      "tone_bands": [
+        {
+          "reference_grey_interval": [
+            0,
+            16
+          ],
+          "blocks": 1156,
+          "mean_export_minus_reference": -1.4157
+        },
+        {
+          "reference_grey_interval": [
+            16,
+            32
+          ],
+          "blocks": 421,
+          "mean_export_minus_reference": 2.5157
+        },
+        {
+          "reference_grey_interval": [
+            32,
+            64
+          ],
+          "blocks": 1244,
+          "mean_export_minus_reference": 7.3017
+        },
+        {
+          "reference_grey_interval": [
+            64,
+            96
+          ],
+          "blocks": 1136,
+          "mean_export_minus_reference": 9.3776
+        },
+        {
+          "reference_grey_interval": [
+            96,
+            160
+          ],
+          "blocks": 7003,
+          "mean_export_minus_reference": 7.1944
+        },
+        {
+          "reference_grey_interval": [
+            160,
+            224
+          ],
+          "blocks": 1325,
+          "mean_export_minus_reference": 6.6341
+        },
+        {
+          "reference_grey_interval": [
+            224,
+            256
+          ],
+          "blocks": 3,
+          "mean_export_minus_reference": 2.5342
+        }
+      ]
+    },
+    {
+      "name": "base.tif",
+      "upright_size": [
+        3072,
+        4096
+      ],
+      "mean_grey": 99.9294,
+      "aligned_grey_sha256": "f6b1ce54fcc0120cabf6d19513ec60bd679b194afbf16eb910de0140c640c7ce",
+      "mean_export_minus_reference": 14.1772,
+      "mean_absolute_block_error": 14.1772
+    },
+    {
+      "name": "half.tif",
+      "upright_size": [
+        3072,
+        4096
+      ],
+      "mean_grey": 106.5309,
+      "aligned_grey_sha256": "d9431e833c14ce15600c5bb6afaf050ac9063497cf561190464f4793a659707c",
+      "mean_export_minus_reference": 7.5757,
+      "mean_absolute_block_error": 7.5757
+    }
+  ]
+}
