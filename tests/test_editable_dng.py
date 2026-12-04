@@ -13,6 +13,7 @@ import tifffile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from audit_editor_shadows import balanced_grey_error, photo_signature
+from compare_editor_export import measure
 from render_dng import DEFAULT_CURVES, render_full_bayer
 from write_editable_dng import display_codes, embedded_jpeg, firmware_curve, identity_warp, reconstruct_mono, write_dng
 
@@ -83,3 +84,22 @@ class EditableDngTest(unittest.TestCase):
         target = np.array([0, 1, 1, 1, 1, 5, 255], dtype=np.uint8)
         measured = np.array([10, 3, 3, 3, 3, 0, 0], dtype=np.uint8)
         self.assertEqual(balanced_grey_error(measured, target), (2 + 5) / 2)
+
+    def test_export_is_measured_upright_at_its_own_size_with_signed_error(self):
+        with TemporaryDirectory() as tmp:
+            reference, export = [Path(tmp) / name for name in ("reference.png", "export.png")]
+            pixels = np.random.default_rng(405).integers(20, 180, (384, 256), dtype=np.uint8)
+            upright = Image.fromarray(pixels)
+            exif = Image.Exif()
+            exif[274] = 6
+            upright.transpose(Image.Transpose.ROTATE_90).save(reference, exif=exif)
+            small = np.asarray(upright.resize((128, 192), Image.Resampling.LANCZOS))
+            Image.fromarray(small + 5).save(export)
+            data = measure(export, [reference], {"middle": (32, 32, 96, 96)})
+            row, = data["references"]
+            self.assertEqual(row["mean_export_minus_reference"], 5)
+            self.assertEqual(row["mean_absolute_block_error"], 5)
+            self.assertEqual(row["edge_alignment"]["reference_offset_xy_pixels"], [0, 0])
+            self.assertEqual(data["compared_blocks"], 24)
+            patch = row["patches"]["middle"]
+            self.assertAlmostEqual(patch["export"] - patch["reference"], 5)

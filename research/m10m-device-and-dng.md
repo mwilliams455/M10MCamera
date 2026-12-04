@@ -146,14 +146,28 @@ The tree photograph supplied no pixels to the choice of setting. Both files cont
 | Adobe DNG SDK | 7.80 | 2.13 |
 | LibRaw default | 46.45 | 46.45 (identical developed pixels) |
 
-The next measurement uses the user's normal Lightroom Mobile import settings. Import the shadow-test DNG and export one original-size JPEG with no adjustments. Compare it with the full-size Standard reference already provided. An export from the original untagged DNG can also establish whether this particular Lightroom installation responds to the hint. Record the Lightroom version and import default if known. An edit at −1 EV is a separate highlight test. These comparisons measure editor behaviour on a phone exposure. A matched physical M10 Monochrom exposure is needed to measure the sensor's response to colour and the lens's residual fall-off. [Lightroom Mobile RAW defaults](https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/set-raw-import-defaults.html)
+### Tree export compared with M10M Standard
+
+The tester confirmed that Lightroom Mobile opened the original `M10M_Editable_Standard.dng`, which omits the shadow hint. The shared copy arrived as `M10M_Editable_Standard.webp`, a 1536 × 2048 sRGB image. It contains no EXIF or XMP recording the app version, import default or adjustments. The source identification comes from the tester. Both DNGs contain the same tree exposure and the same Standard preview.
+
+We oriented the full-size firmware JPEG and both Adobe reference developments, then reduced each to the supplied dimensions with Lanczos resampling. The strongest edge correlation with the firmware JPEG was at zero pixel offset in a search of ±4 pixels. Across 3,072 corresponding 32 × 32 regions, the export averaged **6.51 grey levels brighter** than Standard, with a mean absolute error of **6.77** on the 0–255 scale. The export's mean was 114.24, compared with 107.73 for Standard, 99.94 for Adobe's original DNG development and 106.53 for Adobe's shadow-test development. Using box or bilinear resizing also placed the export above Standard by more than six grey levels. [Measured export, tone bands and file hashes](handset-tree-export.json) · [Comparison tool](../tools/compare_editor_export.py)
+
+| Mean grey in the same part of the tree photograph | M10M Standard JPEG | Submitted export |
+| --- | ---: | ---: |
+| Plain wall to the left of the tree | 164.0 | 171.1 |
+| Woven chair back | 64.1 | 72.8 |
+| Dark monitor screen | 12.1 | 11.2 |
+
+The 270 regions averaging below 16 in the firmware reference were 1.45 levels darker in the export. The 310 regions in the 64–96 range were 9.00 levels brighter. This points to a midtone difference on this exposure. The 32 × 32 measurements do not establish the shape of the highlight shoulder. No region in the reference averaged 224 or above.
+
+The remaining file in this A/B is `M10M_Standard_Shadow_Test.dng`. Export it from Lightroom Mobile with the same settings. Compare both files at the shared copy's dimensions, then compare the second export with Standard at its native dimensions if available. An original JPEG supplied in a ZIP preserves the native dimensions and any metadata the editor wrote. An edit at −1 EV is a separate highlight test. Measuring the sensor's response to colour and the lens's residual fall-off still requires matched camera and phone captures. [Lightroom Mobile RAW defaults](https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/set-raw-import-defaults.html)
 
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The tested DNG camera-profile tag produced no change in either reader. The shadow hint brought Adobe’s reference render closer to Standard, while LibRaw produced identical output. Check a fresh Lightroom Mobile import against the preview, then measure the same adjustments on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The tested DNG camera-profile tag produced no change in either reader. The shadow hint brought Adobe’s reference render closer to Standard, while LibRaw produced identical output. The first supplied tree export was brighter through the midtones. Complete the same-settings A/B in Lightroom Mobile, then measure the same adjustments on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -184,4 +198,12 @@ To reproduce the shadow experiment, keep that baseline file, create the candidat
 ```sh
 python3 tools/write_editable_dng.py /path/to/M10M_capture.dng build/M10M_Standard_Shadow_Test.dng --shadow-scale 1/2
 python3 tools/audit_editor_shadows.py /path/to/M10M_capture.dng build/M10M_Editable_Standard.dng build/M10M_Standard_Shadow_Test.dng --sdk /path/to/dng_validate
+```
+
+The editor-export comparison accepts the Standard JPEG first, followed by any other render of the same exposure. Patch coordinates are measured from the top left of the upright export. The tests above used the Adobe SDK’s default sRGB TIFF output.
+
+```sh
+/path/to/dng_validate -tif build/base.tif build/M10M_Editable_Standard.dng
+/path/to/dng_validate -tif build/half.tif build/M10M_Standard_Shadow_Test.dng
+python3 tools/compare_editor_export.py /path/to/M10M_Editable_Standard.webp /path/to/M10M_Standard_Reference.jpg build/base.tif build/half.tif --patch wall 100 740 400 1120 --patch chair 400 1670 560 1820 --patch monitor 1300 1320 1480 1510
 ```

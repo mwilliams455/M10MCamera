@@ -1,0 +1,149 @@
+{
+  "export": {
+    "name": "M10M_Editable_Standard.webp",
+    "format": "WEBP",
+    "exif_present": false,
+    "xmp_present": false,
+    "icc_description": "sRGB",
+    "sha256": "3cd51f59b517cc99ea0406444e2eda7dcba4f3a1c982365a22729faf138d7a6d",
+    "upright_size": [
+      1536,
+      2048
+    ],
+    "mean_grey": 114.2411
+  },
+  "block_size": 32,
+  "compared_blocks": 3072,
+  "references": [
+    {
+      "name": "M10M_Standard_Reference.jpg",
+      "upright_size": [
+        3072,
+        4096
+      ],
+      "mean_grey": 107.7297,
+      "aligned_grey_sha256": "46b6113f7e97d22891cbfc7aa3866a8e4879f680be5daf0de5c8055acfefa463",
+      "mean_export_minus_reference": 6.5113,
+      "mean_absolute_block_error": 6.7696,
+      "edge_alignment": {
+        "reference_offset_xy_pixels": [
+          0,
+          0
+        ],
+        "correlation": 0.9225
+      },
+      "patches": {
+        "wall": {
+          "box_ltrb": [
+            100,
+            740,
+            400,
+            1120
+          ],
+          "reference": 164.035,
+          "export": 171.1032
+        },
+        "chair": {
+          "box_ltrb": [
+            400,
+            1670,
+            560,
+            1820
+          ],
+          "reference": 64.1328,
+          "export": 72.7822
+        },
+        "monitor": {
+          "box_ltrb": [
+            1300,
+            1320,
+            1480,
+            1510
+          ],
+          "reference": 12.1244,
+          "export": 11.1666
+        }
+      },
+      "tone_bands": [
+        {
+          "reference_grey_interval": [
+            0,
+            16
+          ],
+          "blocks": 270,
+          "mean_export_minus_reference": -1.4524
+        },
+        {
+          "reference_grey_interval": [
+            16,
+            32
+          ],
+          "blocks": 101,
+          "mean_export_minus_reference": 2.4898
+        },
+        {
+          "reference_grey_interval": [
+            32,
+            64
+          ],
+          "blocks": 318,
+          "mean_export_minus_reference": 7.1468
+        },
+        {
+          "reference_grey_interval": [
+            64,
+            96
+          ],
+          "blocks": 310,
+          "mean_export_minus_reference": 9.0023
+        },
+        {
+          "reference_grey_interval": [
+            96,
+            160
+          ],
+          "blocks": 1770,
+          "mean_export_minus_reference": 7.3479
+        },
+        {
+          "reference_grey_interval": [
+            160,
+            224
+          ],
+          "blocks": 303,
+          "mean_export_minus_reference": 6.846
+        },
+        {
+          "reference_grey_interval": [
+            224,
+            256
+          ],
+          "blocks": 0,
+          "mean_export_minus_reference": null
+        }
+      ]
+    },
+    {
+      "name": "base.tif",
+      "upright_size": [
+        3072,
+        4096
+      ],
+      "mean_grey": 99.9391,
+      "aligned_grey_sha256": "6e964a4468e3a074bfa4c1228e706e33ac62f7525db7c196cc16f273311832c1",
+      "mean_export_minus_reference": 14.302,
+      "mean_absolute_block_error": 14.302
+    },
+    {
+      "name": "half.tif",
+      "upright_size": [
+        3072,
+        4096
+      ],
+      "mean_grey": 106.5302,
+      "aligned_grey_sha256": "1737e18f21f00070c9482f7300f00b886cbafe2d0708eec65eb8474cc225c979",
+      "mean_export_minus_reference": 7.7108,
+      "mean_absolute_block_error": 7.7108
+    }
+  ]
+}
