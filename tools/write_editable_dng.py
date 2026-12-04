@@ -163,12 +163,13 @@ def shadow_rational(value):
     return scale
 
 
-def write_dng(destination, raw, shot, curve, contrast, *, try_profile=False, shadow_scale=None):
+def write_dng(destination, raw, shot, curve, contrast, *, try_profile=False, shadow_scale=None, description=None):
     h, w = raw.shape
     name = "M10M " + contrast.title()
-    shading = "Per-site DNG gain maps applied once" if shot["shading"] else "Source gain maps left unapplied"
-    desc = (f"Derived single-exposure monochrome. {shading} before Bayer reconstruction. "
-            f"Nominal white {shot['nominal']:g}. Source DNG SHA-256 {shot['source_sha256']}.")
+    if description is None:
+        shading = "Per-site DNG gain maps applied once" if shot["shading"] else "Source gain maps left unapplied"
+        description = (f"Derived single-exposure monochrome. {shading} before Bayer reconstruction. "
+                       f"Nominal white {shot['nominal']:g}. Source DNG SHA-256 {shot['source_sha256']}.")
     tags = shot["capture_tags"] + [
         (50706, "B", 4, (1, 4, 0, 0), False), (50707, "B", 4, (1, 1, 0, 0), False),
         (50708, "s", 0, shot["model"] + " M10M derived mono", False),
@@ -192,7 +193,7 @@ def write_dng(destination, raw, shot, curve, contrast, *, try_profile=False, sha
         with tifffile.TiffWriter(staging, byteorder="<") as tiff:
             tiff.write(raw, photometric=34892, subfiletype=0, subifds=1, bitspersample=16,
                        tile=(256, 256), compression="jpeg", compressionargs={"lossless": True, "bitspersample": 16},
-                       metadata=None, extratags=tags, description=desc, software=SOFTWARE, datetime=shot["date"])
+                       metadata=None, extratags=tags, description=description, software=SOFTWARE, datetime=shot["date"])
             tiff.write(iter([jpeg]), shape=(h, w, 3), dtype="u1", photometric="ycbcr", compression="jpeg",
                        subsampling=(2, 2), rowsperstrip=h, subfiletype=1, metadata=None, software=False,
                        extratags=[(50966, "s", 0, SOFTWARE, False), (50968, "s", 0, name, False),

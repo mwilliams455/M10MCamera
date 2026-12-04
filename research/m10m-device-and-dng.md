@@ -185,14 +185,33 @@ The native export also carries fine structure from the same capture. The high-fr
 
 Lightroom recorded exposure 0.00 EV, contrast 0, highlights 0 and shadows 0, with **Whites +15, Blacks −5 and Clarity +8**. The master point curve has endpoints (0, 0) and (255, 255) and no intermediate points. Detail settings include sharpening 50, radius 1.4, masking 50 and luminance noise reduction 25. The source DNG carries its shadow hint and no Camera Raw XMP in either image directory. Lightroom's export records the processing values. Its history records conversion and saving, without identifying the origin of the slider values. Mobile RAW defaults can apply a preset during import. [Adobe RAW import defaults for Android](https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/set-raw-import-defaults.html)
 
-The next tone control uses a second version of the same shadow-test DNG with only Whites, Blacks and Clarity set to zero. Comparing that export with this JPEG and the firmware reference measures the combined contribution of those three controls before adjusting the port's curve. An exposure edit at −1 EV and matched physical-camera captures address separate questions about highlight recovery and response to colour.
+### Lightroom tone controls at zero
+
+The second native JPEG is another 3072 × 4096 development of `M10M_Standard_Shadow_Test.dng` from Lightroom 12.0.11 on Android. Of 74 recorded Camera Raw properties, three changed. Whites went from +15 to 0, Blacks from −5 to 0 and Clarity from +8 to 0. The other 71 matched, including the point curves, sharpening and noise reduction. Both JPEGs have the same sRGB profile, quantisation tables and component sampling. The strongest edge alignment with Standard was at zero offset. [New export and measurements](handset-lightroom-zero-controls.json) · [Previous export and measurements](handset-native-lightroom.json)
+
+| Mean grey on the 0–255 scale | Firmware Standard | Previous Lightroom export | Three controls at zero |
+| --- | ---: | ---: | ---: |
+| Whole tree photograph | 107.73 | 114.11 | 112.12 |
+| Wall left of the tree | 164.03 | 170.87 | 165.14 |
+| Woven chair | 64.13 | 72.65 | 73.88 |
+| Monitor | 12.12 | 11.24 | 12.66 |
+
+Across 12,288 regions of 32 × 32 pixels, the mean absolute difference from Standard fell from **6.65 to 4.43** grey levels, a 33% reduction. The signed whole-image difference fell from **+6.38 to +4.39**. The wall came within 1.11 levels of Standard and the monitor within 0.53. The chair moved further from Standard, from 8.52 to 9.75 levels brighter. The paired exports measure the combined effect of the three controls.
+
+The remaining difference varies with tone. Regions with reference means below 16 averaged +0.25 levels, those from 32 to below 64 averaged +8.96, those from 64 to below 96 averaged +9.17, and those from 160 to below 224 averaged +0.97. Only three regions averaged 224 or above. A global darkening to match the chair would also move the wall and monitor below their references.
+
+### Raw target for the next Lightroom measurement
+
+The synthetic 1024 × 768 DNG repeats 96 known linear inputs on dark and light backgrounds, giving two observations of each level in one export. It uses the tree DNG's camera identity, ISO 3204, single monochrome channel, nominal white of 15000, declared white of 60000, BaselineExposure +2 EV and ShadowScale ½. The levels sample the lower midtones closely and extend into highlight headroom. A difference between the two copies of a patch measures the effect of its surroundings.
+
+Adobe's DNG SDK and LibRaw recovered the intended linear samples. All 192 patch centres in the embedded JPEG match the firmware Standard output exactly. The SDK's own default development averaged 3.40 levels of absolute error over the 85 interior levels, with identical readings on both backgrounds. The mobile development remains to be measured. Use the same settings as the zeroed tree export and export the whole chart at its native size. The generated DNG has SHA-256 `4739192cbc5e96d8ef47b0435b43c72c5e3a7a890458c8ff1f47b48efee63a13`. [Target generator and reader](../tools/editor_tone_target.py)
 
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The tested DNG camera-profile tag produced no change in either reader. The shadow hint brought Adobe’s reference render closer to Standard. LibRaw and the two shared mobile exports showed no difference within each pair. Measure the documented Lightroom tone controls on the same DNG before fitting an editor-specific correction, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The shadow hint brought Adobe’s reference render closer to Standard. LibRaw and the two shared mobile WebPs agreed within each pair. Zeroing three Lightroom controls accounts for part of the mobile brightness difference. Measure the remaining lower-midtone difference with the paired grey target before fitting an editor-specific correction, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -245,4 +264,12 @@ For the native comparison, extract the JPEG from the supplied ZIP. Use native co
 ```sh
 python3 tools/compare_editor_export.py /path/to/M10M_Standard_Shadow_Test.jpg /path/to/M10M_Standard_Reference.jpg build/base.tif build/half.tif --patch wall 200 1480 800 2240 --patch chair 800 3340 1120 3640 --patch monitor 2600 2640 2960 3020
 python3 tools/compare_editor_export.py /path/to/M10M_Standard_Shadow_Test.webp /path/to/M10M_Standard_Shadow_Test.jpg
+```
+
+To reproduce the zero-control comparison, use the previous full-size JPEG as the second reference. The last two commands create the paired grey target and measure a Lightroom development of that target.
+
+```sh
+python3 tools/compare_editor_export.py '/path/to/M10M_Standard_Shadow_Test (1).jpg' /path/to/M10M_Standard_Reference.jpg /path/to/M10M_Standard_Shadow_Test.jpg --patch wall 200 1480 800 2240 --patch chair 800 3340 1120 3640 --patch monitor 2600 2640 2960 3020
+python3 tools/editor_tone_target.py make build/M10M_Standard_Shadow_Test.dng build/M10M_Standard_Tone_Target.dng
+python3 tools/editor_tone_target.py measure /path/to/M10M_Standard_Tone_Target.jpg
 ```
