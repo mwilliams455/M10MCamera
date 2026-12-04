@@ -109,12 +109,30 @@ If that mix gives two materials the same grey value, every global contrast curve
 
 An original 0.2.4 handset triplet from the Xiaomi 15 Ultra 1× confirms what an editor receives. The DNG contains one 4096 × 3072 RGGB image, black 64, white 1023, two colour matrices, an as-shot white balance and `BaselineExposure` +0.32 EV. Its default crop is 4080 × 3056 at (8, 8). The file has a single image directory, with no embedded JPEG preview or `ProfileToneCurve` tag. Four per-site gain maps describe lens shading. With the maps left unapplied, the Standard render reproduces every pixel of the saved JPEG after matching compression. The opening appearance in an editor still requires a test in that editor. [Original handset pair and shading replay](lens-shading-28mm.md#verified-m10m-024-handset-pair) · [Earlier Xiaomi field evidence](../photon/full/README.md#xiaomi-15-ultra-field-result-and-renderer-reference)
 
+## Editable DNG from the 15 Ultra
+
+The desktop prototype converts the same ISO 3204, 1/50 s exposure into a 4096 × 3072, single-channel linear DNG. It applies the four source lens-shading maps once after black subtraction and combines the Bayer samples using the current port's weights. It retains the Xiaomi make, model, exposure, focal length and portrait orientation. Its default crop uses the full active frame to match the phone JPEG. The original Bayer file supplies the colour information for any future recalibration of the monochrome mix. [Writer](../tools/write_editable_dng.py) · [Capture and output hashes](editable-handset-dng.json)
+
+The file uses 16-bit lossless JPEG tiles for the editable plane. The embedded full-resolution JPEG uses Standard contrast. The paired reference JPEG consists of the exact bytes stored in that preview. Both Adobe DNG SDK 1.7.1 build 2502 and LibRaw 0.22.2 recovered every linear sample. Switching the preview to Low or High produced a different JPEG with identical RAW samples. With shading disabled as a control, the reconstruction reproduced the original handset JPEG's entire compressed scan. [Replay and reader checks](../tools/audit_editable_dng.py)
+
+For this capture, nominal white is code 15,000 and the largest reconstructed sample is 24,889. The writer reserves a factor of four for the source map's maximum 2.65× gain, records white 60,000 and sets `BaselineExposure` to +2 EV to describe the scale. This is encoding headroom. The original shutter speed and ISO determine the captured exposure. At 0 EV, the firmware's Standard curve maps **7,364 pixels with 3,531 distinct linear values** to its white plateau. At −1 EV, **7,363** of those pixels fall below display white. An independent 16-bit linear LibRaw development also halved the signal to within one output code. [Measured highlight response](editable-handset-dng.json) · [Adobe DNG specification, BaselineExposure](https://helpx.adobe.com/camera-raw/digital-negative.html)
+
+| Development of the same file | Mean grey, 0–255 | Mean absolute difference from the preview across 32 × 32 regions |
+| --- | ---: | ---: |
+| Embedded Standard JPEG | 107.73 | 0.00 |
+| Adobe DNG SDK default sRGB | 99.93 | 7.80 |
+| LibRaw default, including automatic brightness | 154.18 | 46.45 |
+
+An additional copy carried the firmware Standard curve as an optional DNG `ProfileToneCurve`. The experiment converted the firmware's display values to linear sRGB before building the profile. Each reader produced byte-identical developed pixels with and without that profile. Adobe's reference code skips camera-profile lookup for single-channel negatives. The M9 colour-DNG writer uses a named camera profile on Bayer data, so that implementation alone provides no basis for claiming an M10M default-editor match. [Adobe SDK monochrome lookup](https://android.googlesource.com/platform/external/dng_sdk/+/de700ad461e35af50b28b861943a0b0753b10929/source/dng_negative.cpp#1685) · [M9 colour-DNG implementation notes](https://github.com/mwilliams455/M9Camera_refresh/blob/95dbeedad9f93e90c21bcd0ca4d5540a6c75c83b/patches/dngprofile1a/README.md)
+
+The next Lightroom Mobile measurement uses an original-size JPEG export of the freshly imported DNG with the user's normal RAW default and no edits. Compare it to the embedded Standard JPEG from this shot, then repeat at −1 EV to check highlight separation. Record the Lightroom version and import default alongside the exports. A matched physical M10 Monochrom exposure remains necessary to measure the sensor's response to different colours and the lens's residual fall-off. [Lightroom Mobile RAW defaults](https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/set-raw-import-defaults.html)
+
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
-3. **Test an editable M10M-style DNG on the desktop.** Use one phone RAW to derive a high-bit-depth, single-channel linear image at the phone's native dimensions. Record the actual phone, lens, exposure, black and white levels, crop, orientation and processing provenance. Keep the source Bayer file available for reprocessing. Embed a full-size rendered preview with the selected JPEG settings. Verify RAW values above JPEG white survive an exposure reduction, and that changes to JPEG contrast, toning or sharpness leave the linear samples intact.
-4. **Compare the opening look and editing behaviour.** First compare the phone and Leica DNGs in the same editor and version, with the same import settings and a matched scene. Check the initial rendering, then apply identical exposure and highlight edits. Compare the gallery preview and JPEG separately. Repeat in Lightroom or Adobe Camera Raw and an independent reader. If a default profile or reversible recipe is needed, test whether each reader honours it before choosing an encoding. Adobe specifies `ProfileToneCurve` as an optional starting curve in linear-gamma coordinates. A direct copy of the camera's JPEG table into that tag has no validation here. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
+4. **Compare the opening look and editing behaviour.** The tested DNG camera-profile tag produced no change in the two independent default developments. Check a fresh Lightroom Mobile import against the preview, then measure the same adjustments on matched phone and Leica captures. Any editor-specific starting recipe needs verification on that reader. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -131,4 +149,11 @@ python3 tools/compare_pairs.py build/reference-pairs --download > build/measured
 python3 tools/audit_dng_rendering.py build/reference-pairs > build/dng-rendering.json
 python3 tools/trace_gamma.py /path/to/M10-M-5.26.35.51-Customer.FW --stage toning
 python3 tools/trace_gamma.py /path/to/M10-M-5.26.35.51-Customer.FW --stage sharpness
+```
+
+To reproduce the phone prototype and both reader comparisons, use the original phone DNG with its same-stem JPEG and JSON alongside it. The audit reads the generated DNG back from disk and creates temporary Low, High and profile controls. The optional Adobe executable adds Stage 1 and sRGB development checks.
+
+```sh
+python3 tools/write_editable_dng.py /path/to/M10M_capture.dng build/M10M_Editable_Standard.dng
+python3 tools/audit_editable_dng.py /path/to/M10M_capture.dng build/M10M_Editable_Standard.dng --sdk /path/to/dng_validate
 ```

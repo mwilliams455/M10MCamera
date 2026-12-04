@@ -30,6 +30,8 @@ The example uses an Open Camera DNG from a Redmi Note 8T. It was rendered on the
 
 The next milestone is a measured M10M rendering reference. The body inventory covers the JPEG controls, metering, exposure, focusing, capture modes, lens options and DNG behaviour. It includes the three firmware contrast curves, the seven toning records and measurements of the editable RAW and embedded previews from four Leica DNGs. [Device features, curves and editable DNG research](research/m10m-device-and-dng.md)
 
+The desktop DNG prototype now stores a full-resolution linear monochrome image and a separate Standard preview from a real 15 Ultra exposure. Adobe's DNG SDK and LibRaw both recovered all 12.58 million linear samples. Their default developments differ from the embedded preview. [Editable handset DNG results](research/m10m-device-and-dng.md#editable-dng-from-the-15-ultra)
+
 1. Measure how the phone and the physical Leica render the same coloured and neutral subjects under different light. Establish the linear monochrome input separately from JPEG contrast, sharpness and toning.
 2. Use those captures to validate an editable M10M-style DNG and a camera-rendered embedded preview. Compare the default development and the same exposure edits on phone and Leica files in the same RAW editor. Check the gallery and separate JPEG against the camera rendering.
 3. Review the image evidence before adding an M10M rendering option to the shared M9 app. At integration, replay the standalone reference images through the shared renderer, switch profiles during a queued save, and check the other camera profiles alongside M10M. [0.2.4 handset measurements and reference pixels](photon/full/README.md#xiaomi-15-ultra-field-result-and-renderer-reference)

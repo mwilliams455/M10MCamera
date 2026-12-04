@@ -1,0 +1,96 @@
+{
+  "source_sha256": "95c17643b54ffc179dbe80b26ff73477fcc23be3a0d4083eeccef1c00269b565",
+  "source_pair": {
+    "contrast": "STANDARD",
+    "rawDimensions": [
+      4096,
+      3072
+    ],
+    "jpegDimensions": [
+      4096,
+      3072
+    ],
+    "iso": 3204,
+    "exposureNs": 20000000,
+    "exifOrientation": 6,
+    "centreSitesMatched": 4,
+    "meanAbsoluteJpegError": 1.1734,
+    "p99AbsoluteJpegError": 4.0
+  },
+  "research_dng_sha256": "ed7f9447c6046e2a3d31f44975a6538ddd032140d5d225f1f7281fd79d48e3b3",
+  "research_dng_bytes": 19000533,
+  "linear_le16_sha256": "02fbb4f359bb831702e41927e2f89551f42eb1d1bd5f06c9688eb4312dc7fd10",
+  "sensor_width_height": [
+    4096,
+    3072
+  ],
+  "linear_max": 24889,
+  "nominal_white": 15000.0,
+  "declared_white": 60000,
+  "baseline_exposure_ev": 2,
+  "standard_camera_white_coordinate": 12399,
+  "pixels_on_firmware_white_plateau": 7364,
+  "distinct_raw_codes_on_plateau": 3531,
+  "plateau_pixels_below_display_white_at_minus_one_ev": 7363,
+  "pixels_above_nominal_after_reconstruction": 2081,
+  "embedded_jpeg_sha256": "82312ddb44bf4b323511c18c578d007893a4de7f5e0afa2497e03799e6bf136c",
+  "mean_preview_grey": 107.7313,
+  "rawpy": "0.28.0",
+  "libraw": [
+    0,
+    22,
+    2
+  ],
+  "adobe_sdk": "dng_validate, version 1.7.1 (2502) (64-bit)",
+  "unmapped_control_vs_saved_phone_jpeg": {
+    "file_sha256": "dc72a651792f702ff8df9b32dc69e45c9dd3fa9307b772837e741cdf62dde8b9",
+    "decoded_pixels": 12582912,
+    "saved_decoded_grey_sha256": "0b7c71b6f63b744a4a6d3c292431f09c347fdcb6650b9a1354aed708f5b7c3ef",
+    "saved_scan_bytes": 4246232,
+    "saved_scan_sha256": "f01275dc7320a187cd4c6f7c342cb7df745b517f097ea92617f720cea2e6ed9a",
+    "trials": {
+      "unmapped": {
+        "decoded_grey_sha256": "0b7c71b6f63b744a4a6d3c292431f09c347fdcb6650b9a1354aed708f5b7c3ef",
+        "different_pixels": 0,
+        "mean_absolute_grey_error": 0.0,
+        "max_absolute_grey_error": 0,
+        "scan_sha256": "f01275dc7320a187cd4c6f7c342cb7df745b517f097ea92617f720cea2e6ed9a",
+        "scan_matches_saved": true
+      }
+    }
+  },
+  "low_preview": {
+    "grey_sha256": "d0f72f7395a24123305de955af75f86113cdbb94b90b23e04eccc0bef5cd61b3",
+    "mean_grey": 113.5337,
+    "mean_absolute_32x32_block_error": 8.8635
+  },
+  "high_preview": {
+    "grey_sha256": "9e5eec850583cb48341cb7a96d09f87d8f90263e6078f6c9f3252fd93f4792d9",
+    "mean_grey": 105.039,
+    "mean_absolute_32x32_block_error": 6.7129
+  },
+  "libraw_plain": {
+    "grey_sha256": "4dbb77721930ba333ef36ca795a51136179ed7240dc13acb6b276cdafde05c08",
+    "mean_grey": 154.1814,
+    "mean_absolute_32x32_block_error": 46.4501
+  },
+  "libraw_minus_one_ev": {
+    "distinct_16bit_values_in_plateau": 2337,
+    "max_abs_twice_half_minus_full_16bit": 1
+  },
+  "adobe_sdk_plain": {
+    "grey_sha256": "f6b1ce54fcc0120cabf6d19513ec60bd679b194afbf16eb910de0140c640c7ce",
+    "mean_grey": 99.9294,
+    "mean_absolute_32x32_block_error": 7.802
+  },
+  "libraw_profile": {
+    "grey_sha256": "4dbb77721930ba333ef36ca795a51136179ed7240dc13acb6b276cdafde05c08",
+    "mean_grey": 154.1814,
+    "mean_absolute_32x32_block_error": 46.4501
+  },
+  "adobe_sdk_profile": {
+    "grey_sha256": "f6b1ce54fcc0120cabf6d19513ec60bd679b194afbf16eb910de0140c640c7ce",
+    "mean_grey": 99.9294,
+    "mean_absolute_32x32_block_error": 7.802
+  }
+}
