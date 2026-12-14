@@ -1,0 +1,657 @@
+{
+  "export": {
+    "name": "M10M_Standard_Tone_Target (1).jpg",
+    "format": "JPEG",
+    "exif_present": true,
+    "xmp_present": true,
+    "software": "Adobe Lightroom 12.0.11 (Android)",
+    "camera_raw_settings": {
+      "RawFileName": "M10M_Standard_Tone_Target (1).dng",
+      "Version": "19.0.1",
+      "ProcessVersion": "15.4",
+      "Exposure2012": "0.00",
+      "Contrast2012": "0",
+      "Highlights2012": "0",
+      "Shadows2012": "0",
+      "Whites2012": "0",
+      "Blacks2012": "0",
+      "Texture": "0",
+      "Clarity2012": "+8",
+      "Dehaze": "0",
+      "Sharpness": "0",
+      "SharpenRadius": "+1.4",
+      "SharpenEdgeMasking": "50",
+      "LuminanceSmoothing": "0",
+      "ToneCurveName2012": "Linear",
+      "HasCrop": "False",
+      "AlreadyApplied": "True",
+      "ToneCurvePV2012": [
+        "0, 0",
+        "255, 255"
+      ]
+    },
+    "icc_description": "sRGB IEC61966-2.1",
+    "upright_size": [
+      1024,
+      768
+    ],
+    "sha256": "0b9e0e01db4c4b913913d11afb24c9b4c68f0e2ab2b54d7ec83b1907a57fa668"
+  },
+  "interior_levels": 85,
+  "interior_mean_absolute_grey_error": 5.7605,
+  "interior_mean_absolute_surround_difference": 3.4927,
+  "patches": [
+    {
+      "linear_code": 0,
+      "firmware": 0,
+      "on_dark": 0.0,
+      "on_light": 0.0
+    },
+    {
+      "linear_code": 27,
+      "firmware": 3,
+      "on_dark": 0.8711,
+      "on_light": 0.8711
+    },
+    {
+      "linear_code": 50,
+      "firmware": 6,
+      "on_dark": 4.0352,
+      "on_light": 4.5039
+    },
+    {
+      "linear_code": 74,
+      "firmware": 9,
+      "on_dark": 7.5469,
+      "on_light": 8.1562
+    },
+    {
+      "linear_code": 98,
+      "firmware": 12,
+      "on_dark": 10.9805,
+      "on_light": 11.2852
+    },
+    {
+      "linear_code": 126,
+      "firmware": 15,
+      "on_dark": 14.6289,
+      "on_light": 14.7734
+    },
+    {
+      "linear_code": 158,
+      "firmware": 18,
+      "on_dark": 18.7227,
+      "on_light": 18.5508
+    },
+    {
+      "linear_code": 192,
+      "firmware": 21,
+      "on_dark": 23.125,
+      "on_light": 22.2891
+    },
+    {
+      "linear_code": 224,
+      "firmware": 24,
+      "on_dark": 27.4961,
+      "on_light": 25.7227
+    },
+    {
+      "linear_code": 258,
+      "firmware": 27,
+      "on_dark": 31.5938,
+      "on_light": 29.2773
+    },
+    {
+      "linear_code": 296,
+      "firmware": 30,
+      "on_dark": 35.6406,
+      "on_light": 33.2148
+    },
+    {
+      "linear_code": 333,
+      "firmware": 33,
+      "on_dark": 39.7578,
+      "on_light": 36.9727
+    },
+    {
+      "linear_code": 371,
+      "firmware": 36,
+      "on_dark": 43.7891,
+      "on_light": 40.5273
+    },
+    {
+      "linear_code": 411,
+      "firmware": 39,
+      "on_dark": 48.0,
+      "on_light": 44.3125
+    },
+    {
+      "linear_code": 449,
+      "firmware": 42,
+      "on_dark": 51.7305,
+      "on_light": 47.8672
+    },
+    {
+      "linear_code": 489,
+      "firmware": 45,
+      "on_dark": 55.0977,
+      "on_light": 51.4023
+    },
+    {
+      "linear_code": 530,
+      "firmware": 48,
+      "on_dark": 59.9648,
+      "on_light": 55.8398
+    },
+    {
+      "linear_code": 570,
+      "firmware": 51,
+      "on_dark": 63.4102,
+      "on_light": 58.7812
+    },
+    {
+      "linear_code": 611,
+      "firmware": 54,
+      "on_dark": 66.5547,
+      "on_light": 61.8398
+    },
+    {
+      "linear_code": 653,
+      "firmware": 57,
+      "on_dark": 69.8164,
+      "on_light": 64.9453
+    },
+    {
+      "linear_code": 695,
+      "firmware": 60,
+      "on_dark": 72.9102,
+      "on_light": 68.0
+    },
+    {
+      "linear_code": 737,
+      "firmware": 63,
+      "on_dark": 75.9766,
+      "on_light": 71.0
+    },
+    {
+      "linear_code": 780,
+      "firmware": 66,
+      "on_dark": 78.8633,
+      "on_light": 73.957
+    },
+    {
+      "linear_code": 822,
+      "firmware": 69,
+      "on_dark": 81.2812,
+      "on_light": 76.7266
+    },
+    {
+      "linear_code": 864,
+      "firmware": 72,
+      "on_dark": 85.6367,
+      "on_light": 81.1172
+    },
+    {
+      "linear_code": 908,
+      "firmware": 75,
+      "on_dark": 88.7227,
+      "on_light": 83.0391
+    },
+    {
+      "linear_code": 951,
+      "firmware": 78,
+      "on_dark": 91.5234,
+      "on_light": 85.3281
+    },
+    {
+      "linear_code": 993,
+      "firmware": 81,
+      "on_dark": 94.1406,
+      "on_light": 87.6797
+    },
+    {
+      "linear_code": 1036,
+      "firmware": 84,
+      "on_dark": 96.7227,
+      "on_light": 90.2617
+    },
+    {
+      "linear_code": 1080,
+      "firmware": 87,
+      "on_dark": 99.1719,
+      "on_light": 92.9297
+    },
+    {
+      "linear_code": 1124,
+      "firmware": 90,
+      "on_dark": 101.4336,
+      "on_light": 95.4336
+    },
+    {
+      "linear_code": 1168,
+      "firmware": 93,
+      "on_dark": 103.1484,
+      "on_light": 98.0586
+    },
+    {
+      "linear_code": 1213,
+      "firmware": 96,
+      "on_dark": 107.4336,
+      "on_light": 102.4609
+    },
+    {
+      "linear_code": 1258,
+      "firmware": 99,
+      "on_dark": 109.9453,
+      "on_light": 104.0703
+    },
+    {
+      "linear_code": 1305,
+      "firmware": 102,
+      "on_dark": 112.4844,
+      "on_light": 106.1562
+    },
+    {
+      "linear_code": 1352,
+      "firmware": 105,
+      "on_dark": 114.9258,
+      "on_light": 108.5391
+    },
+    {
+      "linear_code": 1400,
+      "firmware": 108,
+      "on_dark": 117.2383,
+      "on_light": 110.9258
+    },
+    {
+      "linear_code": 1450,
+      "firmware": 111,
+      "on_dark": 119.707,
+      "on_light": 113.4336
+    },
+    {
+      "linear_code": 1500,
+      "firmware": 114,
+      "on_dark": 121.9297,
+      "on_light": 115.8867
+    },
+    {
+      "linear_code": 1551,
+      "firmware": 117,
+      "on_dark": 123.6641,
+      "on_light": 118.4648
+    },
+    {
+      "linear_code": 1605,
+      "firmware": 120,
+      "on_dark": 128.0156,
+      "on_light": 123.2461
+    },
+    {
+      "linear_code": 1659,
+      "firmware": 123,
+      "on_dark": 130.7148,
+      "on_light": 124.875
+    },
+    {
+      "linear_code": 1716,
+      "firmware": 126,
+      "on_dark": 133.3867,
+      "on_light": 126.9805
+    },
+    {
+      "linear_code": 1773,
+      "firmware": 129,
+      "on_dark": 135.9727,
+      "on_light": 129.3672
+    },
+    {
+      "linear_code": 1832,
+      "firmware": 132,
+      "on_dark": 138.4883,
+      "on_light": 131.7852
+    },
+    {
+      "linear_code": 1896,
+      "firmware": 135,
+      "on_dark": 141.1016,
+      "on_light": 134.5352
+    },
+    {
+      "linear_code": 1960,
+      "firmware": 138,
+      "on_dark": 143.4805,
+      "on_light": 137.2031
+    },
+    {
+      "linear_code": 2029,
+      "firmware": 141,
+      "on_dark": 145.6641,
+      "on_light": 140.0859
+    },
+    {
+      "linear_code": 2100,
+      "firmware": 144,
+      "on_dark": 149.4062,
+      "on_light": 145.1289
+    },
+    {
+      "linear_code": 2174,
+      "firmware": 147,
+      "on_dark": 151.9336,
+      "on_light": 146.8945
+    },
+    {
+      "linear_code": 2250,
+      "firmware": 150,
+      "on_dark": 154.5508,
+      "on_light": 149.1016
+    },
+    {
+      "linear_code": 2331,
+      "firmware": 153,
+      "on_dark": 157.0469,
+      "on_light": 151.7227
+    },
+    {
+      "linear_code": 2415,
+      "firmware": 156,
+      "on_dark": 159.6406,
+      "on_light": 154.418
+    },
+    {
+      "linear_code": 2503,
+      "firmware": 159,
+      "on_dark": 162.1797,
+      "on_light": 157.168
+    },
+    {
+      "linear_code": 2594,
+      "firmware": 162,
+      "on_dark": 164.5625,
+      "on_light": 159.9688
+    },
+    {
+      "linear_code": 2689,
+      "firmware": 165,
+      "on_dark": 166.75,
+      "on_light": 162.9023
+    },
+    {
+      "linear_code": 2789,
+      "firmware": 168,
+      "on_dark": 170.1602,
+      "on_light": 167.4492
+    },
+    {
+      "linear_code": 2896,
+      "firmware": 171,
+      "on_dark": 172.9062,
+      "on_light": 169.6445
+    },
+    {
+      "linear_code": 3002,
+      "firmware": 174,
+      "on_dark": 175.3867,
+      "on_light": 172.0
+    },
+    {
+      "linear_code": 3117,
+      "firmware": 177,
+      "on_dark": 178.0,
+      "on_light": 174.6055
+    },
+    {
+      "linear_code": 3237,
+      "firmware": 180,
+      "on_dark": 180.5703,
+      "on_light": 177.3633
+    },
+    {
+      "linear_code": 3360,
+      "firmware": 183,
+      "on_dark": 183.1016,
+      "on_light": 180.0859
+    },
+    {
+      "linear_code": 3491,
+      "firmware": 186,
+      "on_dark": 185.5078,
+      "on_light": 182.8516
+    },
+    {
+      "linear_code": 3628,
+      "firmware": 189,
+      "on_dark": 188.0,
+      "on_light": 185.6367
+    },
+    {
+      "linear_code": 3771,
+      "firmware": 192,
+      "on_dark": 190.7148,
+      "on_light": 189.4531
+    },
+    {
+      "linear_code": 3921,
+      "firmware": 195,
+      "on_dark": 193.1367,
+      "on_light": 191.5
+    },
+    {
+      "linear_code": 4084,
+      "firmware": 198,
+      "on_dark": 195.5898,
+      "on_light": 194.0195
+    },
+    {
+      "linear_code": 4252,
+      "firmware": 201,
+      "on_dark": 197.8789,
+      "on_light": 196.543
+    },
+    {
+      "linear_code": 4439,
+      "firmware": 204,
+      "on_dark": 200.4023,
+      "on_light": 199.1328
+    },
+    {
+      "linear_code": 4628,
+      "firmware": 207,
+      "on_dark": 202.6758,
+      "on_light": 201.7773
+    },
+    {
+      "linear_code": 4848,
+      "firmware": 210,
+      "on_dark": 205.207,
+      "on_light": 204.5508
+    },
+    {
+      "linear_code": 5071,
+      "firmware": 213,
+      "on_dark": 207.707,
+      "on_light": 207.2695
+    },
+    {
+      "linear_code": 5329,
+      "firmware": 216,
+      "on_dark": 210.0,
+      "on_light": 210.4727
+    },
+    {
+      "linear_code": 5600,
+      "firmware": 219,
+      "on_dark": 212.457,
+      "on_light": 213.0547
+    },
+    {
+      "linear_code": 5900,
+      "firmware": 222,
+      "on_dark": 214.9375,
+      "on_light": 215.5977
+    },
+    {
+      "linear_code": 6234,
+      "firmware": 225,
+      "on_dark": 217.4023,
+      "on_light": 218.293
+    },
+    {
+      "linear_code": 6593,
+      "firmware": 228,
+      "on_dark": 219.8281,
+      "on_light": 220.9219
+    },
+    {
+      "linear_code": 6997,
+      "firmware": 231,
+      "on_dark": 222.375,
+      "on_light": 223.5859
+    },
+    {
+      "linear_code": 7462,
+      "firmware": 234,
+      "on_dark": 224.9609,
+      "on_light": 226.2812
+    },
+    {
+      "linear_code": 7920,
+      "firmware": 237,
+      "on_dark": 227.3945,
+      "on_light": 228.7031
+    },
+    {
+      "linear_code": 8486,
+      "firmware": 240,
+      "on_dark": 229.3555,
+      "on_light": 230.9219
+    },
+    {
+      "linear_code": 9026,
+      "firmware": 243,
+      "on_dark": 231.4023,
+      "on_light": 233.1641
+    },
+    {
+      "linear_code": 9732,
+      "firmware": 246,
+      "on_dark": 233.8398,
+      "on_light": 235.6602
+    },
+    {
+      "linear_code": 10534,
+      "firmware": 249,
+      "on_dark": 236.1367,
+      "on_light": 238.0
+    },
+    {
+      "linear_code": 11292,
+      "firmware": 252,
+      "on_dark": 238.0,
+      "on_light": 239.9062
+    },
+    {
+      "linear_code": 12041,
+      "firmware": 254,
+      "on_dark": 239.6758,
+      "on_light": 241.4336
+    },
+    {
+      "linear_code": 12348,
+      "firmware": 255,
+      "on_dark": 240.375,
+      "on_light": 242.0
+    },
+    {
+      "linear_code": 12398,
+      "firmware": 255,
+      "on_dark": 240.7656,
+      "on_light": 242.1406
+    },
+    {
+      "linear_code": 12399,
+      "firmware": 255,
+      "on_dark": 240.2695,
+      "on_light": 241.6836
+    },
+    {
+      "linear_code": 14999,
+      "firmware": 255,
+      "on_dark": 244.3008,
+      "on_light": 246.0
+    },
+    {
+      "linear_code": 15000,
+      "firmware": 255,
+      "on_dark": 244.3242,
+      "on_light": 246.0195
+    },
+    {
+      "linear_code": 18000,
+      "firmware": 255,
+      "on_dark": 247.4023,
+      "on_light": 248.8242
+    },
+    {
+      "linear_code": 22500,
+      "firmware": 255,
+      "on_dark": 250.2891,
+      "on_light": 251.2539
+    },
+    {
+      "linear_code": 30000,
+      "firmware": 255,
+      "on_dark": 252.7188,
+      "on_light": 253.1406
+    },
+    {
+      "linear_code": 45000,
+      "firmware": 255,
+      "on_dark": 254.4258,
+      "on_light": 254.4727
+    },
+    {
+      "linear_code": 60000,
+      "firmware": 255,
+      "on_dark": 255.0,
+      "on_light": 255.0
+    }
+  ],
+  "photo_check": {
+    "dng_sha256": "180d760cdebec04caaaa897d7641d006f74f6d7a59b8a526eac401055f6369e0",
+    "export_sha256": "07b66b025e2cd5696c7fcc6c6fe60911caddd90ecf8f21f4c7f62b9dc6d8232e",
+    "block_size": 32,
+    "compared_blocks": 12288,
+    "standard_32_to_95_blocks": 2380,
+    "predicted_from_raw_vs_lightroom": {
+      "mean_absolute_block_error": 0.7388,
+      "p95_absolute_block_error": 2.6235,
+      "mean_signed_error_in_standard_32_to_95": -1.6503
+    },
+    "lightroom_vs_standard": {
+      "mean_absolute_block_error": 4.4334,
+      "p95_absolute_block_error": 9.9688,
+      "mean_signed_error_in_standard_32_to_95": 9.0571
+    },
+    "offline_darkening_only_vs_standard": {
+      "mean_absolute_block_error": 0.9166,
+      "p95_absolute_block_error": 2.2727,
+      "mean_signed_error_in_standard_32_to_95": 1.4787
+    },
+    "offline_patch_means": {
+      "wall": 164.8523,
+      "chair": 65.4682,
+      "monitor": 12.6139
+    },
+    "blocks_closer": 11705,
+    "blocks_further": 435,
+    "changed_grey_count": 155,
+    "changed_grey_bounds": [
+      16,
+      172
+    ],
+    "white_pixels_before": 96,
+    "white_pixels_after": 96
+  }
+}

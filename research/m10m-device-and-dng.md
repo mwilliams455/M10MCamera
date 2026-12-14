@@ -200,18 +200,52 @@ Across 12,288 regions of 32 × 32 pixels, the mean absolute difference from Stan
 
 The remaining difference varies with tone. Regions with reference means below 16 averaged +0.25 levels, those from 32 to below 64 averaged +8.96, those from 64 to below 96 averaged +9.17, and those from 160 to below 224 averaged +0.97. Only three regions averaged 224 or above. A global darkening to match the chair would also move the wall and monitor below their references.
 
-### Raw target for the next Lightroom measurement
+### Paired RAW target
 
 The synthetic 1024 × 768 DNG repeats 96 known linear inputs on dark and light backgrounds, giving two observations of each level in one export. It uses the tree DNG's camera identity, ISO 3204, single monochrome channel, nominal white of 15000, declared white of 60000, BaselineExposure +2 EV and ShadowScale ½. The levels sample the lower midtones closely and extend into highlight headroom. A difference between the two copies of a patch measures the effect of its surroundings.
 
-Adobe's DNG SDK and LibRaw recovered the intended linear samples. All 192 patch centres in the embedded JPEG match the firmware Standard output exactly. The SDK's own default development averaged 3.40 levels of absolute error over the 85 interior levels, with identical readings on both backgrounds. The mobile development remains to be measured. Use the same settings as the zeroed tree export and export the whole chart at its native size. The generated DNG has SHA-256 `4739192cbc5e96d8ef47b0435b43c72c5e3a7a890458c8ff1f47b48efee63a13`. [Target generator and reader](../tools/editor_tone_target.py)
+Adobe's DNG SDK and LibRaw recovered the intended linear samples. All 192 patch centres in the embedded JPEG match the firmware Standard output exactly. The SDK's own default development averaged 3.40 levels of absolute error over the 85 interior levels, with identical readings on both backgrounds. The generated DNG has SHA-256 `4739192cbc5e96d8ef47b0435b43c72c5e3a7a890458c8ff1f47b48efee63a13`. [Target generator and reader](../tools/editor_tone_target.py)
+
+### Lightroom Mobile patch measurements
+
+The 1024 × 768 sRGB JPEG identifies Lightroom 12.0.11 on Android and the paired target DNG. It records a linear point curve, exposure 0.00 EV and zero contrast, highlights, shadows, whites and blacks. **Clarity, sharpening and luminance noise reduction** were **+8, 0 and 0** on this chart and **0, 50 and 25** on the earlier tree export. [All patch centres, settings, hashes and photo results](handset-lightroom-tone-target.json)
+
+The measurements average the central 16 × 16 pixels of each patch. Across 85 levels between black and white, absolute error from Standard averaged **5.76** grey levels. The two copies of each level differed by **3.49** on average in absolute terms, peaking at **6.70** for Standard grey 132. Background and position vary together in this chart. A single export cannot isolate the effect of Clarity.
+
+| Linear DNG code | Firmware Standard | On dark grey | On light grey |
+| ---: | ---: | ---: | ---: |
+| 98 | 12 | 10.98 | 11.29 |
+| 864 | 72 | 85.64 | 81.12 |
+| 1832 | 132 | 138.49 | 131.79 |
+| 2594 | 162 | 164.56 | 159.97 |
+| 12348 | 255 | 240.38 | 242.00 |
+| 60000 | 255 | 255.00 | 255.00 |
+
+For Standard greys from 32 through 95 the chart averaged **+9.23** over 21 paired levels. The tree averaged **+9.06** over 2,380 regions in that range. These averages weight different samples. A direct check interpolated the chart's two-background mean at each of the tree DNG's 12,582,912 linear samples and compared the result with the full Lightroom JPEG. Mean absolute error across all 12,288 regions was **0.74** grey levels. In the lower midtones the prediction averaged **1.65 levels below** the tree export.
+
+### Offline test of a midtone correction
+
+The simulation inverted the mean chart response up to the first Standard white and used the lower of the input grey and the interpolated Standard grey. This choice targets the midtone lift while preserving bright detail where Lightroom still distinguishes values that Standard maps to white. It uses the chart to set the curve and the existing tree export to measure its effect. The calculation operates on decoded sRGB greys with fractional precision before regional averaging. [Reproducible photo check](../tools/audit_editor_transfer.py)
+
+| Tree measurement in grey levels | Lightroom export | Offline simulation |
+| --- | ---: | ---: |
+| Mean absolute error from Standard | 4.43 | 0.92 |
+| 95th percentile of absolute error | 9.97 | 2.27 |
+| Mean signed error for Standard greys 32–95 | +9.06 | +1.48 |
+| Woven chair, Standard 64.13 | 73.88 | 65.47 |
+| Wall, Standard 164.03 | 165.14 | 164.85 |
+| Monitor, Standard 12.12 | 12.66 | 12.61 |
+
+Of the 12,288 regions, 11,705 moved closer to Standard, 435 moved further away and 148 tied. The simulated adjustment affected 155 input greys between 16 and 172. Both versions had 96 white pixels. This result covers one previously exported photo. An editable correction in Lightroom still needs a direct test.
+
+The next control uses the same chart in Lightroom and changes **only Clarity from +8 to 0**, keeping sharpening and luminance noise reduction at 0. Compare the paired differences and repeat the tree check to see how stable the inferred curve is.
 
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The shadow hint brought Adobe’s reference render closer to Standard. LibRaw and the two shared mobile WebPs agreed within each pair. Zeroing three Lightroom controls accounts for part of the mobile brightness difference. Measure the remaining lower-midtone difference with the paired grey target before fitting an editor-specific correction, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The paired grey target reproduces the lower-midtone lift. Isolate Clarity, verify an editable correction in the mobile editor and compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -271,5 +305,11 @@ To reproduce the zero-control comparison, use the previous full-size JPEG as the
 ```sh
 python3 tools/compare_editor_export.py '/path/to/M10M_Standard_Shadow_Test (1).jpg' /path/to/M10M_Standard_Reference.jpg /path/to/M10M_Standard_Shadow_Test.jpg --patch wall 200 1480 800 2240 --patch chair 800 3340 1120 3640 --patch monitor 2600 2640 2960 3020
 python3 tools/editor_tone_target.py make build/M10M_Standard_Shadow_Test.dng build/M10M_Standard_Tone_Target.dng
-python3 tools/editor_tone_target.py measure /path/to/M10M_Standard_Tone_Target.jpg
+python3 tools/editor_tone_target.py measure '/path/to/M10M_Standard_Tone_Target (1).jpg'
+```
+
+The photo check accepts another export of the same chart. It verifies the tree DNG and its zero-control JPEG against the previously recorded hashes and uses the embedded Standard preview as the reference.
+
+```sh
+python3 tools/audit_editor_transfer.py '/path/to/M10M_Standard_Tone_Target (1).jpg' /path/to/M10M_Standard_Shadow_Test.dng '/path/to/M10M_Standard_Shadow_Test (1).jpg'
 ```

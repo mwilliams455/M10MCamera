@@ -9,12 +9,31 @@ from PIL import Image
 import tifffile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from audit_editor_transfer import transfer_tables
 from editor_tone_target import make_target, measure_target, patch_codes, target_plane
 from render_dng import DEFAULT_CURVES
 from write_editable_dng import FIRMWARE_WHITE, display_codes, firmware_curve, write_dng
 
 
 class EditorToneTargetTest(unittest.TestCase):
+    def test_chart_prediction_preserves_headroom_and_inverse_only_darkens(self):
+        patches = [
+            {"linear_code": 0, "firmware": 0, "on_dark": 0, "on_light": 0},
+            {"linear_code": 100, "firmware": 60, "on_dark": 74, "on_light": 66},
+            {"linear_code": 200, "firmware": 180, "on_dark": 170, "on_light": 170},
+            {"linear_code": 300, "firmware": 255, "on_dark": 240, "on_light": 240},
+            {"linear_code": 400, "firmware": 255, "on_dark": 240, "on_light": 240},
+            {"linear_code": 500, "firmware": 255, "on_dark": 255, "on_light": 255},
+        ]
+        forward, correction = transfer_tables(patches)
+        np.testing.assert_allclose(forward[[50, 100, 150, 450]], [35, 70, 120, 247.5])
+        np.testing.assert_allclose(correction[[0, 35, 70, 170, 240, 255]], [0, 30, 60, 170, 240, 255])
+        self.assertTrue(np.all(np.diff(correction) >= 0))
+        self.assertTrue(np.all(correction <= np.arange(256)))
+        patches[2].update(on_dark=70, on_light=70)
+        with self.assertRaisesRegex(ValueError, "increase"):
+            transfer_tables(patches)
+
     def test_known_shift_on_one_surround_is_measured_after_resize(self):
         curve = firmware_curve(DEFAULT_CURVES, "standard")
         codes = patch_codes(curve)
