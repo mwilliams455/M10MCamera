@@ -238,14 +238,46 @@ The simulation inverted the mean chart response up to the first Standard white a
 
 Of the 12,288 regions, 11,705 moved closer to Standard, 435 moved further away and 148 tied. The simulated adjustment affected 155 input greys between 16 and 172. Both versions had 96 white pixels. This result covers one previously exported photo. An editable correction in Lightroom still needs a direct test.
 
-The next control uses the same chart in Lightroom and changes **only Clarity from +8 to 0**, keeping sharpening and luminance noise reduction at 0. Compare the paired differences and repeat the tree check to see how stable the inferred curve is.
+### Clarity at zero on the paired chart
+
+The second 1024 × 768 JPEG names the same target DNG and Lightroom 12.0.11 on Android. Of 71 Camera Raw properties, **only Clarity changed, from +8 to 0**. Both chart exports record zero sharpening and zero luminance noise reduction. The sRGB profile, JPEG quantisation tables and component sampling match. [Zero-Clarity measurements and photo check](handset-lightroom-clarity-zero.json) · [Clarity +8 measurements](handset-lightroom-tone-target.json)
+
+| Chart measurement, grey levels from 0 to 255 | Clarity +8 | Clarity 0 |
+| --- | ---: | ---: |
+| Mean absolute difference between backgrounds, 85 interior levels | 3.49 | 0.00 |
+| Largest difference between paired 16 × 16 centre means | 6.70 | 0.00 |
+| Mean signed difference from Standard, 21 levels from 32 through 95 | +9.23 | +9.97 |
+| Mean absolute difference from Standard, 85 interior levels | 5.76 | 5.66 |
+
+With Clarity at zero, the two copies of every patch matched pixel for pixel across their full 48 × 48 interiors, covering 221,184 corresponding positions. The background effect disappeared. The largest remaining lift occurred at Standard grey 63, where both patches measured 74.40. The first input that Standard renders as 8-bit white still measured only 241.35 in Lightroom. These results support separate treatment of lower midtones and highlights.
+
+The zero-Clarity chart predicted the tree development from its linear RAW samples with a mean absolute regional error of **0.49** grey levels, down from 0.74 with the first chart. The same darkening-only calculation as before gave the following offline results against Standard. The tree export used sharpening 50 and luminance noise reduction 25 throughout.
+
+| Tree measurement | Original Lightroom export | Simulation from +8 chart | Simulation from zero chart |
+| --- | ---: | ---: | ---: |
+| Mean absolute regional error | 4.43 | 0.92 | 0.71 |
+| 95th percentile of absolute error | 9.97 | 2.27 | 1.81 |
+| Mean signed error for Standard greys 32–95 | +9.06 | +1.48 | +0.90 |
+| Woven chair, Standard 64.13 | 73.88 | 65.47 | 64.87 |
+| Wall, Standard 164.03 | 165.14 | 164.85 | 164.55 |
+| Monitor, Standard 12.12 | 12.66 | 12.61 | 12.38 |
+
+Across 12,288 regions, the new simulation brought 11,680 closer to Standard, moved 555 further away and tied on 53. It lowered input greys 13–172. The 96 white pixels in the export remained white.
+
+### Editable point curve test
+
+The trial files carry a 16-point master curve in Camera Raw XMP in TIFF tag 700. The chart and tree use the detail settings of their respective control exports, with Clarity at zero in both. The writer marks the settings as editable with `AlreadyApplied=False`. It verifies the capture tags, compressed RAW tiles and Standard JPEG against each control before publishing the copy. Independent reads with Exiv2 recovered the 16 points from both files. LibRaw recovered all 786,432 chart samples and 12,582,912 photo samples exactly. [Trial generator](../tools/prepare_lightroom_curve.py) · [Adobe Camera Raw settings storage](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/camera-raw-settings.html) · [Adobe Camera Raw XMP namespace](https://developer.adobe.com/xmp/docs/xmp-namespaces/crs/)
+
+Piecewise linear interpolation of the 16 points approximates the measured correction to within 0.40 grey levels on the 256 integer inputs. Applying that approximation to the existing JPEG also gives 0.71 mean absolute regional error. This is a display-space estimate. Lightroom Mobile's interpretation of the curve still needs a direct export.
+
+Import the two trial DNGs as new files. Export both at full size with metadata, keeping the imported adjustments. Check the returned master curve and settings against the embedded XMP, then compare the chart readings and tree regions with their controls. The chart tests the curve itself and the tree tests the effect on real detail.
 
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The paired grey target reproduces the lower-midtone lift. Isolate Clarity, verify an editable correction in the mobile editor and compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Verify the embedded curve on mobile, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -312,4 +344,12 @@ The photo check accepts another export of the same chart. It verifies the tree D
 
 ```sh
 python3 tools/audit_editor_transfer.py '/path/to/M10M_Standard_Tone_Target (1).jpg' /path/to/M10M_Standard_Shadow_Test.dng '/path/to/M10M_Standard_Shadow_Test (1).jpg'
+```
+
+Repeat the calculation with the zero-Clarity chart and generate the editable tests from the two original DNGs. The generator checks both source hashes and selects the corresponding photo or chart detail settings.
+
+```sh
+python3 tools/audit_editor_transfer.py '/path/to/M10M_Standard_Tone_Target (1) (1).jpg' /path/to/M10M_Standard_Shadow_Test.dng '/path/to/M10M_Standard_Shadow_Test (1).jpg'
+python3 tools/prepare_lightroom_curve.py /path/to/M10M_Standard_Tone_Target.dng build/M10M_Standard_Curve_Chart.dng
+python3 tools/prepare_lightroom_curve.py /path/to/M10M_Standard_Shadow_Test.dng build/M10M_Standard_Curve_Tree.dng
 ```

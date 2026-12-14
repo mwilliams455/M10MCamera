@@ -1,4 +1,5 @@
 from fractions import Fraction
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -10,12 +11,48 @@ import tifffile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from audit_editor_transfer import transfer_tables
+from compare_editor_export import camera_raw_settings
 from editor_tone_target import make_target, measure_target, patch_codes, target_plane
+from prepare_lightroom_curve import RESEARCH, point_curve, prepare, settings_packet
 from render_dng import DEFAULT_CURVES
-from write_editable_dng import FIRMWARE_WHITE, display_codes, firmware_curve, write_dng
+from write_editable_dng import FIRMWARE_WHITE, display_codes, embedded_jpeg, firmware_curve, write_dng
 
 
 class EditorToneTargetTest(unittest.TestCase):
+    def test_editable_curve_preserves_both_control_settings_and_raw_samples(self):
+        chart = json.loads((RESEARCH / "handset-lightroom-clarity-zero.json").read_text())
+        photo = json.loads((RESEARCH / "handset-lightroom-zero-controls.json").read_text())
+        points = point_curve(chart["patches"])
+        self.assertEqual(points[0], (0, 0))
+        self.assertEqual(points[-1], (255, 255))
+        self.assertIn((66, 55), points)
+        self.assertTrue(all(y <= x for x, y in points))
+        curve = firmware_curve(DEFAULT_CURVES, "standard")
+        samples = target_plane(patch_codes(curve))
+        shot = {"capture_tags": [], "model": "Test", "orientation": 1,
+                "date": None, "white": 60000, "nominal": FIRMWARE_WHITE, "stops": 2}
+        with TemporaryDirectory() as tmp:
+            control = Path(tmp) / "control.dng"
+            trial = Path(tmp) / "trial.dng"
+            write_dng(control, samples, shot, curve, "standard", description="test")
+            for source in (chart, photo):
+                baseline = source["export"]["camera_raw_settings"]
+                packet = settings_packet(baseline, points)
+                write_dng(trial, samples, shot, curve, "standard", description="test", xmp=packet)
+                with tifffile.TiffFile(trial) as tif:
+                    meta = camera_raw_settings(tif.pages[0].tags[700].value)
+                    np.testing.assert_array_equal(tif.pages[0].asarray(), samples)
+                self.assertEqual(meta["ToneCurvePV2012"], [f"{x}, {y}" for x, y in points])
+                self.assertEqual(meta["AlreadyApplied"], "False")
+                self.assertNotIn("RawFileName", meta)
+                for key in ("Sharpness", "LuminanceSmoothing", "Clarity2012"):
+                    self.assertEqual(meta[key], baseline[key])
+                self.assertEqual(embedded_jpeg(trial), embedded_jpeg(control))
+            previous = trial.read_bytes()
+            with self.assertRaisesRegex(ValueError, "Expected the measured"):
+                prepare(control, trial, DEFAULT_CURVES)
+            self.assertEqual(previous, trial.read_bytes())
+
     def test_chart_prediction_preserves_headroom_and_inverse_only_darkens(self):
         patches = [
             {"linear_code": 0, "firmware": 0, "on_dark": 0, "on_light": 0},

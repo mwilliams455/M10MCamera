@@ -56,6 +56,15 @@ def reconstruct_mono(sites, first_green):
     return result
 
 
+def capture_metadata(tags):
+    capture = [(code, tag.dtype, tag.count, tag.value, False)
+               for code in (271, 272, 274, 33434, 33437, 34855, 36867, 36868, 37386, 42036)
+               if (tag := tags.get(code)) is not None]
+    return {"capture_tags": capture, "model": tags[272].value,
+            "date": tags[306].value if 306 in tags else None,
+            "orientation": tags[274].value if 274 in tags else 1}
+
+
 def linear_image(source, apply_shading=True):
     info, maps, ids = read_phone_maps(source)
     if ids != [9] * 4 or sorted(m.bounds[:2] for m in maps) != [(0, 0), (0, 1), (1, 0), (1, 1)]:
@@ -84,13 +93,7 @@ def linear_image(source, apply_shading=True):
         if blacks.shape != (4,) or not np.isfinite(blacks).all() or white <= blacks.max():
             raise ValueError("Invalid Bayer black or white levels")
         raw_plane = raw.asarray()
-        primary = tiff.pages[0].tags
-        capture_tags = [(code, tag.dtype, tag.count, tag.value, False)
-                        for code in (271, 272, 274, 33434, 33437, 34855, 36867, 36868, 37386, 42036)
-                        if (tag := primary.get(code)) is not None]
-        model = primary[272].value
-        date = primary[306].value if 306 in primary else None
-        orientation = primary[274].value if 274 in primary else 1
+        capture = capture_metadata(tiff.pages[0].tags)
     # Reserve an integral number of stops from the largest recorded gain rather
     # than normalising each photograph to its brightest pixel.
     peak_gain = max(1.0, *(float(m.values.max()) for m in maps)) if apply_shading else 1.0
@@ -106,7 +109,7 @@ def linear_image(source, apply_shading=True):
             signal *= gain_for_sites(m, (h, w))
         sites[y::2, x::2] = np.floor(signal * (4 * nominal) + 0.5).astype(np.int32)
     return reconstruct_mono(sites, pattern[0] == 1), {
-        "capture_tags": capture_tags, "model": model, "date": date, "orientation": orientation,
+        **capture,
         "source_sha256": info["source_sha256"], "shading": apply_shading, "stops": stops,
         "white": white_code, "nominal": nominal,
     }
@@ -163,7 +166,8 @@ def shadow_rational(value):
     return scale
 
 
-def write_dng(destination, raw, shot, curve, contrast, *, try_profile=False, shadow_scale=None, description=None):
+def write_dng(destination, raw, shot, curve, contrast, *, try_profile=False, shadow_scale=None,
+              description=None, xmp=None):
     h, w = raw.shape
     name = "M10M " + contrast.title()
     if description is None:
@@ -185,6 +189,8 @@ def write_dng(destination, raw, shot, curve, contrast, *, try_profile=False, sha
     if shadow_scale is not None:
         scale = shadow_rational(shadow_scale)
         tags.append((50739, "2I", 1, (scale.numerator, scale.denominator), False))
+    if xmp is not None:
+        tags.append((700, "B", len(xmp), xmp, False))
     jpeg = jpeg_preview(display_codes(raw, shot["nominal"], curve), shot["orientation"])
     destination.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=destination.parent, suffix=".dng", delete=False) as tmp:
