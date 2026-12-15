@@ -146,3 +146,35 @@ class StandardHighlightsTest(unittest.TestCase):
         self.assertEqual((last["closer"], last["farther"], last["tied"]), (1, 1, 1))
         with self.assertRaisesRegex(ValueError, "Empty"):
             band_comparison(target, before, after, 0, 50)
+
+    def test_scene_checks_use_reference_for_selection_and_white_location(self):
+        from highlight_crossover import scene_checks
+
+        target = np.full((32, 32), 200, dtype=np.uint8)
+        target[:16, :16] = 245
+        target[1, 1] = 255
+        export = target.copy()
+        export[16:] = 194
+        export[20, 20] = 255
+        preview = np.full_like(target, 64)
+        result = scene_checks(target, preview, export)
+        self.assertEqual(result["firmware_white"], 1)
+        self.assertEqual(result["export_white"], 2)
+        self.assertEqual(result["export_white_outside_firmware_white"], 1)
+        self.assertEqual(result["lower_mid_32px_count"], 1)
+        bands = {(r["side"], r["lower"]): r for r in result["highlights_by_scale"]}
+        for side in (4, 8, 16):
+            self.assertEqual(bands[side, 200]["regions"], (32 // side) ** 2)
+            self.assertEqual(bands[side, 240]["regions"], (16 // side) ** 2)
+            self.assertEqual(bands[side, 240]["mae"], 0)
+            self.assertLess(bands[side, 200]["bias"], 0)
+        with self.assertRaisesRegex(ValueError, "calibration rows"):
+            scene_checks(target, preview, np.vstack((export, export)))
+
+    def test_scene_checks_handle_empty_bands(self):
+        from highlight_crossover import scene_checks
+
+        black = np.zeros((32, 32), dtype=np.uint8)
+        result = scene_checks(black, black, black)
+        self.assertIsNone(result["lower_mid_32px_mae"])
+        self.assertEqual(result["highlights_by_scale"], [])

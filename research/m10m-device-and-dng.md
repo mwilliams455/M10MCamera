@@ -325,16 +325,35 @@ The chart improved more than projected. The bright regions in the photograph imp
 
 At the 11 extra inputs where Standard reaches 240 or higher, the average absolute difference between the chart and tree strip means was 0.30 grey levels. In contrast, all 45 near-white regions in the final row above became darker, by 2.38 on average. The photographic area peaked at 253 with zero white pixels, versus 255 with 108 white pixels earlier. The step strip itself still reached 255. These are rendered JPEG values. They do not establish RAW clipping or loss of detail.
 
-**Keep the previous curve as the baseline.** Two variables changed. The new points were accompanied by extra calibration rows raising the tree frame's maximum linear sample from 24,889 to 40,000. Excluding the rows from scoring cannot exclude an effect on development. The chart already contained a 60,000 sample. This evidence alone cannot assign the difference to the strip, the curve, or their interaction.
+We kept the earlier curve as the control while isolating two changes. The new points were accompanied by extra calibration rows raising the tree frame's maximum linear sample from 24,889 to 40,000. Excluding the rows from scoring cannot exclude an effect on development. The chart already contained a 60,000 sample. This evidence alone cannot assign the difference to the strip, the curve, or their interaction.
 
-The [strip-free comparison](../tools/highlight_crossover.py) changes only five ASCII digits in the original left-mug DNG’s XMP packet. The original 3072 × 4096 RAW samples and embedded JPEG are byte-identical. The new packet matches the H1 tree packet. Its export can compare curves on an unchanged frame, then compare the presence of the strip at fixed H1 settings. Both comparisons use the same 442 regions. A different scene is still needed to assess generalisation.
+### H1 without the calibration strip
+
+The [strip-free comparison](../tools/highlight_crossover.py) changes only five ASCII digits in the original left-mug DNG’s XMP packet. The 3072 × 4096 RAW samples and embedded JPEG are byte-identical. Lightroom 12.0.11 on Android recorded `M10M_H1_Plain.dng` as the new source and applied all 16 H1 points. In the three JPEGs, only the master curve and source filename vary among the 75 Camera Raw properties. The two H1 exports differ only in source filename among those properties. All three share the same sRGB profile, JPEG quantisation and sampling. The plain export registers at zero offset. [Three-way comparison and verification data](handset-lightroom-h1-comparison.json)
+
+| Measurement | Earlier curve | H1 with strip | H1 plain |
+| --- | ---: | ---: | ---: |
+| Bright, 442 regions at 200–255 | 2.6665 | 2.4388 | 1.4390 |
+| 364 regions at 200 to below 240 | 2.3481 | 1.6975 | 1.4056 |
+| Near white, 78 regions at 240–255 | 4.1522 | 5.8982 | 1.5952 |
+| Brightest, 45 regions at 250–255 | 4.2240 | 6.6028 | 2.1417 |
+| Whole frame, 12,288 regions | 0.7859 | 0.8016 | 0.8048 |
+| Photo pixels at 255 | 108 | 0 | 260 |
+
+Except for pixel counts, entries are mean absolute errors on a 0–255 scale. The 8 × 8 groups use the uncompressed Standard rendering of the phone data for both selection and scoring. Each lower bound is inclusive. The brightest group is a subset of the near-white group. The whole frame uses 32 × 32 regions of the embedded Standard JPEG. Scores always exclude the calibration strip.
+
+**Changing only the curve.** H1 brought 351 of 442 bright regions closer to Standard, including all 78 near-white regions. Of the remaining regions, 90 moved farther away and one tied. Bright-region error fell 46.0% and near-white error fell 61.6%. The signed difference for the bright group moved from −2.55 to +0.35. The near-white group brightened by 2.68 levels on average and remained 1.47 below Standard. Near-white error also decreased for 4 × 4 and 16 × 16 regions (587 and nine samples respectively).
+
+**Adding the strip at fixed H1.** All 78 near-white regions moved farther away. They darkened by an average of 4.42 grey levels. The combination of H1 and the strip had therefore left them 1.75 levels darker than the earlier export. For the 45 brightest regions, H1 alone lifted brightness by 2.08 and adding the strip lowered it by 4.46. The change in frame content and size explains the reversal for this photo. The comparison cannot tell which image statistics or Lightroom processing step caused it.
+
+**Decision.** Retain H1 as the leading highlight candidate for editable Standard DNGs. Whole-frame error increased by 0.0189. All 260 white pixels in the plain H1 JPEG fall within the 7,487 white pixels of the uncompressed Standard rendering. This checks rendered white locations only. The RAW samples are unchanged. Use a different phone capture with textured whites, reflections and shadows to evaluate both curves before picking a default. Keep calibration charts separate from scene photographs. This comparison measures Lightroom against firmware applied to the same phone samples. Matching a physical M10 Monochrom sensor remains a separate question.
 
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Test the H1 curve on the original frame without calibration rows, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Compare both strip-free curves on a second scene, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -421,9 +440,9 @@ python3 tools/standard_highlights.py "$chart" "$tree" build/highlight-trial
 python3 tools/audit_standard_highlights.py "$chart" "$tree" /path/to/M10M_H1_Chart.jpg /path/to/M10M_H1_Tree.jpg --h1
 ```
 
-The following commands prepare the plain H1 tree and compare the two existing full-size tree exports. To isolate the two changes once the third JPEG is available, add `--plain /path/to/M10M_H1_Plain.jpg` to the comparison.
+Prepare the plain H1 tree from the original trial DNG. Export the entire frame at full size with metadata and the imported settings unchanged. The comparison below measures the three exports. Omitting `--plain` reproduces the earlier two-export comparison.
 
 ```sh
 python3 tools/highlight_crossover.py make "$tree" build/M10M_H1_Plain.dng
-python3 tools/highlight_crossover.py compare "$tree" '/path/to/M10M_Tree_Curve_Left (1).jpg' /path/to/M10M_H1_Tree.jpg
+python3 tools/highlight_crossover.py compare "$tree" '/path/to/M10M_Tree_Curve_Left (1).jpg' /path/to/M10M_H1_Tree.jpg --plain /path/to/M10M_H1_Plain.jpg
 ```

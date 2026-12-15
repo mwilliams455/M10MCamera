@@ -79,6 +79,36 @@ def compare_images(standard, preview, first, second):
     }
 
 
+def scene_checks(standard, preview, image):
+    """Cross-check the fixed bright mask at other scales and count white locations."""
+    if image.shape != standard.shape or image.shape != preview.shape:
+        raise ValueError("Remove all calibration rows before checking the scene")
+    scales = []
+    for side in (4, 8, 16):
+        reference = average_regions(standard, side)
+        delta = average_regions(image, side) - reference
+        for lower in (200, 240):
+            selected = delta[reference >= lower]
+            if selected.size:
+                scales.append({"side": side, "lower": lower, "regions": int(selected.size),
+                               "mae": rounded(np.abs(selected).mean()),
+                               "bias": rounded(selected.mean())})
+    white = image == 255
+    firmware_white = standard == 255
+    whole = average_regions(preview, 32)
+    error = average_regions(image, 32) - whole
+    lower_mid = error[(whole >= 32) & (whole < 96)]
+    return {
+        "firmware_white": int(firmware_white.sum()),
+        "export_white": int(white.sum()),
+        "export_white_outside_firmware_white": int((white & ~firmware_white).sum()),
+        "whole_32px_p95": rounded(np.percentile(np.abs(error), 95)),
+        "lower_mid_32px_count": int(lower_mid.size),
+        "lower_mid_32px_mae": rounded(np.abs(lower_mid).mean()) if lower_mid.size else None,
+        "highlights_by_scale": scales,
+    }
+
+
 def load_tree(path, shape, settings, points, preview, expected=None):
     image, info = export(path, shape, settings, points)
     if expected and info["sha256"] != expected:
@@ -87,6 +117,7 @@ def load_tree(path, shape, settings, points, preview, expected=None):
     registration = edge_alignment(Image.fromarray(scene), Image.fromarray(preview))
     if not registration or registration["reference_offset_xy_pixels"] != [0, 0] or registration["correlation"] < 0.9:
         raise ValueError("Tree does not match the reference")
+    info["registration"] = registration
     return scene, info
 
 
@@ -115,6 +146,10 @@ def compare(original, earlier, h1, plain=None, curves=DEFAULT_CURVES):
         middle, result["plain_export"] = load_tree(plain, raw.shape, settings, candidate, preview)
         result["curve_only"] = compare_images(standard, preview, before, middle)
         result["strip_with_h1"] = compare_images(standard, preview, middle, extended)
+        result["scene_checks"] = {
+            name: scene_checks(standard, preview, image)
+            for name, image in (("earlier", before), ("h1_plain", middle), ("h1_strip", extended))
+        }
     return result
 
 
