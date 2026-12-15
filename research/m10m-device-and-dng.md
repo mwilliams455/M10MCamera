@@ -385,7 +385,7 @@ The bright groups use uncompressed Standard and the two 32 × 32 groups use the 
 
 ### H2 highlight trial
 
-H1 remains the best measured highlight curve on the two photographs. The app default stays unchanged. C tests H2 by moving the 95 → 85 point to 224 → 227 while retaining the other 15 H1 points. This leaves the 204 → 207 and 240 → 245 anchors in place. The generator verifies that the compressed tiles, decoded samples and Standard preview match B.
+Before the H2 export, H1 gave the lowest measured highlight error on the two photographs. The app default stays unchanged. C tests H2 by moving the 95 → 85 point to 224 → 227 while retaining the other 15 H1 points. This leaves the 204 → 207 and 240 → 245 anchors in place. The generator verifies that the compressed tiles, decoded samples and Standard preview match B.
 
 The [projection tool](../tools/project_highlight_curve.py) fits a natural cubic spline through each set of points, checks that it increases throughout, inverts the source curve and applies the candidate to each JPEG grey value before averaging. Predicting B from A yields a mean absolute difference from the actual B highlight means of 0.082 on the evening photo and 0.318 on the tree. The model omits spatial processing and cannot establish how Lightroom interpolates a curve. [Model results and patch coordinates](handset-lightroom-h2-model.json)
 
@@ -398,14 +398,38 @@ The [projection tool](../tools/project_highlight_curve.py) fits a natural cubic 
 | Tree whole frame | 0.8048 | 0.8175 | 0.8063 |
 | Chart at 173–254 | 2.2179 | 3.0753 | 3.0591 |
 
-Both predictions place the white fold near 224.50. The chart and whole-tree predictions show a possible cost. Only the H1 chart included calibration rows. Both photographs informed the trial, so the two predictions cannot establish performance on a fresh scene. Export C alone at full resolution with unchanged settings and all metadata. Compare it with the existing B export, then use fresh daylight whites to check the upper end before choosing a default.
+Both predictions place the white fold near 224.50. The chart and whole-tree predictions show a possible cost. Only the H1 chart included calibration rows. Both photographs informed the trial, so the two predictions cannot establish performance on a fresh scene. The first test compared an unchanged full-size C export with the existing B export.
+
+### H2 in Lightroom
+
+The 3072 × 4096 sRGB JPEG from Lightroom 12.0.11 on Android identified the C DNG and all 16 H2 points. Registration against the shared preview gave zero offset. Across A, B and C, only the source name and master curve varied among 75 Camera Raw fields. JPEG quantisation, sampling and ICC profiles matched. [H1 and H2 measurements](handset-lightroom-evening-h2.json) · [Measurement and control tools](../tools/h2_checks.py)
+
+| Mean absolute error in grey levels | Regions | First | H1 | H2 |
+| --- | ---: | ---: | ---: | ---: |
+| Highlights from 200, 8 × 8 | 4,200 | 2.7272 | 1.2678 | 0.5637 |
+| 200 to below 210 | 2,335 | 2.5463 | 0.7800 | 0.6515 |
+| 210 to below 220 | 1,243 | 2.9855 | 1.3681 | 0.4804 |
+| 220 to below 230 | 621 | 2.8896 | 2.8985 | 0.4004 |
+| Shadows below 32, 32 × 32 | 3,436 | 0.3347 | 0.3347 | 0.3347 |
+| Midtones 96 to below 173, 32 × 32 | 3,511 | 0.6586 | 0.6988 | 0.7078 |
+| Whole frame, 32 × 32 | 12,288 | 0.5270 | 0.5153 | 0.5010 |
+
+**Highlight accuracy.** H2 reduced evening highlight error by 55.5% versus H1 and 79.3% versus the first curve. Compared with H1, 3,118 regions improved, 1,021 worsened and 61 tied. Of these, 1,178 improved by more than one grey level and 11 worsened by more than one. The number within one level of Standard rose from 2,133 to 3,572. The gain held at 4 × 4 (1.3188 to 0.6950) and 16 × 16 (1.2576 to 0.4423). The H1-based prediction differed from the actual H2 means by 0.0769 on average across the 4,200 regions.
+
+**White fabric.** Of the 621 regions averaging 220 to below 230 in Standard, 611 moved closer and ten moved farther away. The selected fold averaged 224.02 in Standard, 227.30 in H1 and 224.49 in H2. The prediction was 224.50. The fold has slightly less local contrast in H2. The population standard deviation of 8 × 8 means in this patch was 4.40 in Standard, 4.62 in H1 and 4.13 in H2. This measures local tonal variation only.
+
+**Shadows and near white.** The largest H1 to H2 change among 3,436 shadow means was 0.0186, with 3,287 unchanged. White pixel counts rose from 11 to 16, all within the 100 uncompressed Standard white locations. No 8 × 8 region averaged 240 or more. Eight 4 × 4 regions reached that threshold and their mean error fell from 1.6484 to 1.5078. These small reflections provide limited evidence about near-white texture.
+
+**Decision.** H2 is the leading curve for this exposure. The application default stays unchanged. The [next two DNGs](handset-lightroom-h2-controls.json) use the original H1 tree without calibration rows and the square H1 chart with its own rows. The generator checks both source hashes, keeps each file's original detail settings, compares compressed tiles and preview bytes, and verifies every decoded RAW sample with LibRaw. Only the master curve changes among the development settings. XMP padding distinguishes the file sizes for import.
+
+Use the 78 near-white tree regions and the 28 original chart levels at 173–254 as separate checks. For the chart, average each level over the two backgrounds before computing the error and score the extra 32 levels separately. This keeps the primary chart score comparable to the H2 projection. Also check the full tree frame and white locations. A new daylight photo with textured whites remains the first independent test of H2. These results describe how Lightroom renders the corrected phone data against firmware Standard. Matching the physical Leica sensor requires separate paired captures.
 
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Verify H2 on the evening file and test the leading curves on new daylight whites, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Check H2 on the tree and chart and test the leading curves on new daylight whites, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -512,4 +536,16 @@ Use the original A and B evening exports and the earlier tree files to reproduce
 python3 tools/project_highlight_curve.py --tree "$tree" '/path/to/M10M_Tree_Curve_Left (1).jpg' /path/to/M10M_H1_Plain.jpg --evening build/evening/M10M_Evening_A_First.dng /path/to/A.jpg /path/to/B.jpg
 python3 tools/scene_curve_trial.py refine build/evening/M10M_Evening_B_H1.dng build/evening/M10M_Evening_C_H2.dng
 python3 tools/scene_curve_trial.py score --refine build/evening/M10M_Evening_B_H1.dng build/evening/M10M_Evening_C_H2.dng /path/to/B.jpg /path/to/C.jpg
+```
+
+Reproduce the H2 evening measurements with the verified B and C files. Generate the next two candidates from the plain H1 tree and the 1024 × 1024 H1 chart. The compare command requires both new JPEG exports at original size with metadata and unchanged development settings.
+
+```sh
+python3 tools/h2_checks.py evening build/evening/M10M_Evening_B_H1.dng build/evening/M10M_Evening_C_H2.dng /path/to/B.jpg /path/to/C.jpg
+python3 tools/h2_checks.py make build/M10M_H1_Plain.dng build/highlight-trial/M10M_H1_Chart.dng build/h2
+python3 tools/h2_checks.py compare \
+    --sources build/M10M_H1_Plain.dng build/highlight-trial/M10M_H1_Chart.dng \
+    --candidates build/h2/M10M_H2_Tree.dng build/h2/M10M_H2_Chart.dng \
+    --earlier /path/to/M10M_H1_Plain.jpg /path/to/M10M_H1_Chart.jpg \
+    --later /path/to/M10M_H2_Tree.jpg /path/to/M10M_H2_Chart.jpg
 ```

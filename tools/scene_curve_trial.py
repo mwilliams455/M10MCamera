@@ -88,10 +88,15 @@ def regions(standard, preview, pair=None):
 
 
 def verify_pair(paths, curve, expected=None, *, refine=False):
-    if len(paths) != 2:
+    return verify_packets(paths, curve_packets(refine), curve, expected)
+
+
+def verify_packets(paths, packets, curve, expected=None):
+    """Verify two versions of one DNG against their exact XMP packets."""
+    if len(paths) != 2 or len(packets) != 2:
         raise ValueError("Supply two files in trial order")
     previous = None
-    for path, packet in zip(paths, curve_packets(refine)):
+    for path, packet in zip(paths, packets):
         tags, tiles = photo_signature(path, SCALE)
         if tags[0].pop(700, None) != (tifffile.DATATYPE.BYTE, len(packet), packet):
             raise ValueError("Unexpected curve or imported controls")
@@ -171,12 +176,16 @@ def prepare(source, jpeg, directory, label, curves=DEFAULT_CURVES):
 
 def refine_h1(source, destination, curves=DEFAULT_CURVES):
     """Write one new candidate, checking every compressed tile and the original Standard preview."""
+    return write_h2(source, destination, curve_packets(refine=True), curves)
+
+
+def write_h2(source, destination, packets, curves=DEFAULT_CURVES):
     if destination.exists():
         raise FileExistsError(destination)
     if destination.suffix.lower() != ".dng":
         raise ValueError("Choose a new DNG destination")
     curve = firmware_curve(curves, "standard")
-    b, c = curve_packets(refine=True)
+    b, c = packets
     with tifffile.TiffFile(source) as tiff:
         page = tiff.pages[0]
         if 700 not in page.tags or page.tags[700].value != b:
@@ -188,7 +197,7 @@ def refine_h1(source, destination, curves=DEFAULT_CURVES):
     with TemporaryDirectory(dir=destination.parent) as tmp:
         staged = Path(tmp) / destination.name
         write_dng(staged, raw, shot, curve, "standard", shadow_scale=SCALE, description=description, xmp=c)
-        verify_pair([source, staged], curve, expected=raw, refine=True)
+        verify_packets([source, staged], packets, curve, expected=raw)
         receipt = {"source_sha256": sha256(source.read_bytes()).hexdigest(),
                    "candidate_sha256": sha256(staged.read_bytes()).hexdigest(),
                    "linear_le16_sha256": sha256(raw.astype("<u2")).hexdigest(),
