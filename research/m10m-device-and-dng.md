@@ -346,7 +346,7 @@ Except for pixel counts, entries are mean absolute errors on a 0–255 scale. Th
 
 **Adding the strip at fixed H1.** All 78 near-white regions moved farther away. They darkened by an average of 4.42 grey levels. The combination of H1 and the strip had therefore left them 1.75 levels darker than the earlier export. For the 45 brightest regions, H1 alone lifted brightness by 2.08 and adding the strip lowered it by 4.46. The change in frame content and size explains the reversal for this photo. The comparison cannot tell which image statistics or Lightroom processing step caused it.
 
-**Decision.** Retain H1 as the leading highlight candidate for editable Standard DNGs. Whole-frame error increased by 0.0189. All 260 white pixels in the plain H1 JPEG fall within the 7,487 white pixels of the uncompressed Standard rendering. This checks rendered white locations only. The RAW samples are unchanged. Use a different phone capture with textured whites, reflections and shadows to evaluate both curves before picking a default. Keep calibration charts separate from scene photographs. This comparison measures Lightroom against firmware applied to the same phone samples. Matching a physical M10 Monochrom sensor remains a separate question.
+**Decision.** Retain H1 as the leading highlight candidate for editable Standard DNGs. Whole-frame error increased by 0.0189. All 260 white pixels in the plain H1 JPEG fall within the 7,487 white pixels of the uncompressed Standard rendering. This checks rendered white locations only. The RAW samples are unchanged. The second test uses a different phone capture with textured whites, reflections and shadows. Keep calibration charts separate from scene photographs. This comparison measures Lightroom against firmware applied to the same phone samples. Matching a physical M10 Monochrom sensor remains a separate question.
 
 ### Second scene in evening light
 
@@ -364,14 +364,48 @@ For the editable tests, apply all four source gain maps once, as in the tree exp
 
 In the phone RAW, 57 photosites reached the recorded maximum and no complete 2 × 2 Bayer tile saturated. In the corrected monochrome reference, 100 pixels reach display white before JPEG compression. Those 100 locations hold 100 distinct linear values, all of which render below white at −1 EV. This observation concerns rendered headroom only.
 
-**Lightroom results are pending.** Keep the original 8 × 8 threshold for comparing highlights with the tree. An empty band has no error estimate. Smaller regions give additional information on isolated reflections. A separate daylight photograph is still useful for near-white textures.
+### Evening Lightroom results
+
+Lightroom 12.0.11 on Android exported two aligned 3072 × 4096 sRGB JPEGs. Both contain the expected 16 master curve points. Of 75 Camera Raw fields, only the source filename and master curve differ. The JPEG quantisation, sampling and colour profile match. The reference is firmware Standard applied to the same lens-corrected phone samples. [Measured results and export settings](handset-lightroom-evening-results.json)
+
+| Mean absolute error in grey levels (0–255) | Regions | A · First | B · H1 |
+| --- | ---: | ---: | ---: |
+| Bright, 8 × 8 at 200 and above | 4,200 | 2.7272 | 1.2678 |
+| 200 to below 210 | 2,335 | 2.5463 | 0.7800 |
+| 210 to below 220 | 1,243 | 2.9855 | 1.3681 |
+| 220 to below 230 | 621 | 2.8896 | 2.8985 |
+| Shadow, 32 × 32 below 32 | 3,436 | 0.3347 | 0.3347 |
+| Whole frame, 32 × 32 | 12,288 | 0.5270 | 0.5153 |
+
+The bright groups use uncompressed Standard and the two 32 × 32 groups use the embedded Standard JPEG. One further 8 × 8 region averaged 230.16. None averaged 240 or more, so this exposure cannot repeat the tree's near-white test.
+
+**Highlights.** H1 lowered error by 53.5%. Of 4,200 regions, 3,497 moved closer, 698 moved farther away and five tied. The signed mean shifted from −2.72 to +0.91. The improvement also held at 4 × 4 and 16 × 16. In the 220–229 band, every region went from too dark to too bright. The mean bias moved from −2.89 to +2.90. In that band 258 moved closer, 360 moved farther away and three tied. The white fabric patch averaged 224.02 in Standard, 221.55 in A and 227.30 in B.
+
+**Shadows and clipping.** Of the 3,436 shadow means, 3,416 were identical and the largest shift was 0.0088 of a grey level. The foreground patch was pixel-identical. Each export reached white at 11 pixels. Nine were common to both exports and all fell within the 100 white locations of the uncompressed reference.
+
+### H2 highlight trial
+
+H1 remains the best measured highlight curve on the two photographs. The app default stays unchanged. C tests H2 by moving the 95 → 85 point to 224 → 227 while retaining the other 15 H1 points. This leaves the 204 → 207 and 240 → 245 anchors in place. The generator verifies that the compressed tiles, decoded samples and Standard preview match B.
+
+The [projection tool](../tools/project_highlight_curve.py) fits a natural cubic spline through each set of points, checks that it increases throughout, inverts the source curve and applies the candidate to each JPEG grey value before averaging. Predicting B from A yields a mean absolute difference from the actual B highlight means of 0.082 on the evening photo and 0.318 on the tree. The model omits spatial processing and cannot establish how Lightroom interpolates a curve. [Model results and patch coordinates](handset-lightroom-h2-model.json)
+
+| Mean absolute error | B measured | C estimated from A | C estimated from B |
+| --- | ---: | ---: | ---: |
+| Evening highlights | 1.2678 | 0.5675 | 0.5560 |
+| Evening 220–229 | 2.8985 | 0.3970 | 0.3949 |
+| Tree highlights | 1.4390 | 1.1467 | 1.1232 |
+| Tree near white | 1.5952 | 1.3781 | 1.4441 |
+| Tree whole frame | 0.8048 | 0.8175 | 0.8063 |
+| Chart at 173–254 | 2.2179 | 3.0753 | 3.0591 |
+
+Both predictions place the white fold near 224.50. The chart and whole-tree predictions show a possible cost. Only the H1 chart included calibration rows. Both photographs informed the trial, so the two predictions cannot establish performance on a fresh scene. Export C alone at full resolution with unchanged settings and all metadata. Compare it with the existing B export, then use fresh daylight whites to check the upper end before choosing a default.
 
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Compare both strip-free curves on a second scene, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Verify H2 on the evening file and test the leading curves on new daylight whites, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -470,4 +504,12 @@ For another full-size 0.2.4 Standard pair with the same two-stop DNG encoding, g
 ```sh
 python3 tools/scene_curve_trial.py make /path/to/phone.dng /path/to/phone.jpg build/evening Evening
 python3 tools/scene_curve_trial.py score build/evening/M10M_Evening_A_First.dng build/evening/M10M_Evening_B_H1.dng /path/to/A.jpg /path/to/B.jpg
+```
+
+Use the original A and B evening exports and the earlier tree files to reproduce the model. Generate C from B. The final command requires a new C export from Lightroom.
+
+```sh
+python3 tools/project_highlight_curve.py --tree "$tree" '/path/to/M10M_Tree_Curve_Left (1).jpg' /path/to/M10M_H1_Plain.jpg --evening build/evening/M10M_Evening_A_First.dng /path/to/A.jpg /path/to/B.jpg
+python3 tools/scene_curve_trial.py refine build/evening/M10M_Evening_B_H1.dng build/evening/M10M_Evening_C_H2.dng
+python3 tools/scene_curve_trial.py score --refine build/evening/M10M_Evening_B_H1.dng build/evening/M10M_Evening_C_H2.dng /path/to/B.jpg /path/to/C.jpg
 ```

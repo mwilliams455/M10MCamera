@@ -92,3 +92,63 @@ class SceneCurveTrialTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "matching original"):
                     prepare(None, photo, out, "New")
             self.assertFalse((out / "M10M_New_A_First.dng").exists())
+
+    def test_h2_retains_the_highlight_anchors_and_an_editable_sixteen_point_curve(self):
+        from project_highlight_curve import cubic, transfers
+        from scene_curve_trial import h2_points
+        from standard_highlights import controls, trial_points
+
+        h1 = trial_points(controls())
+        h2 = h2_points()
+        self.assertEqual(len(h2), 16)
+        self.assertEqual(set(h2) - set(h1), {(224, 227)})
+        self.assertEqual(set(h1) - set(h2), {(95, 85)})
+        b, c = curve_packets(refine=True)
+        self.assertEqual(b, curve_packets()[1])
+        self.assertEqual(camera_raw_settings(c)["ToneCurvePV2012"], [f"{x}, {y}" for x, y in h2])
+        np.testing.assert_allclose(cubic([(0, 0), (64, 64), (255, 255)]),
+                                   np.linspace(0, 255, 65537), atol=1e-9)
+        with self.assertRaises(ValueError):
+            cubic([(0, 0), (20, 18), (20, 22), (255, 255)])
+        for table in transfers():
+            self.assertTrue(np.all(np.diff(table) > 0))
+            np.testing.assert_allclose(table[[0, 255]], [0, 255])
+        a_to_b, a_to_c, b_to_c = transfers()
+        self.assertAlmostEqual(a_to_b[204], 207, delta=0.1)
+        self.assertLess(a_to_c[222], a_to_b[222] - 2)
+        self.assertLess(np.max(np.abs(b_to_c[:96] - np.arange(96))), 0.02)
+
+    def test_h2_uses_the_original_b_plane_and_compares_with_b(self):
+        from scene_curve_trial import refine_h1
+
+        curve = firmware_curve(DEFAULT_CURVES, "standard")
+        shot = {"capture_tags": [(274, "H", 1, 6, False), (272, "s", 0, "Test", False)],
+                "model": "Test", "orientation": 6, "date": None, "nominal": 15000, "white": 60000, "stops": 2}
+        plane = np.random.default_rng(20).integers(0, 14000, (256, 512), dtype=np.uint16)
+        with TemporaryDirectory() as temp:
+            a, b, c = [Path(temp) / (s + ".dng") for s in "ABC"]
+            for path, packet in zip((a, b), curve_packets()):
+                write_dng(path, plane, shot, curve, "standard", shadow_scale=SCALE, description="Test", xmp=packet)
+            with self.assertRaisesRegex(ValueError, "B trial"):
+                refine_h1(a, c)
+            self.assertFalse(c.exists())
+            refine_h1(b, c)
+            with self.assertRaises(FileExistsError):
+                refine_h1(b, c)
+            standard, preview = verify_pair([b, c], curve, plane, refine=True)
+            self.assertEqual(standard.shape, (512, 256))
+            with self.assertRaisesRegex(ValueError, "curve"):
+                verify_pair([b, c], curve)
+            exports = [b.with_suffix(".jpg"), c.with_suffix(".jpg")]
+            for path in exports:
+                path.write_bytes(b"mock")
+
+            def read_export(filename):
+                i = exports.index(filename)
+                fields = camera_raw_settings(curve_packets(refine=True)[i])
+                fields.update(RawFileName=[b.name, c.name][i], AlreadyApplied="True")
+                return Image.fromarray(preview), {"format": "JPEG", "camera_raw_settings": fields}
+
+            with patch("audit_standard_highlights.grey_image", side_effect=read_export):
+                result = score([b, c], exports, refine=True)
+                self.assertEqual(result["comparison_by_side"]["32"][0]["after_mae"], 0)

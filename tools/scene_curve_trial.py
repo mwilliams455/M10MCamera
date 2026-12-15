@@ -24,7 +24,7 @@ from prepare_lightroom_curve import RESEARCH, settings_packet
 from render_dng import DEFAULT_CURVES, ORIENT
 from replay_phone_shading import compare_handset_jpeg
 from standard_highlights import controls, trial_points
-from write_editable_dng import (FIRMWARE_WHITE, display_codes, embedded_jpeg, firmware_curve,
+from write_editable_dng import (FIRMWARE_WHITE, capture_metadata, display_codes, embedded_jpeg, firmware_curve,
                                 jpeg_preview, linear_image, write_dng)
 
 
@@ -37,7 +37,15 @@ BANDS = {
 }
 
 
-def curve_packets():
+def h2_points():
+    """Keep 16 points. Move the nearly interpolated 95/85 knot to the bright fabric range."""
+    h1 = trial_points(controls())
+    if h1[8] != (95, 85) or h1[-3:] != [(204, 207), (240, 245), (255, 255)]:
+        raise ValueError("Unexpected H1 control points")
+    return sorted([p for p in h1 if p != (95, 85)] + [(224, 227)])
+
+
+def curve_packets(refine=False):
     prior = json.loads((RESEARCH / "handset-lightroom-zero-controls.json").read_text())
     settings = prior["export"]["camera_raw_settings"]
     first = controls()
@@ -45,6 +53,10 @@ def curve_packets():
     b = settings_packet(settings, trial_points(first))
     # Distinct file lengths for import, with no change to capture time, geometry or pixels.
     b = b.replace(b'<?xpacket end=', b' ' * 2048 + b'\n<?xpacket end=')
+    if refine:
+        c = settings_packet(settings, h2_points())
+        c = c.replace(b'<?xpacket end=', b' ' * 4096 + b'\n<?xpacket end=')
+        return b, c
     return a, b
 
 
@@ -75,11 +87,11 @@ def regions(standard, preview, pair=None):
     return result
 
 
-def verify_pair(paths, curve, expected=None):
+def verify_pair(paths, curve, expected=None, *, refine=False):
     if len(paths) != 2:
-        raise ValueError("Supply first and H1 files in order")
+        raise ValueError("Supply two files in trial order")
     previous = None
-    for path, packet in zip(paths, curve_packets()):
+    for path, packet in zip(paths, curve_packets(refine)):
         tags, tiles = photo_signature(path, SCALE)
         if tags[0].pop(700, None) != (tifffile.DATATYPE.BYTE, len(packet), packet):
             raise ValueError("Unexpected curve or imported controls")
@@ -157,10 +169,39 @@ def prepare(source, jpeg, directory, label, curves=DEFAULT_CURVES):
         return report
 
 
-def score(paths, exports, curves=DEFAULT_CURVES):
-    standard, preview = verify_pair(paths, firmware_curve(curves, "standard"))
+def refine_h1(source, destination, curves=DEFAULT_CURVES):
+    """Write one new candidate, checking every compressed tile and the original Standard preview."""
+    if destination.exists():
+        raise FileExistsError(destination)
+    if destination.suffix.lower() != ".dng":
+        raise ValueError("Choose a new DNG destination")
+    curve = firmware_curve(curves, "standard")
+    b, c = curve_packets(refine=True)
+    with tifffile.TiffFile(source) as tiff:
+        page = tiff.pages[0]
+        if 700 not in page.tags or page.tags[700].value != b:
+            raise ValueError("Expected the strip-free B trial from this scene")
+        shot = capture_metadata(page.tags)
+        shot.update(white=60000, nominal=FIRMWARE_WHITE, stops=2)
+        raw, description = page.asarray(), page.description
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=destination.parent) as tmp:
+        staged = Path(tmp) / destination.name
+        write_dng(staged, raw, shot, curve, "standard", shadow_scale=SCALE, description=description, xmp=c)
+        verify_pair([source, staged], curve, expected=raw, refine=True)
+        receipt = {"source_sha256": sha256(source.read_bytes()).hexdigest(),
+                   "candidate_sha256": sha256(staged.read_bytes()).hexdigest(),
+                   "linear_le16_sha256": sha256(raw.astype("<u2")).hexdigest(),
+                   "preview_sha256": sha256(embedded_jpeg(staged)).hexdigest(),
+                   "points": h2_points()}
+        staged.replace(destination)
+    return receipt
+
+
+def score(paths, exports, curves=DEFAULT_CURVES, *, refine=False):
+    standard, preview = verify_pair(paths, firmware_curve(curves, "standard"), refine=refine)
     data, info = [], []
-    for source, jpeg, packet in zip(paths, exports, curve_packets()):
+    for source, jpeg, packet in zip(paths, exports, curve_packets(refine)):
         settings = camera_raw_settings(packet)
         points = [tuple(map(int, p.split(","))) for p in settings["ToneCurvePV2012"]]
         image, item = export(jpeg, standard.shape, settings, points)
@@ -184,12 +225,18 @@ if __name__ == "__main__":
     make.add_argument("jpeg", type=Path)
     make.add_argument("directory", type=Path)
     make.add_argument("label")
+    refine = sub.add_parser("refine", help="Generate C from the previous B file")
+    refine.add_argument("source", type=Path)
+    refine.add_argument("destination", type=Path)
     compare = sub.add_parser("score")
-    compare.add_argument("dngs", nargs=2, type=Path, help="A and B DNGs")
-    compare.add_argument("jpegs", nargs=2, type=Path, help="A and B Lightroom JPEGs")
+    compare.add_argument("--refine", action="store_true", help="Compare B and C in that order")
+    compare.add_argument("dngs", nargs=2, type=Path, help="Two trial DNGs in order")
+    compare.add_argument("jpegs", nargs=2, type=Path, help="Two matching Lightroom JPEGs")
     args = parser.parse_args()
     if args.command == "make":
         result = prepare(args.source, args.jpeg, args.directory, args.label)
+    elif args.command == "refine":
+        result = refine_h1(args.source, args.destination)
     else:
-        result = score(args.dngs, args.jpegs)
+        result = score(args.dngs, args.jpegs, refine=args.refine)
     print(json.dumps(result, indent=2))
