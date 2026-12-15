@@ -106,3 +106,43 @@ class StandardHighlightsTest(unittest.TestCase):
             extended[-256:] = 0
             with self.assertRaisesRegex(ValueError, "strip"):
                 score(None, None, None, None, DEFAULT_CURVES, h1=True)
+
+    def test_strip_free_copy_changes_only_the_expected_curve_digits(self):
+        from hashlib import sha256
+        from io import BytesIO
+        from highlight_crossover import plain_bytes
+        from prepare_lightroom_curve import settings_packet
+        from standard_highlights import CONTROLS
+        from write_editable_dng import write_dng
+
+        shot = {"capture_tags": [], "model": "Test", "orientation": 1, "date": None,
+                "nominal": FIRMWARE_WHITE, "white": 60000, "stops": 2}
+        packet = settings_packet({"LuminanceSmoothing": "25", "Clarity2012": "0"}, controls())
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "base.dng"
+            write_dng(path, self.chart, shot, self.curve, "standard", description="Test", xmp=packet)
+            source = path.read_bytes()
+        with self.assertRaisesRegex(ValueError, "strip-free"):
+            plain_bytes(source)
+        with patch.dict(CONTROLS, Tree=sha256(source).hexdigest()):
+            output = plain_bytes(source)
+        self.assertEqual(len(output), len(source))
+        self.assertEqual(sum(a != b for a, b in zip(source, output)), 5)
+        with tifffile.TiffFile(BytesIO(output)) as tif:
+            np.testing.assert_array_equal(tif.pages[0].asarray(), self.chart)
+            settings = camera_raw_settings(tif.pages[0].tags[700].value)
+            self.assertEqual(settings["ToneCurvePV2012"], [f"{x}, {y}" for x, y in self.points])
+
+    def test_region_comparison_uses_fixed_half_open_reference_intervals(self):
+        from highlight_crossover import band_comparison
+
+        target = np.array([199, 200, 239.5, 240, 254, 255], dtype=float)
+        before = np.array([219, 195, 240, 239, 252, 245], dtype=float)
+        after = np.array([198, 200, 239, 235, 252, 254], dtype=float)
+        first = band_comparison(target, before, after, 200, 240)
+        last = band_comparison(target, before, after, 240, 256)
+        self.assertEqual((first["count"], last["count"]), (2, 3))
+        self.assertEqual((first["before_mae"], first["after_mae"]), (2.75, 0.25))
+        self.assertEqual((last["closer"], last["farther"], last["tied"]), (1, 1, 1))
+        with self.assertRaisesRegex(ValueError, "Empty"):
+            band_comparison(target, before, after, 0, 50)
