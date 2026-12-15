@@ -32,8 +32,8 @@ def patch_codes(curve):
     return codes.astype(np.uint16)
 
 
-def centres():
-    for row in range(ROWS):
+def centres(rows=ROWS):
+    for row in range(rows):
         for col in range(COLS_PER_PANEL):
             yield col * CELL + CELL // 2, row * CELL + CELL // 2
 
@@ -41,9 +41,16 @@ def centres():
 def target_plane(codes):
     if len(codes) != ROWS * COLS_PER_PANEL:
         raise ValueError("Expected one linear code per cell in each panel")
-    raw = np.full((HEIGHT, WIDTH), 150, dtype=np.uint16)
+    return paired_rows(codes)
+
+
+def paired_rows(codes):
+    rows, remainder = divmod(len(codes), COLS_PER_PANEL)
+    if not rows or remainder:
+        raise ValueError("Expected complete rows of paired patches")
+    raw = np.full((rows * CELL, WIDTH), 150, dtype=np.uint16)
     raw[:, PANEL_WIDTH:] = 5400
-    for code, (x, y) in zip(codes, centres()):
+    for code, (x, y) in zip(codes, centres(rows)):
         for cx in (x, x + PANEL_WIDTH):
             raw[y - 24:y + 24, cx - 24:cx + 24] = code
     return raw

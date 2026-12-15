@@ -268,16 +268,46 @@ Across 12,288 regions, the new simulation brought 11,680 closer to Standard, mov
 
 The trial files carry a 16-point master curve in Camera Raw XMP in TIFF tag 700. The chart and tree use the detail settings of their respective control exports, with Clarity at zero in both. The writer marks the settings as editable with `AlreadyApplied=False`. It verifies the capture tags, compressed RAW tiles and Standard JPEG against each control before publishing the copy. Independent reads with Exiv2 recovered the 16 points from both files. LibRaw recovered all 786,432 chart samples and 12,582,912 photo samples exactly. [Trial generator](../tools/prepare_lightroom_curve.py) · [Adobe Camera Raw settings storage](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/camera-raw-settings.html) · [Adobe Camera Raw XMP namespace](https://developer.adobe.com/xmp/docs/xmp-namespaces/crs/)
 
-Piecewise linear interpolation of the 16 points approximates the measured correction to within 0.40 grey levels on the 256 integer inputs. Applying that approximation to the existing JPEG also gives 0.71 mean absolute regional error. This is a display-space estimate. Lightroom Mobile's interpretation of the curve still needs a direct export.
+Piecewise linear interpolation of the 16 points approximates the measured correction to within 0.40 grey levels on the 256 integer inputs. Applying it to the earlier photo export predicted a regional error of 0.71. The full-size Lightroom export measured **0.79**.
 
-Import the two trial DNGs as new files. Export both at full size with metadata, keeping the imported adjustments. Check the returned master curve and settings against the embedded XMP, then compare the chart readings and tree regions with their controls. The chart tests the curve itself and the tree tests the effect on real detail.
+### Lightroom Mobile export measurements
+
+Lightroom 12.0.11 on Android recorded both expected source filenames and all 16 master curve points. The earlier screen showing a linear tree curve had no visible filename. To distinguish a fresh import, the second tree DNG stores the 12,582,912 unchanged monochrome values in column order, with the mug on the left. It retains the original capture date. Both new JPEGs have the expected sRGB profile, detail settings, zero Clarity and linear RGB channel curves. The chart uses zero sharpening and luminance noise reduction. The tree uses 50 and 25 respectively.
+
+| Mean absolute error in 8-bit grey levels | Earlier export | 16-point export |
+| --- | ---: | ---: |
+| Chart, 85 interior levels, both surrounds | 5.66 | 1.95 |
+| Chart, 21 levels from 32 through 95 | 9.97 | 0.04 |
+| Tree, 12,288 regions of 32 × 32 pixels | 4.43 | 0.79 |
+| Tree, 2,380 regions with Standard means from 32 through 95 | 9.06 | 0.93 |
+
+The 3072 × 4096 tree JPEG registers at zero offset against the left-mug preview. The original comparison against the right-mug reference, reversing the columns for registration, also gives 0.79. Of the remaining absolute chart error at interior levels, 94.6% comes from Standard values 173–254. At RAW code 12,348 the firmware reaches 8-bit white while both Lightroom exports average 241.35. The first curve deliberately retains the original highlight response. [Measurements, inputs and projections](handset-lightroom-highlights.json)
+
+### Highlight trial H1
+
+H1 changes two of 16 master points. It moves 204 → 204 to 204 → 207 and replaces 232 → 232 with 240 → 245. The first 13 points through 184 → 184 and the endpoint at 255 → 255 stay fixed. This strictly increasing curve preserves room for the brightest levels. A separate early-white comparison collapses all inputs from 241 upwards into white.
+
+The chart measures flat areas. To cover smaller reflections in the photograph, select all 8 × 8 regions where the **firmware** render before JPEG compression averages at least 200. Those 442 regions are fixed across candidates. The whole-frame metric still uses the 32 × 32 means of the embedded reference JPEG. Simulations apply straight segments above grey 173 to the measured exports. They use chart patch means and individual tree pixels before regional averaging. The full-scale pixel count uses a rounding threshold of 254.5.
+
+| Measurement | First curve, measured | Early white, simulated | H1, simulated |
+| --- | ---: | ---: | ---: |
+| Chart error, Standard 173–254 | 5.59 | 0.23 | 2.82 |
+| Chart error, all interior levels | 1.95 | 0.18 | 1.03 |
+| Bright tree region error | 2.67 | 3.52 | 1.27 |
+| Bright tree signed difference from Standard | −2.55 | +3.47 | +0.10 |
+| Whole-tree regional error | 0.786 | 0.836 | 0.804 |
+| Tree pixels rounding to white | 108 | 16,768 | 108 |
+
+H1 prioritises bright scene detail. The model predicts a small increase in whole-frame error. The trial still needs a real Lightroom export because point interpolation, processing order and JPEG quantisation can change these numbers. The same photo helped choose H1. Use a second scene with fine white texture and reflections before selecting a default. The reference here is the firmware rendering of phone data. Physical sensor matching remains a separate measurement.
+
+The H1 files append 256 calibration rows below the unchanged original samples. The square chart measures 1024 × 1024 and the left-mug tree measures 3072 × 4352. Both contain 32 additional linear levels on two backgrounds, repeated three times across the tree. The steps bracket both Standard white thresholds, 12,348 for 8-bit output and 12,399 for 14-bit saturation. These probes allow a comparison between the two sets of detail controls. Other scene differences can also affect this comparison. The scorer excludes all extra rows from the existing image metrics.
 
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Verify the embedded curve on mobile, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Verify H1 on mobile, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -352,4 +382,14 @@ Repeat the calculation with the zero-Clarity chart and generate the editable tes
 python3 tools/audit_editor_transfer.py '/path/to/M10M_Standard_Tone_Target (1) (1).jpg' /path/to/M10M_Standard_Shadow_Test.dng '/path/to/M10M_Standard_Shadow_Test (1).jpg'
 python3 tools/prepare_lightroom_curve.py /path/to/M10M_Standard_Tone_Target.dng build/M10M_Standard_Curve_Chart.dng
 python3 tools/prepare_lightroom_curve.py /path/to/M10M_Standard_Shadow_Test.dng build/M10M_Standard_Curve_Tree.dng
+```
+
+To reproduce the first editable export measurements and the two highlight simulations, use the original trial DNGs and full JPEG exports with metadata. The generator writes two new H1 files to a separate directory. The final command scores the H1 exports once available. Keep all adjustments unchanged and include the calibration rows when exporting.
+
+```sh
+chart=/path/to/M10M_Standard_Curve_Chart.dng
+tree=/path/to/M10M_Tree_Curve_Left.dng
+python3 tools/audit_standard_highlights.py "$chart" "$tree" '/path/to/M10M_Standard_Curve_Chart (1).jpg' '/path/to/M10M_Tree_Curve_Left (1).jpg'
+python3 tools/standard_highlights.py "$chart" "$tree" build/highlight-trial
+python3 tools/audit_standard_highlights.py "$chart" "$tree" /path/to/M10M_H1_Chart.jpg /path/to/M10M_H1_Tree.jpg --h1
 ```

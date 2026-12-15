@@ -1,0 +1,779 @@
+{
+  "trial": "first 16-point trial",
+  "chart": {
+    "name": "M10M_Standard_Curve_Chart (1).jpg",
+    "format": "JPEG",
+    "exif_present": true,
+    "xmp_present": true,
+    "software": "Adobe Lightroom 12.0.11 (Android)",
+    "camera_raw_settings": {
+      "RawFileName": "M10M_Standard_Curve_Chart.dng",
+      "Version": "19.0.1",
+      "ProcessVersion": "15.4",
+      "Exposure2012": "0.00",
+      "Contrast2012": "0",
+      "Highlights2012": "0",
+      "Shadows2012": "0",
+      "Whites2012": "0",
+      "Blacks2012": "0",
+      "Texture": "0",
+      "Clarity2012": "0",
+      "Dehaze": "0",
+      "Sharpness": "0",
+      "SharpenRadius": "+1.4",
+      "SharpenEdgeMasking": "50",
+      "LuminanceSmoothing": "0",
+      "ToneCurveName2012": "Custom",
+      "HasCrop": "False",
+      "AlreadyApplied": "True",
+      "ToneCurvePV2012": [
+        "0, 0",
+        "7, 7",
+        "12, 12",
+        "30, 26",
+        "46, 38",
+        "58, 48",
+        "66, 55",
+        "87, 76",
+        "95, 85",
+        "123, 118",
+        "147, 145",
+        "173, 173",
+        "184, 184",
+        "204, 204",
+        "232, 232",
+        "255, 255"
+      ]
+    },
+    "icc_description": "sRGB IEC61966-2.1",
+    "sha256": "f63a4a8988b9c4fe099762b26b3cac08c6d4255739887b3cd781850b4f08ba6a",
+    "upright_size": [
+      1024,
+      768
+    ]
+  },
+  "tree": {
+    "name": "M10M_Tree_Curve_Left (1).jpg",
+    "format": "JPEG",
+    "exif_present": true,
+    "xmp_present": true,
+    "software": "Adobe Lightroom 12.0.11 (Android)",
+    "camera_raw_settings": {
+      "RawFileName": "M10M_Tree_Curve_Left.dng",
+      "Version": "19.0.1",
+      "ProcessVersion": "15.4",
+      "Exposure2012": "0.00",
+      "Contrast2012": "0",
+      "Highlights2012": "0",
+      "Shadows2012": "0",
+      "Whites2012": "0",
+      "Blacks2012": "0",
+      "Texture": "0",
+      "Clarity2012": "0",
+      "Dehaze": "0",
+      "Sharpness": "50",
+      "SharpenRadius": "+1.4",
+      "SharpenDetail": "25",
+      "SharpenEdgeMasking": "50",
+      "LuminanceSmoothing": "25",
+      "ToneCurveName2012": "Custom",
+      "HasCrop": "False",
+      "AlreadyApplied": "True",
+      "ToneCurvePV2012": [
+        "0, 0",
+        "7, 7",
+        "12, 12",
+        "30, 26",
+        "46, 38",
+        "58, 48",
+        "66, 55",
+        "87, 76",
+        "95, 85",
+        "123, 118",
+        "147, 145",
+        "173, 173",
+        "184, 184",
+        "204, 204",
+        "232, 232",
+        "255, 255"
+      ]
+    },
+    "icc_description": "sRGB IEC61966-2.1",
+    "sha256": "16baa0c2c1d3f2e5de5f330504d3451c4075080d42c0d2a7ec1bade8d70f4ffd",
+    "upright_size": [
+      3072,
+      4096
+    ]
+  },
+  "registration": {
+    "reference_offset_xy_pixels": [
+      0,
+      0
+    ],
+    "correlation": 0.9579
+  },
+  "chart_patches": [
+    {
+      "raw": 0,
+      "standard": 0,
+      "dark": 0.0,
+      "light": 0.0
+    },
+    {
+      "raw": 27,
+      "standard": 3,
+      "dark": 0.8711,
+      "light": 0.8711
+    },
+    {
+      "raw": 50,
+      "standard": 6,
+      "dark": 4.582,
+      "light": 4.582
+    },
+    {
+      "raw": 74,
+      "standard": 9,
+      "dark": 8.5117,
+      "light": 8.5117
+    },
+    {
+      "raw": 98,
+      "standard": 12,
+      "dark": 12.0,
+      "light": 12.0
+    },
+    {
+      "raw": 126,
+      "standard": 15,
+      "dark": 15.2695,
+      "light": 15.2695
+    },
+    {
+      "raw": 158,
+      "standard": 18,
+      "dark": 18.5,
+      "light": 18.5
+    },
+    {
+      "raw": 192,
+      "standard": 21,
+      "dark": 21.4375,
+      "light": 21.4375
+    },
+    {
+      "raw": 224,
+      "standard": 24,
+      "dark": 24.1289,
+      "light": 24.1289
+    },
+    {
+      "raw": 258,
+      "standard": 27,
+      "dark": 26.8867,
+      "light": 26.8867
+    },
+    {
+      "raw": 296,
+      "standard": 30,
+      "dark": 29.918,
+      "light": 29.918
+    },
+    {
+      "raw": 333,
+      "standard": 33,
+      "dark": 32.9062,
+      "light": 32.9062
+    },
+    {
+      "raw": 371,
+      "standard": 36,
+      "dark": 35.8008,
+      "light": 35.8008
+    },
+    {
+      "raw": 411,
+      "standard": 39,
+      "dark": 39.0,
+      "light": 39.0
+    },
+    {
+      "raw": 449,
+      "standard": 42,
+      "dark": 41.9531,
+      "light": 41.9531
+    },
+    {
+      "raw": 489,
+      "standard": 45,
+      "dark": 45.0,
+      "light": 45.0
+    },
+    {
+      "raw": 530,
+      "standard": 48,
+      "dark": 48.0898,
+      "light": 48.0898
+    },
+    {
+      "raw": 570,
+      "standard": 51,
+      "dark": 51.0156,
+      "light": 51.0156
+    },
+    {
+      "raw": 611,
+      "standard": 54,
+      "dark": 53.9688,
+      "light": 53.9688
+    },
+    {
+      "raw": 653,
+      "standard": 57,
+      "dark": 56.9297,
+      "light": 56.9297
+    },
+    {
+      "raw": 695,
+      "standard": 60,
+      "dark": 59.957,
+      "light": 59.957
+    },
+    {
+      "raw": 737,
+      "standard": 63,
+      "dark": 62.9375,
+      "light": 62.9375
+    },
+    {
+      "raw": 780,
+      "standard": 66,
+      "dark": 65.9688,
+      "light": 65.9688
+    },
+    {
+      "raw": 822,
+      "standard": 69,
+      "dark": 68.9297,
+      "light": 68.9297
+    },
+    {
+      "raw": 864,
+      "standard": 72,
+      "dark": 71.9023,
+      "light": 71.9023
+    },
+    {
+      "raw": 908,
+      "standard": 75,
+      "dark": 75.0,
+      "light": 75.0
+    },
+    {
+      "raw": 951,
+      "standard": 78,
+      "dark": 78.0,
+      "light": 78.0
+    },
+    {
+      "raw": 993,
+      "standard": 81,
+      "dark": 81.0,
+      "light": 81.0
+    },
+    {
+      "raw": 1036,
+      "standard": 84,
+      "dark": 83.9844,
+      "light": 83.9844
+    },
+    {
+      "raw": 1080,
+      "standard": 87,
+      "dark": 87.0,
+      "light": 87.0
+    },
+    {
+      "raw": 1124,
+      "standard": 90,
+      "dark": 90.0,
+      "light": 90.0
+    },
+    {
+      "raw": 1168,
+      "standard": 93,
+      "dark": 93.0,
+      "light": 93.0
+    },
+    {
+      "raw": 1213,
+      "standard": 96,
+      "dark": 96.0,
+      "light": 96.0
+    },
+    {
+      "raw": 1258,
+      "standard": 99,
+      "dark": 98.957,
+      "light": 98.957
+    },
+    {
+      "raw": 1305,
+      "standard": 102,
+      "dark": 101.9688,
+      "light": 101.9688
+    },
+    {
+      "raw": 1352,
+      "standard": 105,
+      "dark": 105.0,
+      "light": 105.0
+    },
+    {
+      "raw": 1400,
+      "standard": 108,
+      "dark": 107.9609,
+      "light": 107.9609
+    },
+    {
+      "raw": 1450,
+      "standard": 111,
+      "dark": 111.0,
+      "light": 111.0
+    },
+    {
+      "raw": 1500,
+      "standard": 114,
+      "dark": 114.0,
+      "light": 114.0
+    },
+    {
+      "raw": 1551,
+      "standard": 117,
+      "dark": 117.0,
+      "light": 117.0
+    },
+    {
+      "raw": 1605,
+      "standard": 120,
+      "dark": 120.0078,
+      "light": 120.0078
+    },
+    {
+      "raw": 1659,
+      "standard": 123,
+      "dark": 123.0,
+      "light": 123.0
+    },
+    {
+      "raw": 1716,
+      "standard": 126,
+      "dark": 126.1211,
+      "light": 126.1211
+    },
+    {
+      "raw": 1773,
+      "standard": 129,
+      "dark": 129.0938,
+      "light": 129.0938
+    },
+    {
+      "raw": 1832,
+      "standard": 132,
+      "dark": 132.0,
+      "light": 132.0
+    },
+    {
+      "raw": 1896,
+      "standard": 135,
+      "dark": 135.0781,
+      "light": 135.0781
+    },
+    {
+      "raw": 1960,
+      "standard": 138,
+      "dark": 138.0078,
+      "light": 138.0078
+    },
+    {
+      "raw": 2029,
+      "standard": 141,
+      "dark": 141.0703,
+      "light": 141.0703
+    },
+    {
+      "raw": 2100,
+      "standard": 144,
+      "dark": 144.0742,
+      "light": 144.0742
+    },
+    {
+      "raw": 2174,
+      "standard": 147,
+      "dark": 147.1914,
+      "light": 147.1914
+    },
+    {
+      "raw": 2250,
+      "standard": 150,
+      "dark": 150.168,
+      "light": 150.168
+    },
+    {
+      "raw": 2331,
+      "standard": 153,
+      "dark": 153.207,
+      "light": 153.207
+    },
+    {
+      "raw": 2415,
+      "standard": 156,
+      "dark": 156.2617,
+      "light": 156.2617
+    },
+    {
+      "raw": 2503,
+      "standard": 159,
+      "dark": 159.2734,
+      "light": 159.2734
+    },
+    {
+      "raw": 2594,
+      "standard": 162,
+      "dark": 162.2617,
+      "light": 162.2617
+    },
+    {
+      "raw": 2689,
+      "standard": 165,
+      "dark": 165.207,
+      "light": 165.207
+    },
+    {
+      "raw": 2789,
+      "standard": 168,
+      "dark": 168.1406,
+      "light": 168.1406
+    },
+    {
+      "raw": 2896,
+      "standard": 171,
+      "dark": 171.1602,
+      "light": 171.1602
+    },
+    {
+      "raw": 3002,
+      "standard": 174,
+      "dark": 173.9023,
+      "light": 173.9023
+    },
+    {
+      "raw": 3117,
+      "standard": 177,
+      "dark": 176.7461,
+      "light": 176.7461
+    },
+    {
+      "raw": 3237,
+      "standard": 180,
+      "dark": 179.4414,
+      "light": 179.4414
+    },
+    {
+      "raw": 3360,
+      "standard": 183,
+      "dark": 182.2148,
+      "light": 182.2148
+    },
+    {
+      "raw": 3491,
+      "standard": 186,
+      "dark": 184.9023,
+      "light": 184.9023
+    },
+    {
+      "raw": 3628,
+      "standard": 189,
+      "dark": 187.5586,
+      "light": 187.5586
+    },
+    {
+      "raw": 3771,
+      "standard": 192,
+      "dark": 190.1016,
+      "light": 190.1016
+    },
+    {
+      "raw": 3921,
+      "standard": 195,
+      "dark": 192.707,
+      "light": 192.707
+    },
+    {
+      "raw": 4084,
+      "standard": 198,
+      "dark": 195.3359,
+      "light": 195.3359
+    },
+    {
+      "raw": 4252,
+      "standard": 201,
+      "dark": 197.8203,
+      "light": 197.8203
+    },
+    {
+      "raw": 4439,
+      "standard": 204,
+      "dark": 200.4922,
+      "light": 200.4922
+    },
+    {
+      "raw": 4628,
+      "standard": 207,
+      "dark": 202.9062,
+      "light": 202.9062
+    },
+    {
+      "raw": 4848,
+      "standard": 210,
+      "dark": 205.543,
+      "light": 205.543
+    },
+    {
+      "raw": 5071,
+      "standard": 213,
+      "dark": 208.0,
+      "light": 208.0
+    },
+    {
+      "raw": 5329,
+      "standard": 216,
+      "dark": 210.5703,
+      "light": 210.5703
+    },
+    {
+      "raw": 5600,
+      "standard": 219,
+      "dark": 213.0781,
+      "light": 213.0781
+    },
+    {
+      "raw": 5900,
+      "standard": 222,
+      "dark": 215.6172,
+      "light": 215.6172
+    },
+    {
+      "raw": 6234,
+      "standard": 225,
+      "dark": 218.2344,
+      "light": 218.2344
+    },
+    {
+      "raw": 6593,
+      "standard": 228,
+      "dark": 220.6445,
+      "light": 220.6445
+    },
+    {
+      "raw": 6997,
+      "standard": 231,
+      "dark": 223.2695,
+      "light": 223.2695
+    },
+    {
+      "raw": 7462,
+      "standard": 234,
+      "dark": 225.7852,
+      "light": 225.7852
+    },
+    {
+      "raw": 7920,
+      "standard": 237,
+      "dark": 228.0742,
+      "light": 228.0742
+    },
+    {
+      "raw": 8486,
+      "standard": 240,
+      "dark": 230.5625,
+      "light": 230.5625
+    },
+    {
+      "raw": 9026,
+      "standard": 243,
+      "dark": 232.6523,
+      "light": 232.6523
+    },
+    {
+      "raw": 9732,
+      "standard": 246,
+      "dark": 235.0,
+      "light": 235.0
+    },
+    {
+      "raw": 10534,
+      "standard": 249,
+      "dark": 237.3516,
+      "light": 237.3516
+    },
+    {
+      "raw": 11292,
+      "standard": 252,
+      "dark": 239.1562,
+      "light": 239.1562
+    },
+    {
+      "raw": 12041,
+      "standard": 254,
+      "dark": 240.7969,
+      "light": 240.7969
+    },
+    {
+      "raw": 12348,
+      "standard": 255,
+      "dark": 241.3516,
+      "light": 241.3516
+    },
+    {
+      "raw": 12398,
+      "standard": 255,
+      "dark": 241.4688,
+      "light": 241.4688
+    },
+    {
+      "raw": 12399,
+      "standard": 255,
+      "dark": 241.4922,
+      "light": 241.4922
+    },
+    {
+      "raw": 14999,
+      "standard": 255,
+      "dark": 245.4531,
+      "light": 245.4531
+    },
+    {
+      "raw": 15000,
+      "standard": 255,
+      "dark": 245.4062,
+      "light": 245.4062
+    },
+    {
+      "raw": 18000,
+      "standard": 255,
+      "dark": 248.2617,
+      "light": 248.2617
+    },
+    {
+      "raw": 22500,
+      "standard": 255,
+      "dark": 250.9492,
+      "light": 250.9492
+    },
+    {
+      "raw": 30000,
+      "standard": 255,
+      "dark": 253.0039,
+      "light": 253.0039
+    },
+    {
+      "raw": 45000,
+      "standard": 255,
+      "dark": 254.5391,
+      "light": 254.5391
+    },
+    {
+      "raw": 60000,
+      "standard": 255,
+      "dark": 255.0,
+      "light": 255.0
+    }
+  ],
+  "measured": {
+    "chart_interior_mae": 1.946,
+    "chart_32_95_mae": 0.0413,
+    "chart_173_254_mae": 5.5905,
+    "first_standard_white": 241.3516,
+    "tree_32px_regions": 12288,
+    "tree_32px_mae": 0.7859,
+    "tree_32px_p95": 1.835,
+    "tree_32px_32_95_mae": 0.9307,
+    "tree_bright_8px_regions": 442,
+    "tree_bright_8px_mae": 2.6665,
+    "tree_bright_8px_bias": -2.5535,
+    "tree_pixels_rounding_to_white": 108
+  },
+  "simulated_H1": {
+    "upper_anchors": [
+      [
+        173,
+        173
+      ],
+      [
+        184,
+        184
+      ],
+      [
+        204,
+        207
+      ],
+      [
+        240,
+        245
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "chart_interior_mae": 1.0347,
+    "chart_32_95_mae": 0.0413,
+    "chart_173_254_mae": 2.8241,
+    "first_standard_white": 245.901,
+    "tree_32px_regions": 12288,
+    "tree_32px_mae": 0.8038,
+    "tree_32px_p95": 1.9234,
+    "tree_32px_32_95_mae": 0.9446,
+    "tree_bright_8px_regions": 442,
+    "tree_bright_8px_mae": 1.2715,
+    "tree_bright_8px_bias": 0.1016,
+    "tree_pixels_rounding_to_white": 108
+  },
+  "simulated_early_white": {
+    "upper_anchors": [
+      [
+        173,
+        173
+      ],
+      [
+        197,
+        200
+      ],
+      [
+        229,
+        238
+      ],
+      [
+        241,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "chart_interior_mae": 0.1802,
+    "chart_32_95_mae": 0.0413,
+    "chart_173_254_mae": 0.2303,
+    "first_standard_white": 255.0,
+    "tree_32px_regions": 12288,
+    "tree_32px_mae": 0.836,
+    "tree_32px_p95": 2.0764,
+    "tree_32px_32_95_mae": 0.9607,
+    "tree_bright_8px_regions": 442,
+    "tree_bright_8px_mae": 3.5174,
+    "tree_bright_8px_bias": 3.4702,
+    "tree_pixels_rounding_to_white": 16768
+  }
+}
