@@ -348,6 +348,24 @@ Except for pixel counts, entries are mean absolute errors on a 0–255 scale. Th
 
 **Decision.** Retain H1 as the leading highlight candidate for editable Standard DNGs. Whole-frame error increased by 0.0189. All 260 white pixels in the plain H1 JPEG fall within the 7,487 white pixels of the uncompressed Standard rendering. This checks rendered white locations only. The RAW samples are unchanged. Use a different phone capture with textured whites, reflections and shadows to evaluate both curves before picking a default. Keep calibration charts separate from scene photographs. This comparison measures Lightroom against firmware applied to the same phone samples. Matching a physical M10 Monochrom sensor remains a separate question.
 
+### Second scene in evening light
+
+An independent 15 Ultra capture at ISO 2071, 1/100 s and f/1.63 provides a new scene for the two previously selected curves. The original Camera 0.2.4 JPEG and Bayer DNG supplied enough information to reproduce the Standard JPEG scan exactly, including all 12,582,912 decoded grey values. This comparison uses the original orientation and leaves the phone's lens-shading maps unused. It does not require the diagnostic sidecar. [Inputs and fixed measurements](handset-lightroom-evening-inputs.json) · [Pair generator and scorer](../tools/scene_curve_trial.py)
+
+For the editable tests, apply all four source gain maps once, as in the tree experiment. The mean before JPEG compression rises from 65.27 to 80.23 on the 0–255 scale. That change precedes the Lightroom point curve. Both trial files have identical compressed monochrome tiles, capture tags and full-resolution Standard previews. A uses the earlier 16 points and B uses H1. B has extra whitespace in its XMP packet so the two files differ in size without changing the capture timestamp or adding a strip. LibRaw recovered every 16-bit sample from each test DNG.
+
+| Fixed measurement | Evening scene |
+| --- | ---: |
+| 8 × 8 regions averaging at least 200, uncompressed Standard | 4,200 |
+| 8 × 8 regions averaging at least 240, uncompressed Standard | 0 |
+| Peak 8 × 8 mean | 230.16 |
+| 32 × 32 regions below 32, embedded Standard JPEG | 3,436 |
+| 32 × 32 regions across the whole embedded JPEG | 12,288 |
+
+In the phone RAW, 57 photosites reached the recorded maximum and no complete 2 × 2 Bayer tile saturated. In the corrected monochrome reference, 100 pixels reach display white before JPEG compression. Those 100 locations hold 100 distinct linear values, all of which render below white at −1 EV. This observation concerns rendered headroom only.
+
+**Lightroom results are pending.** Keep the original 8 × 8 threshold for comparing highlights with the tree. An empty band has no error estimate. Smaller regions give additional information on isolated reflections. A separate daylight photograph is still useful for near-white textures.
+
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
@@ -445,4 +463,11 @@ Prepare the plain H1 tree from the original trial DNG. Export the entire frame a
 ```sh
 python3 tools/highlight_crossover.py make "$tree" build/M10M_H1_Plain.dng
 python3 tools/highlight_crossover.py compare "$tree" '/path/to/M10M_Tree_Curve_Left (1).jpg' /path/to/M10M_H1_Tree.jpg --plain /path/to/M10M_H1_Plain.jpg
+```
+
+For another full-size 0.2.4 Standard pair with the same two-stop DNG encoding, generate two strip-free test files. Export both unchanged from Lightroom at full size with metadata. The second command verifies registration, input filenames and curve settings before scoring the exports.
+
+```sh
+python3 tools/scene_curve_trial.py make /path/to/phone.dng /path/to/phone.jpg build/evening Evening
+python3 tools/scene_curve_trial.py score build/evening/M10M_Evening_A_First.dng build/evening/M10M_Evening_B_H1.dng /path/to/A.jpg /path/to/B.jpg
 ```

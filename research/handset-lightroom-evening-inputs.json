@@ -1,0 +1,129 @@
+{
+  "source_sha256": "29234d3af683ca02475126dd745146573a4b6270c8dac1c68f92725c67c24f2a",
+  "jpeg_sha256": "8e4a0a86a53629d94d34e367f6634aba75c6b425a91f2fd95b9351ef0b479953",
+  "unmapped_standard_replay": {
+    "decoded_grey_sha256": "1786294d3923af89a9089d6ff61430faeb7be80b1c5e824220460b7249d19e76",
+    "different_pixels": 0,
+    "mean_absolute_grey_error": 0.0,
+    "max_absolute_grey_error": 0,
+    "scan_sha256": "2faa8aa604b2a17c9a0aee9ec2d4cbb3dfd1cedbeab2f3195fbb071911396bd8",
+    "scan_matches_saved": true
+  },
+  "upright_size": [
+    3072,
+    4096
+  ],
+  "editable_mono_le16_sha256": "f0dff787bd56477f5b2b8edd3d874164474a1e8e79aa903d61526c0837e0359c",
+  "preview_sha256": "d7ab14d70dce3e6106527dceb806733c1d312103efdadf41cf84d789fb96774e",
+  "dng_sha256": {
+    "M10M_Evening_A_First.dng": "f575107dc42145cdbc8129b1b5aa466b89c23b6f4f2d67fe5b255e40367c0946",
+    "M10M_Evening_B_H1.dng": "edd5ee1f0e1098f4c92b14753ca830a8eabb64687c7ec6557d139a1e989e6f80"
+  },
+  "nominal_white": 15000.0,
+  "linear_peak": 16766,
+  "unmapped_grey_mean": 65.2681,
+  "mapped_grey_mean": 80.2285,
+  "sensor_sites_at_white": 57,
+  "saturated_2x2_tiles": 0,
+  "mapped_white_count": 100,
+  "distinct_linear_values_at_display_white": 100,
+  "below_white_at_minus_one_ev": 100,
+  "peak_mean_8px": 230.1562,
+  "fixed_regions_by_side": {
+    "8": [
+      {
+        "range": [
+          200,
+          256
+        ],
+        "count": 4200
+      },
+      {
+        "range": [
+          200,
+          210
+        ],
+        "count": 2335
+      },
+      {
+        "range": [
+          210,
+          220
+        ],
+        "count": 1243
+      },
+      {
+        "range": [
+          220,
+          230
+        ],
+        "count": 621
+      },
+      {
+        "range": [
+          230,
+          240
+        ],
+        "count": 1
+      },
+      {
+        "range": [
+          240,
+          256
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          250,
+          256
+        ],
+        "count": 0
+      }
+    ],
+    "32": [
+      {
+        "range": [
+          0,
+          256
+        ],
+        "count": 12288
+      },
+      {
+        "range": [
+          0,
+          16
+        ],
+        "count": 611
+      },
+      {
+        "range": [
+          16,
+          32
+        ],
+        "count": 2825
+      },
+      {
+        "range": [
+          32,
+          96
+        ],
+        "count": 4630
+      },
+      {
+        "range": [
+          96,
+          173
+        ],
+        "count": 3511
+      },
+      {
+        "range": [
+          173,
+          256
+        ],
+        "count": 711
+      }
+    ]
+  }
+}
