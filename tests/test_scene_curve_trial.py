@@ -93,6 +93,37 @@ class SceneCurveTrialTest(unittest.TestCase):
                     prepare(None, photo, out, "New")
             self.assertFalse((out / "M10M_New_A_First.dng").exists())
 
+    def test_white_coverage_uses_reference_only_and_keeps_empty_groups(self):
+        from scene_curve_trial import white_coverage
+
+        ref = np.full((8, 24), 248, dtype=np.uint8)
+        ref[0, 8] = 255
+        ref[:, 16:] = 255
+        before = np.full_like(ref, 255)
+        after = np.full_like(ref, 247)
+        fixed, scored = white_coverage(ref), white_coverage(ref, [before, after])
+        self.assertEqual([r["count"] for r in fixed], [r["count"] for r in scored])
+        self.assertEqual(scored[3], {"range": [220, 230], "standard_white": "none", "count": 0})
+        self.assertEqual([r["count"] for r in scored[-3:]], [1, 1, 1])
+        self.assertEqual(scored[-3]["bias_before_after"], [7, -1])
+        self.assertEqual(scored[-1]["farther"], 1)
+        with self.assertRaisesRegex(ValueError, "matching full frames"):
+            white_coverage(ref, [before, after.T])
+
+    def test_refined_pair_protects_both_destinations_and_skips_a(self):
+        with TemporaryDirectory() as temp:
+            out = Path(temp)
+            a, b, c = [out / f"M10M_Day_{s}.dng" for s in ("A_First", "B_H1", "C_H2")]
+            a.write_bytes(b"unrelated")
+            for dest in (c, b):
+                dest.write_bytes(b"existing")
+                with self.assertRaises(FileExistsError) as caught:
+                    prepare(None, None, out, "Day", refine=True)
+                self.assertEqual(caught.exception.args[0], dest)
+                self.assertEqual(dest.read_bytes(), b"existing")
+                dest.unlink()
+            self.assertEqual(a.read_bytes(), b"unrelated")
+
     def test_h2_retains_the_highlight_anchors_and_an_editable_sixteen_point_curve(self):
         from project_highlight_curve import cubic, transfers
         from scene_curve_trial import h2_points

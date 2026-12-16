@@ -87,6 +87,28 @@ def regions(standard, preview, pair=None):
     return result
 
 
+def white_coverage(standard, pair=None):
+    """Distinguish rendered white in Standard from sensor saturation or an exported white pixel."""
+    ref = average_regions(standard, 8)
+    fraction = average_regions(standard == 255, 8)
+    masks = (("none", fraction == 0), ("some", (fraction > 0) & (fraction < 1)), ("all", fraction == 1))
+    if pair is not None:
+        if len(pair) != 2 or any(v.shape != standard.shape for v in pair):
+            raise ValueError("Use two matching full frames")
+        before, after = [average_regions(v, 8) for v in pair]
+    rows = []
+    for lo, hi in ((200, 256), (220, 230), (240, 256)):
+        band = (ref >= lo) & (ref < hi)
+        for label, mask in masks:
+            use = band & mask
+            row = {"range": [lo, hi], "standard_white": label, "count": int(use.sum())}
+            if pair is not None and use.any():
+                row.update(band_comparison(ref[use], before[use], after[use], lo, hi))
+                row["bias_before_after"] = [rounded((v[use] - ref[use]).mean()) for v in (before, after)]
+            rows.append(row)
+    return rows
+
+
 def verify_pair(paths, curve, expected=None, *, refine=False):
     return verify_packets(paths, curve_packets(refine), curve, expected)
 
@@ -122,10 +144,11 @@ def verify_packets(paths, packets, curve, expected=None):
     return orient(standard, orientation), upright(BytesIO(jpeg))
 
 
-def prepare(source, jpeg, directory, label, curves=DEFAULT_CURVES):
+def prepare(source, jpeg, directory, label, curves=DEFAULT_CURVES, *, refine=False):
     if not label.isalnum():
         raise ValueError("Use a short scene label containing letters or numbers")
-    output = [directory / f"M10M_{label}_{suffix}.dng" for suffix in ("A_First", "B_H1")]
+    suffixes = ("B_H1", "C_H2") if refine else ("A_First", "B_H1")
+    output = [directory / f"M10M_{label}_{suffix}.dng" for suffix in suffixes]
     for path in output:
         if path.exists():
             raise FileExistsError(path)
@@ -148,9 +171,9 @@ def prepare(source, jpeg, directory, label, curves=DEFAULT_CURVES):
     directory.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=directory) as tmp:
         stages = [Path(tmp) / path.name for path in output]
-        for path, packet in zip(stages, curve_packets()):
+        for path, packet in zip(stages, curve_packets(refine)):
             write_dng(path, raw, shot, curve, "standard", shadow_scale=SCALE, xmp=packet)
-        standard, preview = verify_pair(stages, curve, expected=raw)
+        standard, preview = verify_pair(stages, curve, expected=raw, refine=refine)
         white_codes = orient(raw, shot["orientation"])[standard == 255]
         minus_one = display_codes(white_codes, FIRMWARE_WHITE, curve, ev=-1)
         report = {
@@ -169,6 +192,8 @@ def prepare(source, jpeg, directory, label, curves=DEFAULT_CURVES):
             "peak_mean_8px": rounded(average_regions(standard, 8).max()),
             "fixed_regions_by_side": regions(standard, preview),
         }
+        if refine:
+            report["standard_white_8x8"] = white_coverage(standard)
         for staged, dest in zip(stages, output):
             staged.replace(dest)
         return report
@@ -223,13 +248,17 @@ def score(paths, exports, curves=DEFAULT_CURVES, *, refine=False):
         item["checks"] = scene_checks(standard, preview, image)
         data.append(image)
         info.append(item)
-    return {"exports": info, "comparison_by_side": regions(standard, preview, data)}
+    report = {"exports": info, "comparison_by_side": regions(standard, preview, data)}
+    if refine:
+        report["standard_white_8x8"] = white_coverage(standard, data)
+    return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     make = sub.add_parser("make")
+    make.add_argument("--refine", action="store_true", help="Prepare H1 and H2 directly from one capture")
     make.add_argument("source", type=Path)
     make.add_argument("jpeg", type=Path)
     make.add_argument("directory", type=Path)
@@ -243,7 +272,7 @@ if __name__ == "__main__":
     compare.add_argument("jpegs", nargs=2, type=Path, help="Two matching Lightroom JPEGs")
     args = parser.parse_args()
     if args.command == "make":
-        result = prepare(args.source, args.jpeg, args.directory, args.label)
+        result = prepare(args.source, args.jpeg, args.directory, args.label, refine=args.refine)
     elif args.command == "refine":
         result = refine_h1(args.source, args.destination)
     else:

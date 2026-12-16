@@ -14,11 +14,11 @@ from audit_editable_dng import upright
 from audit_standard_highlights import average_regions as blocks, export, patch_values, rounded
 from compare_editor_export import camera_raw_settings, grey_image
 from editor_tone_target import patch_codes
-from highlight_crossover import compare_images, load_tree, scene_checks
+from highlight_crossover import band_comparison, compare_images, load_tree, scene_checks
 from prepare_lightroom_curve import settings_packet
 from project_highlight_curve import AREAS, check, read, transfers
 from render_dng import DEFAULT_CURVES
-from scene_curve_trial import h2_points, orient, score, verify_packets, write_h2
+from scene_curve_trial import h2_points, orient, score, verify_packets, white_coverage, write_h2
 from standard_highlights import STEPS, controls, trial_points
 from write_editable_dng import FIRMWARE_WHITE, display_codes, embedded_jpeg, firmware_curve
 
@@ -34,14 +34,14 @@ def detail(standard, preview, b, c):
     ref, first, second = [blocks(arr, 8) for arr in (standard, b, c)]
     bright = ref >= 200
     if not bright.any():
-        raise ValueError("Missing evening highlights")
+        raise ValueError("Missing highlights")
     e1, e2 = [np.abs(arr - ref)[bright] for arr in (first, second)]
     gain = e1 - e2
     base, before, after = [blocks(arr, 32) for arr in (preview, b, c)]
     shadow = base < 32
     change = (after - before)[shadow]
     if not change.size:
-        raise ValueError("Missing evening shadows")
+        raise ValueError("Missing shadows")
     return {
         "within_one_level_b_c": [int((e <= 1).sum()) for e in (e1, e2)],
         "improved_over_one": int((gain > 1).sum()), "worsened_over_one": int((gain < -1).sum()),
@@ -130,6 +130,10 @@ def chart_metrics(b, c, curve):
         results[name] = {"levels_173_254": int(group.sum()),
                          "mae_173_254_b_c": [rounded(np.abs(p.mean(axis=1) - target)[group].mean())
                                             for p in patches]}
+        # Exploratory check for the narrower range that lost accuracy on the original levels.
+        results[name]["brightness_210_239"] = band_comparison(
+            target[mask], patches[0][mask].mean(axis=1), patches[1][mask].mean(axis=1), 210, 240
+        )
     results["patches"] = [{"raw": int(code), "standard": int(value),
                             "b": u.round(4).tolist(), "c": v.round(4).tolist()}
                            for code, value, u, v in zip(codes, target, *patches)]
@@ -161,6 +165,8 @@ def compare(sources, candidates, earlier, later):
         if name == "Tree":
             result = compare_images(standard, preview, *frames)
             result["h2_checks"] = scene_checks(standard, preview, frames[1])
+            result["standard_white_8x8"] = white_coverage(standard, frames)
+            result["detail"] = detail(standard, preview, *frames)
         else:
             result = chart_metrics(*frames, curve)
         results[name] = {"exports": exports, "measurements": result}

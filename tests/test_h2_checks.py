@@ -40,6 +40,8 @@ class H2ChecksTest(unittest.TestCase):
         self.assertEqual(report["original"]["levels_173_254"], 28)
         self.assertEqual(report["original"]["mae_173_254_b_c"], [0, 0])
         self.assertEqual(report["extra"]["mae_173_254_b_c"], [0, 2])
+        self.assertEqual(report["original"]["brightness_210_239"]["tied"], 10)
+        self.assertEqual(report["extra"]["brightness_210_239"]["farther"], 9)
         with self.assertRaisesRegex(ValueError, "chart"):
             chart_metrics(target, actual[:-256], curve)
         with self.assertRaisesRegex(ValueError, "chart"):

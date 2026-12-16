@@ -424,12 +424,37 @@ The 3072 × 4096 sRGB JPEG from Lightroom 12.0.11 on Android identified the C DN
 
 Use the 78 near-white tree regions and the 28 original chart levels at 173–254 as separate checks. For the chart, average each level over the two backgrounds before computing the error and score the extra 32 levels separately. This keeps the primary chart score comparable to the H2 projection. Also check the full tree frame and white locations. A new daylight photo with textured whites remains the first independent test of H2. These results describe how Lightroom renders the corrected phone data against firmware Standard. Matching the physical Leica sensor requires separate paired captures.
 
+### H2 on the tree and chart
+
+Lightroom 12.0.11 on Android returned the plain 3072 × 4096 tree and the 1024 × 1024 chart. Both have the expected DNG filename, custom 16-point curve and detail settings. The tree registered at zero offset. Within each H1/H2 pair only the source filename and master curve changed among the Camera Raw fields (75 for the tree, 72 for the chart). JPEG sampling, quantisation and ICC profiles matched within each pair. We verified the RAW samples and preview against the [input hashes](handset-lightroom-h2-controls.json). [Measurements and export metadata](handset-lightroom-h2-tree-chart.json)
+
+| Mean absolute error in grey levels | Count | H1 | H2 |
+| --- | ---: | ---: | ---: |
+| Tree highlights, 200–255 | 442 | 1.4390 | 1.0989 |
+| Tree near white, 240–255 | 78 | 1.5952 | 1.4826 |
+| Tree, 240 to below 250 | 33 | 0.8499 | 0.9134 |
+| Tree, 250–255 | 45 | 2.1417 | 1.9000 |
+| Tree shadows, below 32 | 1,576 | 0.6515 | 0.6515 |
+| Whole tree | 12,288 | 0.8048 | 0.8085 |
+| Chart, original 173–254 levels | 28 | 2.2179 | 3.0636 |
+| Chart, extra 173–254 levels | 21 | 2.3326 | 3.4381 |
+
+The highlight groups overlap. They use 8 × 8 means from uncompressed Standard. Whole-frame and shadow comparisons use the embedded Standard JPEG at 32 × 32. Each chart level averages the central 16 × 16 pixels from both surrounds before scoring.
+
+**Tree.** Of 442 highlights, 312 moved closer, 125 farther away and five tied. Error fell 23.6%. For the 78 near-white regions, 57 improved, 20 worsened and one tied. The 7.1% reduction came from the brightest 45, where 43 improved. Error in the other 33 rose slightly. At 4 × 4 the near-white error fell from 1.7827 to 1.6792 across 587 regions. At 16 × 16 it rose from 1.5508 to 1.5734 across just nine regions. White pixels increased from 260 to 330, all within the 7,487 locations that reached display white in Standard.
+
+**Exploratory checks.** Of the 78 near-white regions in Standard, 11 were entirely white, 63 contained at least one white pixel plus darker samples, and just four had no white pixels. Among the 27 regions averaging 220 to below 230 with no white pixels, all moved closer, reducing error from 2.1921 to 0.6082. On the evening photograph none of the 621 regions in that band contained white, and 611 improved. This split describes display values in the reference. It does not measure sensor clipping.
+
+**Chart.** Error across the original 28 highlights rose 38.1%. All ten original levels from 210 to below 240 moved further below Standard. The nine extra levels in this range did too. For example, a target of 225 measured 223.69 in H1 and 221.00 in H2. In the evening photograph the 621 regions from 220 to below 230 started too bright by 2.90 on average, then ended within 0.01 in mean signed difference. Reducing the lift helped the photograph and deepened the chart deficit. The scene content, RAW range and detail settings differ across the tests. These observations cannot isolate the responsible Lightroom stage.
+
+**Decision.** Retain both candidates. H2 leads on photographic highlights and H1 on the chart. Both photographs informed H2. Keep the application default unchanged and compare both curves without refitting on one new 1× Standard capture in daylight. Include bright white folds with visible texture and a darker subject. Count the 8 × 8 groups before import, including the 240–255 regions with zero, some or all pixels at 255. Keep each group separate and report empty groups as unmeasured. Check the whole frame, shadows and white locations alongside the brightness bands. These comparisons measure firmware Standard on phone data. Physical sensor matching is still open.
+
 ## Research sequence
 
 1. **Establish how subjects turn grey.** Begin with the 15 Ultra 1× lens and a neutral Leica setup. Obtain matched linear captures on both cameras of a grey scale, coloured patches, skin, foliage and saturated textiles under daylight and tungsten. Record the bodies, lenses, filters, ISO and exposure. Register patch regions and normalise exposure on an unclipped neutral patch. Fit the phone channel contributions to the Leica linear readings. Report the error for each colour and repeat on held-out subjects and light sources. A grey ramp alone cannot identify how strongly red, green and blue should contribute.
 2. **Measure the body controls.** Capture a highlight ramp and an edge target at Low, Standard and High contrast with sharpness fixed. Then vary sharpness with contrast fixed at Standard. Sweep all seven tones on a neutral ramp at fixed exposure and compare the RGB values across the ramp. Repeat the edge test at higher ISO. A DNG/JPEG pair on 5.26.35.51 would also check the firmware version used for the extracted curves.
 3. **Extend the desktop DNG tests.** The 15 Ultra sample verifies editability, three contrast settings and preservation of highlights. Add measured toning and sharpening to the preview when the body controls have supporting captures, then repeat the check for identical linear pixels.
-4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Check H2 on the tree and chart and test the leading curves on new daylight whites, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
+4. **Compare the opening look and editing behaviour.** The paired chart isolated the effect of Clarity. Compare H1 and H2 on new daylight whites, then compare equivalent edits on matched phone and Leica captures. [Adobe DNG specification and SDK](https://helpx.adobe.com/camera-raw/digital-negative.html)
 
 The first unresolved image-quality question is how the phone maps colour into the Leica's single RAW channel. The release decision for a shared M9 app profile comes after the sensor, JPEG and editor comparisons.
 
@@ -538,7 +563,7 @@ python3 tools/scene_curve_trial.py refine build/evening/M10M_Evening_B_H1.dng bu
 python3 tools/scene_curve_trial.py score --refine build/evening/M10M_Evening_B_H1.dng build/evening/M10M_Evening_C_H2.dng /path/to/B.jpg /path/to/C.jpg
 ```
 
-Reproduce the H2 evening measurements with the verified B and C files. Generate the next two candidates from the plain H1 tree and the 1024 × 1024 H1 chart. The compare command requires both new JPEG exports at original size with metadata and unchanged development settings.
+Reproduce the H2 evening measurements with the verified B and C files. Generate the next two candidates from the plain H1 tree and the 1024 × 1024 H1 chart. The compare command reads both JPEG exports at original size with metadata and unchanged development settings.
 
 ```sh
 python3 tools/h2_checks.py evening build/evening/M10M_Evening_B_H1.dng build/evening/M10M_Evening_C_H2.dng /path/to/B.jpg /path/to/C.jpg
@@ -548,4 +573,11 @@ python3 tools/h2_checks.py compare \
     --candidates build/h2/M10M_H2_Tree.dng build/h2/M10M_H2_Chart.dng \
     --earlier /path/to/M10M_H1_Plain.jpg /path/to/M10M_H1_Chart.jpg \
     --later /path/to/M10M_H2_Tree.jpg /path/to/M10M_H2_Chart.jpg
+```
+
+For a new daylight exposure the generator accepts the original matching 0.2.4 Standard pair. It writes just the H1 and H2 DNGs for import. The original make command still produces A and B. A replay with the original evening pair reproduced the SHA-256 hashes of both previous B and C files. Export both daylight DNGs unchanged from Lightroom with original dimensions and metadata.
+
+```sh
+python3 tools/scene_curve_trial.py make --refine /path/to/phone.dng /path/to/phone.jpg build/daylight Daylight
+python3 tools/scene_curve_trial.py score --refine build/daylight/M10M_Daylight_B_H1.dng build/daylight/M10M_Daylight_C_H2.dng /path/to/M10M_Daylight_B_H1.jpg /path/to/M10M_Daylight_C_H2.jpg
 ```
