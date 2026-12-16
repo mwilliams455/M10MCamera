@@ -1,0 +1,570 @@
+{
+  "exports": [
+    {
+      "name": "M10M_Evening_B_H1.jpg",
+      "format": "JPEG",
+      "exif_present": true,
+      "xmp_present": true,
+      "software": "Adobe Lightroom 12.0.11 (Android)",
+      "camera_raw_settings": {
+        "RawFileName": "M10M_Evening_B_H1.dng",
+        "Version": "19.0.1",
+        "ProcessVersion": "15.4",
+        "Exposure2012": "0.00",
+        "Contrast2012": "0",
+        "Highlights2012": "0",
+        "Shadows2012": "0",
+        "Whites2012": "0",
+        "Blacks2012": "0",
+        "Texture": "0",
+        "Clarity2012": "0",
+        "Dehaze": "0",
+        "Sharpness": "50",
+        "SharpenRadius": "+1.4",
+        "SharpenDetail": "25",
+        "SharpenEdgeMasking": "50",
+        "LuminanceSmoothing": "25",
+        "ToneCurveName2012": "Custom",
+        "HasCrop": "False",
+        "AlreadyApplied": "True",
+        "ToneCurvePV2012": [
+          "0, 0",
+          "7, 7",
+          "12, 12",
+          "30, 26",
+          "46, 38",
+          "58, 48",
+          "66, 55",
+          "87, 76",
+          "95, 85",
+          "123, 118",
+          "147, 145",
+          "173, 173",
+          "184, 184",
+          "204, 207",
+          "240, 245",
+          "255, 255"
+        ]
+      },
+      "icc_description": "sRGB IEC61966-2.1",
+      "sha256": "bef02be4817455e95481328bc39e53b2fcc958ffe2a590551ddb54f422439c2f",
+      "upright_size": [
+        3072,
+        4096
+      ],
+      "registration": {
+        "reference_offset_xy_pixels": [
+          0,
+          0
+        ],
+        "correlation": 0.9272
+      },
+      "checks": {
+        "firmware_white": 100,
+        "export_white": 11,
+        "export_white_outside_firmware_white": 0,
+        "whole_32px_p95": 1.4326,
+        "lower_mid_32px_count": 4630,
+        "lower_mid_32px_mae": 0.4693,
+        "highlights_by_scale": [
+          {
+            "side": 4,
+            "lower": 200,
+            "regions": 17716,
+            "mae": 1.3188,
+            "bias": 0.7983
+          },
+          {
+            "side": 4,
+            "lower": 240,
+            "regions": 8,
+            "mae": 1.6484,
+            "bias": 0.0703
+          },
+          {
+            "side": 8,
+            "lower": 200,
+            "regions": 4200,
+            "mae": 1.2678,
+            "bias": 0.9114
+          },
+          {
+            "side": 16,
+            "lower": 200,
+            "regions": 938,
+            "mae": 1.2576,
+            "bias": 1.1025
+          }
+        ]
+      }
+    },
+    {
+      "name": "M10M_Evening_C_H2.jpg",
+      "format": "JPEG",
+      "exif_present": true,
+      "xmp_present": true,
+      "software": "Adobe Lightroom 12.0.11 (Android)",
+      "camera_raw_settings": {
+        "RawFileName": "M10M_Evening_C_H2.dng",
+        "Version": "19.0.1",
+        "ProcessVersion": "15.4",
+        "Exposure2012": "0.00",
+        "Contrast2012": "0",
+        "Highlights2012": "0",
+        "Shadows2012": "0",
+        "Whites2012": "0",
+        "Blacks2012": "0",
+        "Texture": "0",
+        "Clarity2012": "0",
+        "Dehaze": "0",
+        "Sharpness": "50",
+        "SharpenRadius": "+1.4",
+        "SharpenDetail": "25",
+        "SharpenEdgeMasking": "50",
+        "LuminanceSmoothing": "25",
+        "ToneCurveName2012": "Custom",
+        "HasCrop": "False",
+        "AlreadyApplied": "True",
+        "ToneCurvePV2012": [
+          "0, 0",
+          "7, 7",
+          "12, 12",
+          "30, 26",
+          "46, 38",
+          "58, 48",
+          "66, 55",
+          "87, 76",
+          "123, 118",
+          "147, 145",
+          "173, 173",
+          "184, 184",
+          "204, 207",
+          "224, 227",
+          "240, 245",
+          "255, 255"
+        ]
+      },
+      "icc_description": "sRGB IEC61966-2.1",
+      "sha256": "b6c6deb9e387912d9a69e35cb6ebaff5c0539b610f43ed58981437c30ab76f81",
+      "upright_size": [
+        3072,
+        4096
+      ],
+      "registration": {
+        "reference_offset_xy_pixels": [
+          0,
+          0
+        ],
+        "correlation": 0.9272
+      },
+      "checks": {
+        "firmware_white": 100,
+        "export_white": 16,
+        "export_white_outside_firmware_white": 0,
+        "whole_32px_p95": 1.3678,
+        "lower_mid_32px_count": 4630,
+        "lower_mid_32px_mae": 0.4694,
+        "highlights_by_scale": [
+          {
+            "side": 4,
+            "lower": 200,
+            "regions": 17716,
+            "mae": 0.695,
+            "bias": 0.0123
+          },
+          {
+            "side": 4,
+            "lower": 240,
+            "regions": 8,
+            "mae": 1.5078,
+            "bias": 0.0859
+          },
+          {
+            "side": 8,
+            "lower": 200,
+            "regions": 4200,
+            "mae": 0.5637,
+            "bias": 0.0938
+          },
+          {
+            "side": 16,
+            "lower": 200,
+            "regions": 938,
+            "mae": 0.4423,
+            "bias": 0.2353
+          }
+        ]
+      }
+    }
+  ],
+  "comparison_by_side": {
+    "8": [
+      {
+        "range": [
+          200,
+          256
+        ],
+        "count": 4200,
+        "before_mae": 1.2678,
+        "after_mae": 0.5637,
+        "mean_change": -0.8176,
+        "closer": 3118,
+        "farther": 1021,
+        "tied": 61
+      },
+      {
+        "range": [
+          200,
+          210
+        ],
+        "count": 2335,
+        "before_mae": 0.78,
+        "after_mae": 0.6515,
+        "mean_change": 0.0099,
+        "closer": 1458,
+        "farther": 819,
+        "tied": 58
+      },
+      {
+        "range": [
+          210,
+          220
+        ],
+        "count": 1243,
+        "before_mae": 1.3681,
+        "after_mae": 0.4804,
+        "mean_change": -1.3345,
+        "closer": 1048,
+        "farther": 192,
+        "tied": 3
+      },
+      {
+        "range": [
+          220,
+          230
+        ],
+        "count": 621,
+        "before_mae": 2.8985,
+        "after_mae": 0.4004,
+        "mean_change": -2.8915,
+        "closer": 611,
+        "farther": 10,
+        "tied": 0
+      },
+      {
+        "range": [
+          230,
+          240
+        ],
+        "count": 1,
+        "before_mae": 3.0469,
+        "after_mae": 0.3594,
+        "mean_change": -2.6875,
+        "closer": 1,
+        "farther": 0,
+        "tied": 0
+      },
+      {
+        "range": [
+          240,
+          256
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          250,
+          256
+        ],
+        "count": 0
+      }
+    ],
+    "32": [
+      {
+        "range": [
+          0,
+          256
+        ],
+        "count": 12288,
+        "before_mae": 0.5153,
+        "after_mae": 0.501,
+        "mean_change": -0.0104,
+        "closer": 3390,
+        "farther": 4516,
+        "tied": 4382
+      },
+      {
+        "range": [
+          0,
+          16
+        ],
+        "count": 611,
+        "before_mae": 0.4383,
+        "after_mae": 0.4383,
+        "mean_change": -0.0,
+        "closer": 1,
+        "farther": 1,
+        "tied": 609
+      },
+      {
+        "range": [
+          16,
+          32
+        ],
+        "count": 2825,
+        "before_mae": 0.3123,
+        "after_mae": 0.3123,
+        "mean_change": 0.0,
+        "closer": 67,
+        "farther": 80,
+        "tied": 2678
+      },
+      {
+        "range": [
+          32,
+          96
+        ],
+        "count": 4630,
+        "before_mae": 0.4693,
+        "after_mae": 0.4694,
+        "mean_change": -0.0017,
+        "closer": 1794,
+        "farther": 1809,
+        "tied": 1027
+      },
+      {
+        "range": [
+          96,
+          173
+        ],
+        "count": 3511,
+        "before_mae": 0.6988,
+        "after_mae": 0.7078,
+        "mean_change": 0.0089,
+        "closer": 1076,
+        "farther": 2367,
+        "tied": 68
+      },
+      {
+        "range": [
+          173,
+          256
+        ],
+        "count": 711,
+        "before_mae": 0.782,
+        "after_mae": 0.4894,
+        "mean_change": -0.2125,
+        "closer": 452,
+        "farther": 259,
+        "tied": 0
+      }
+    ]
+  },
+  "standard_white_8x8": [
+    {
+      "range": [
+        200,
+        256
+      ],
+      "standard_white": "none",
+      "count": 4199,
+      "before_mae": 1.268,
+      "after_mae": 0.5637,
+      "mean_change": -0.8178,
+      "closer": 3118,
+      "farther": 1020,
+      "tied": 61,
+      "bias_before_after": [
+        0.9115,
+        0.0937
+      ]
+    },
+    {
+      "range": [
+        200,
+        256
+      ],
+      "standard_white": "some",
+      "count": 1,
+      "before_mae": 0.4219,
+      "after_mae": 0.5781,
+      "mean_change": 0.1562,
+      "closer": 0,
+      "farther": 1,
+      "tied": 0,
+      "bias_before_after": [
+        0.4219,
+        0.5781
+      ]
+    },
+    {
+      "range": [
+        200,
+        256
+      ],
+      "standard_white": "all",
+      "count": 0
+    },
+    {
+      "range": [
+        220,
+        230
+      ],
+      "standard_white": "none",
+      "count": 621,
+      "before_mae": 2.8985,
+      "after_mae": 0.4004,
+      "mean_change": -2.8915,
+      "closer": 611,
+      "farther": 10,
+      "tied": 0,
+      "bias_before_after": [
+        2.8985,
+        0.007
+      ]
+    },
+    {
+      "range": [
+        220,
+        230
+      ],
+      "standard_white": "some",
+      "count": 0
+    },
+    {
+      "range": [
+        220,
+        230
+      ],
+      "standard_white": "all",
+      "count": 0
+    },
+    {
+      "range": [
+        240,
+        256
+      ],
+      "standard_white": "none",
+      "count": 0
+    },
+    {
+      "range": [
+        240,
+        256
+      ],
+      "standard_white": "some",
+      "count": 0
+    },
+    {
+      "range": [
+        240,
+        256
+      ],
+      "standard_white": "all",
+      "count": 0
+    }
+  ],
+  "detail": {
+    "within_one_level_b_c": [
+      2133,
+      3572
+    ],
+    "improved_over_one": 1178,
+    "worsened_over_one": 11,
+    "shadow_regions": 3436,
+    "shadow_unchanged": 3287,
+    "shadow_max_change": 0.0186,
+    "shadow_mae_b_c": [
+      0.3347,
+      0.3347
+    ],
+    "white_in_both": 9
+  },
+  "predicted_from_b_vs_actual_c_bright_mae": 0.0769,
+  "areas": {
+    "Blinds": {
+      "box_ltrb": [
+        216,
+        128,
+        552,
+        512
+      ],
+      "standard": 158.3663,
+      "standard_stddev_8px_means": 2.5476,
+      "b": 159.1704,
+      "b_stddev_8px_means": 2.2282,
+      "c": 159.2076,
+      "c_stddev_8px_means": 2.2339
+    },
+    "White fabric": {
+      "box_ltrb": [
+        1120,
+        1760,
+        1248,
+        1824
+      ],
+      "standard": 224.0155,
+      "standard_stddev_8px_means": 4.4038,
+      "b": 227.304,
+      "b_stddev_8px_means": 4.6245,
+      "c": 224.4856,
+      "c_stddev_8px_means": 4.1343
+    },
+    "Reflections": {
+      "box_ltrb": [
+        16,
+        936,
+        504,
+        1104
+      ],
+      "standard": 49.2083,
+      "standard_stddev_8px_means": 37.9983,
+      "b": 49.2591,
+      "b_stddev_8px_means": 37.2689,
+      "c": 49.2553,
+      "c_stddev_8px_means": 37.2588
+    },
+    "Sofa weave": {
+      "box_ltrb": [
+        2496,
+        1328,
+        2832,
+        1656
+      ],
+      "standard": 83.6297,
+      "standard_stddev_8px_means": 19.257,
+      "b": 83.613,
+      "b_stddev_8px_means": 17.0392,
+      "c": 83.6078,
+      "c_stddev_8px_means": 17.035
+    },
+    "Cat fur": {
+      "box_ltrb": [
+        1624,
+        2552,
+        1992,
+        2768
+      ],
+      "standard": 150.7609,
+      "standard_stddev_8px_means": 33.1213,
+      "b": 151.1559,
+      "b_stddev_8px_means": 32.3656,
+      "c": 151.1929,
+      "c_stddev_8px_means": 32.4114
+    },
+    "Foreground": {
+      "box_ltrb": [
+        1264,
+        3328,
+        2112,
+        3824
+      ],
+      "standard": 26.3442,
+      "standard_stddev_8px_means": 3.7027,
+      "b": 26.3429,
+      "b_stddev_8px_means": 3.3697,
+      "c": 26.3429,
+      "c_stddev_8px_means": 3.3697
+    }
+  }
+}

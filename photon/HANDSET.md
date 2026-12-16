@@ -1,6 +1,8 @@
 # M10M Camera 0.1.0
 
-This standalone PhotonCamera port test installs as `com.m10mproject.m10mcam.photon` on Android 10 or later. It uses the shared M10M renderer, PhotonCamera's gravity-based still orientation and an isolated Camera2 capture screen. The rear camera must expose ordinary Bayer RAW. The camera menu lists the available RAW streams and their actual focal lengths. The M9 app's profile selector is a later integration point.
+Version 0.1.0 is the 90,863-byte standalone Android calibration app. It uses its own Camera2 capture screen and shares one upstream PhotonCamera class for still orientation. Version 0.2.0 runs inside the full PhotonCamera app and installs over 0.1.0. [Full PhotonCamera build and capture guide](full/README.md)
+
+The calibration app installs as `com.m10mproject.m10mcam.photon` on Android 10 or later. Its camera menu lists rear Bayer RAW streams and their focal lengths.
 
 ## Photograph a comparison
 

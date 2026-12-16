@@ -1,0 +1,125 @@
+{
+  "adobe_sdk": "dng_validate, version 1.7.1 (2502) (64-bit)",
+  "libraw": [
+    0,
+    22,
+    2
+  ],
+  "source_sha256": "95c17643b54ffc179dbe80b26ff73477fcc23be3a0d4083eeccef1c00269b565",
+  "firmware_standard_curve_sha256": "48062fc4e8001c84bdf3a5ff8c8daf8b36970fcd1f965c140e34c0a6a6a2c555",
+  "nominal_white": 15000.0,
+  "declared_white": 60000,
+  "baseline_exposure_ev": 2,
+  "linear_le16_sha256": "02fbb4f359bb831702e41927e2f89551f42eb1d1bd5f06c9688eb4312dc7fd10",
+  "compressed_raw_tiles_sha256": "85c9d413fc483305437f2f4ddce428f3a915a10ec5536cce90ee14c9ad6ddf13",
+  "embedded_jpeg_sha256": "82312ddb44bf4b323511c18c578d007893a4de7f5e0afa2497e03799e6bf136c",
+  "reference_mean_grey": 107.7313,
+  "synthetic_ramp": {
+    "tested_scales_and_balanced_grey_errors": {
+      "1/16": 5.7431,
+      "1/8": 5.1024,
+      "3/16": 4.5848,
+      "1/4": 4.1502,
+      "5/16": 3.793,
+      "3/8": 3.5127,
+      "7/16": 3.3147,
+      "1/2": 3.2343,
+      "9/16": 3.2958,
+      "5/8": 3.4919,
+      "11/16": 3.8341,
+      "3/4": 4.3736,
+      "13/16": 5.1444,
+      "7/8": 5.905,
+      "15/16": 6.6629,
+      "1": 7.4154
+    },
+    "selected": "1/2",
+    "sample_greys": [
+      {
+        "linear_code": 75,
+        "firmware": 9,
+        "sdk_default": 0,
+        "sdk_selected": 0
+      },
+      {
+        "linear_code": 150,
+        "firmware": 17,
+        "sdk_default": 0,
+        "sdk_selected": 3
+      },
+      {
+        "linear_code": 300,
+        "firmware": 30,
+        "sdk_default": 7,
+        "sdk_selected": 23
+      },
+      {
+        "linear_code": 600,
+        "firmware": 53,
+        "sdk_default": 40,
+        "sdk_selected": 55
+      },
+      {
+        "linear_code": 1200,
+        "firmware": 95,
+        "sdk_default": 90,
+        "sdk_selected": 98
+      },
+      {
+        "linear_code": 2700,
+        "firmware": 165,
+        "sdk_default": 160,
+        "sdk_selected": 164
+      },
+      {
+        "linear_code": 5400,
+        "firmware": 216,
+        "sdk_default": 212,
+        "sdk_selected": 213
+      },
+      {
+        "linear_code": 10800,
+        "firmware": 250,
+        "sdk_default": 247,
+        "sdk_selected": 247
+      },
+      {
+        "linear_code": 15000,
+        "firmware": 255,
+        "sdk_default": 255,
+        "sdk_selected": 255
+      }
+    ]
+  },
+  "handset_photo": {
+    "original": {
+      "dng_sha256": "ed7f9447c6046e2a3d31f44975a6538ddd032140d5d225f1f7281fd79d48e3b3",
+      "adobe_sdk": {
+        "grey_sha256": "f6b1ce54fcc0120cabf6d19513ec60bd679b194afbf16eb910de0140c640c7ce",
+        "mean_grey": 99.9294,
+        "mean_absolute_32x32_block_error": 7.802
+      },
+      "libraw": {
+        "grey_sha256": "4dbb77721930ba333ef36ca795a51136179ed7240dc13acb6b276cdafde05c08",
+        "mean_grey": 154.1814,
+        "mean_absolute_32x32_block_error": 46.4501
+      },
+      "adobe_black_where_firmware_is_positive": 1512353
+    },
+    "selected": {
+      "dng_sha256": "180d760cdebec04caaaa897d7641d006f74f6d7a59b8a526eac401055f6369e0",
+      "adobe_sdk": {
+        "grey_sha256": "d9431e833c14ce15600c5bb6afaf050ac9063497cf561190464f4793a659707c",
+        "mean_grey": 106.5309,
+        "mean_absolute_32x32_block_error": 2.132
+      },
+      "libraw": {
+        "grey_sha256": "4dbb77721930ba333ef36ca795a51136179ed7240dc13acb6b276cdafde05c08",
+        "mean_grey": 154.1814,
+        "mean_absolute_32x32_block_error": 46.4501
+      },
+      "adobe_black_where_firmware_is_positive": 949637
+    },
+    "positive_firmware_pixels_restored_above_adobe_black": 562716
+  }
+}

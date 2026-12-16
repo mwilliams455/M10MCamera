@@ -58,6 +58,12 @@ final class RawLens {
         return lenses;
     }
 
+    static RawLens selected(String openId, String physical, CameraCharacteristics cc) {
+        List<RawLens> one = new ArrayList<>();
+        if (!add(one, openId, physical, cc)) throw new IllegalArgumentException("This lens has no compatible rear Bayer RAW stream");
+        return one.get(0);
+    }
+
     private static boolean add(List<RawLens> lenses, String id, String physical, CameraCharacteristics cc) {
         if (!Integer.valueOf(CameraCharacteristics.LENS_FACING_BACK).equals(cc.get(CameraCharacteristics.LENS_FACING))) return false;
         Integer cfa = cc.get(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT);

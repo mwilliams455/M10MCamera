@@ -1,5 +1,7 @@
 # M10 Monochrom rendering evidence
 
+The device and DNG study connects these firmware records to the physical camera's controls, its embedded preview and the RAW values available to an editor. It includes the toning-register trace and the camera-to-camera calibration work still needed. [Device features, curves and editable DNG research](m10m-device-and-dng.md)
+
 ## What the firmware selects
 
 The supplied M10-M 5.26.35.51 update and Leica's downloadable copy have SHA-256 `ddff1ae142e74b45a539dc689d1ae0ddf930448747d7314223c05559d6553efd`. Both the existing M10-R unpacker and this project's decoder produced the same 130,998,114-byte image from the eight COMP chunks. Its directory contains 108 sections. Section 80, `IMG Calibration Data/data/calib/B2Y.bin`, contains 142 calibration records. The extractor resolves the contrast keys by name. [Firmware hashes and record offsets](firmware.json) · [M10-R decoder used for cross-checking](https://github.com/mwilliams455/M10rCamera/blob/c4230e7a33fa7317bbf77ccf95c1d55c92739863/tools/m10r_unpack.py)
@@ -29,6 +31,10 @@ Addresses are virtual addresses in the M10M IMG-System. Section offset 4 maps to
 Each expanded table has 32,768 entries. For input `x`, take the 16-bit anchor for group `x >> 4`, then add the stored increments through position `x & 15` inclusive. Position zero always holds a zero increment. All three tables are nondecreasing and range from 0 to 16,383. The stored M10M increments matter within a group. Replacing them with linear interpolation between adjacent anchors discards information.
 
 To reproduce the instruction trace locally, install `capstone>=5,<6` and run `python3 tools/trace_gamma.py /path/to/M10-M-5.26.35.51-Customer.FW`. The extract and trace commands also accept the checksum-verified decoded image. Generated LUTs and camera firmware stay local to the build.
+
+### JPEG sharpness
+
+The B2Y directory also has combined sharpness and ISO keys. In still mode (`_B2YMODE:STILL_SHARPNESS`), record type `0x10` selects three different payloads for Low, Medium and High at each of the 33 listed ISO values from 100 to 200,000. At ISO 160, for example, the indices are 93, 100 and 107. Record type `0x0F` also changes with sharpness. In normal live view (`SLIVE`), those two record types select identical payloads across the three sharpness settings at each ISO. The next firmware question is how the image processor applies these records to pixel detail. The phone currently exposes contrast.
 
 ## Physical-camera comparison
 
@@ -60,4 +66,4 @@ The Redmi Note 8T reference is a 4000 × 3000 Bayer DNG with black level 64 and 
 | Standard | `3352c376fd543297eed1283507e500b6fbd2d02cddfb916767e7189c8169239a` |
 | High | `ce67cae592673d6d7ad09b4b9eb2e86b24b93c152f6bd69038f95f979800a3c8` |
 
-The source DNG has SHA-256 `b9284b49a1f583d4a11319c4a55090df7d946c19caa97d735a3f207a9c67bea3`. The comparison image resizes each render for display. The Xiaomi 15 Ultra and live Camera2 capture have yet to be tested. [Source DNG, CC0](https://raw.pixls.us/getfile.php/4003/nice/Xiaomi%20-%20Redmi%20Note%208T%20-%2016bit%20%284%3A3%29.dng) · [Low, Standard and High comparison](phone-contrast.jpg)
+The source DNG has SHA-256 `b9284b49a1f583d4a11319c4a55090df7d946c19caa97d735a3f207a9c67bea3`. The comparison image resizes each render for display. Subsequent Xiaomi 15 Ultra tests cover live Camera2 capture and full-resolution rendering. [Source DNG, CC0](https://raw.pixls.us/getfile.php/4003/nice/Xiaomi%20-%20Redmi%20Note%208T%20-%2016bit%20%284%3A3%29.dng) · [Low, Standard and High comparison](phone-contrast.jpg) · [Xiaomi 1× field result](../photon/full/README.md#xiaomi-15-ultra-field-result-and-renderer-reference)

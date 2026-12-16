@@ -1,0 +1,284 @@
+{
+  "rawpy": "0.28.0",
+  "libraw": [
+    0,
+    22,
+    2
+  ],
+  "average_error_unit": "8-bit grey levels, 32 by 32 block means",
+  "standard_first_input_at_white": 12399,
+  "pairs": [
+    {
+      "dng": "01.dng",
+      "paired_jpeg": "04.jpg",
+      "firmware": "2.12.8.0",
+      "photometric": 34892,
+      "samples_per_pixel": 1,
+      "bits_per_sample": 16,
+      "stored_width_height": [
+        7872,
+        5208
+      ],
+      "default_crop_origin": [
+        4,
+        4
+      ],
+      "default_crop_size": [
+        7864,
+        5200
+      ],
+      "black_white": [
+        0,
+        15000
+      ],
+      "cfa_pattern": false,
+      "profile_tone_curve": false,
+      "dng_version": [
+        1,
+        4,
+        0,
+        0
+      ],
+      "dng_backward_version": [
+        1,
+        3,
+        0,
+        0
+      ],
+      "baseline_exposure_ev": 0.0,
+      "as_shot_neutral": false,
+      "color_matrix_1_or_2": false,
+      "extra_camera_profiles": false,
+      "profile_name": "LEICA M10",
+      "look_table_dimensions": [
+        3,
+        2,
+        1
+      ],
+      "identity_look_table": true,
+      "embedded_preview_sizes": [
+        [
+          7840,
+          5184
+        ],
+        [
+          1440,
+          960
+        ],
+        [
+          160,
+          120
+        ]
+      ],
+      "preview_vs_jpeg_grey_levels": 0.1001,
+      "pixels_at_standard_white_but_below_raw_white": 34343,
+      "distinct_linear_codes_in_that_interval": 2601,
+      "libraw_channels": 1,
+      "libraw_default_vs_jpeg_grey_levels": 8.1073
+    },
+    {
+      "dng": "02.dng",
+      "paired_jpeg": "16.jpg",
+      "firmware": "2.12.8.0",
+      "photometric": 34892,
+      "samples_per_pixel": 1,
+      "bits_per_sample": 16,
+      "stored_width_height": [
+        7872,
+        5208
+      ],
+      "default_crop_origin": [
+        4,
+        4
+      ],
+      "default_crop_size": [
+        7864,
+        5200
+      ],
+      "black_white": [
+        0,
+        15000
+      ],
+      "cfa_pattern": false,
+      "profile_tone_curve": false,
+      "dng_version": [
+        1,
+        4,
+        0,
+        0
+      ],
+      "dng_backward_version": [
+        1,
+        3,
+        0,
+        0
+      ],
+      "baseline_exposure_ev": 0.0,
+      "as_shot_neutral": false,
+      "color_matrix_1_or_2": false,
+      "extra_camera_profiles": false,
+      "profile_name": "LEICA M10",
+      "look_table_dimensions": [
+        3,
+        2,
+        1
+      ],
+      "identity_look_table": true,
+      "embedded_preview_sizes": [
+        [
+          7840,
+          5184
+        ],
+        [
+          1440,
+          960
+        ],
+        [
+          160,
+          120
+        ]
+      ],
+      "preview_vs_jpeg_grey_levels": 0.0504,
+      "pixels_at_standard_white_but_below_raw_white": 348838,
+      "distinct_linear_codes_in_that_interval": 2601,
+      "libraw_channels": 1,
+      "libraw_default_vs_jpeg_grey_levels": 9.9996
+    },
+    {
+      "dng": "03.dng",
+      "paired_jpeg": "18.jpg",
+      "firmware": "2.12.8.0",
+      "photometric": 34892,
+      "samples_per_pixel": 1,
+      "bits_per_sample": 16,
+      "stored_width_height": [
+        7872,
+        5208
+      ],
+      "default_crop_origin": [
+        4,
+        4
+      ],
+      "default_crop_size": [
+        7864,
+        5200
+      ],
+      "black_white": [
+        0,
+        15000
+      ],
+      "cfa_pattern": false,
+      "profile_tone_curve": false,
+      "dng_version": [
+        1,
+        4,
+        0,
+        0
+      ],
+      "dng_backward_version": [
+        1,
+        3,
+        0,
+        0
+      ],
+      "baseline_exposure_ev": 0.0,
+      "as_shot_neutral": false,
+      "color_matrix_1_or_2": false,
+      "extra_camera_profiles": false,
+      "profile_name": "LEICA M10",
+      "look_table_dimensions": [
+        3,
+        2,
+        1
+      ],
+      "identity_look_table": true,
+      "embedded_preview_sizes": [
+        [
+          7840,
+          5184
+        ],
+        [
+          1440,
+          960
+        ],
+        [
+          160,
+          120
+        ]
+      ],
+      "preview_vs_jpeg_grey_levels": 0.0481,
+      "pixels_at_standard_white_but_below_raw_white": 88,
+      "distinct_linear_codes_in_that_interval": 85,
+      "libraw_channels": 1,
+      "libraw_default_vs_jpeg_grey_levels": 25.6857
+    },
+    {
+      "dng": "16.dng",
+      "paired_jpeg": "33.jpg",
+      "firmware": "2.12.8.0",
+      "photometric": 34892,
+      "samples_per_pixel": 1,
+      "bits_per_sample": 16,
+      "stored_width_height": [
+        7872,
+        5208
+      ],
+      "default_crop_origin": [
+        4,
+        4
+      ],
+      "default_crop_size": [
+        7864,
+        5200
+      ],
+      "black_white": [
+        0,
+        15000
+      ],
+      "cfa_pattern": false,
+      "profile_tone_curve": false,
+      "dng_version": [
+        1,
+        4,
+        0,
+        0
+      ],
+      "dng_backward_version": [
+        1,
+        3,
+        0,
+        0
+      ],
+      "baseline_exposure_ev": 0.0,
+      "as_shot_neutral": false,
+      "color_matrix_1_or_2": false,
+      "extra_camera_profiles": false,
+      "profile_name": "LEICA M10",
+      "look_table_dimensions": [
+        3,
+        2,
+        1
+      ],
+      "identity_look_table": true,
+      "embedded_preview_sizes": [
+        [
+          7840,
+          5184
+        ],
+        [
+          1440,
+          960
+        ],
+        [
+          160,
+          120
+        ]
+      ],
+      "preview_vs_jpeg_grey_levels": 0.0419,
+      "pixels_at_standard_white_but_below_raw_white": 127290,
+      "distinct_linear_codes_in_that_interval": 2601,
+      "libraw_channels": 1,
+      "libraw_default_vs_jpeg_grey_levels": 7.6839
+    }
+  ]
+}

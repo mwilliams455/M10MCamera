@@ -1,0 +1,255 @@
+{
+  "grey_units": "0-255",
+  "h2_points": [
+    [
+      0,
+      0
+    ],
+    [
+      7,
+      7
+    ],
+    [
+      12,
+      12
+    ],
+    [
+      30,
+      26
+    ],
+    [
+      46,
+      38
+    ],
+    [
+      58,
+      48
+    ],
+    [
+      66,
+      55
+    ],
+    [
+      87,
+      76
+    ],
+    [
+      123,
+      118
+    ],
+    [
+      147,
+      145
+    ],
+    [
+      173,
+      173
+    ],
+    [
+      184,
+      184
+    ],
+    [
+      204,
+      207
+    ],
+    [
+      224,
+      227
+    ],
+    [
+      240,
+      245
+    ],
+    [
+      255,
+      255
+    ]
+  ],
+  "chart_173_254": {
+    "patch_levels": 28,
+    "measured_a": 5.5906,
+    "measured_b": 2.2179,
+    "b_from_a_model_vs_actual_b": 0.0322,
+    "c_estimate_from_a": 3.0753,
+    "c_estimate_from_b": 3.0591
+  },
+  "evening": {
+    "measured_a": {
+      "bright_mae": 2.7272,
+      "grey_220_229_mae": 2.8896,
+      "near_white_mae": null,
+      "whole_mae": 0.527,
+      "shadow_mae": 0.3347
+    },
+    "measured_b": {
+      "bright_mae": 1.2678,
+      "grey_220_229_mae": 2.8985,
+      "near_white_mae": null,
+      "whole_mae": 0.5153,
+      "shadow_mae": 0.3347
+    },
+    "b_from_a_model_vs_actual_b_bright_mae": 0.0818,
+    "c_estimate_from_a": {
+      "bright_mae": 0.5675,
+      "grey_220_229_mae": 0.397,
+      "near_white_mae": null,
+      "whole_mae": 0.5022,
+      "shadow_mae": 0.3347
+    },
+    "c_estimate_from_b": {
+      "bright_mae": 0.556,
+      "grey_220_229_mae": 0.3949,
+      "near_white_mae": null,
+      "whole_mae": 0.5003,
+      "shadow_mae": 0.3347
+    },
+    "observed_220_229": {
+      "regions": 621,
+      "b_brighter_than_standard": 621,
+      "a_bias": -2.8896,
+      "b_bias": 2.8985
+    },
+    "observed_shadow": {
+      "regions": 3436,
+      "same_mean": 3416,
+      "max_change": 0.0088
+    },
+    "observed_white_in_both": 9,
+    "areas": {
+      "Blinds": {
+        "box_ltrb": [
+          216,
+          128,
+          552,
+          512
+        ],
+        "standard": 158.3663,
+        "preview": 158.3762,
+        "a": 159.1006,
+        "b": 159.1704,
+        "changed_pixels": 47087,
+        "estimate_c_from_a": 159.209,
+        "estimate_c_from_b": 159.2072
+      },
+      "White fabric": {
+        "box_ltrb": [
+          1120,
+          1760,
+          1248,
+          1824
+        ],
+        "standard": 224.0155,
+        "preview": 224.0309,
+        "a": 221.5515,
+        "b": 227.304,
+        "changed_pixels": 8192,
+        "estimate_c_from_a": 224.4994,
+        "estimate_c_from_b": 224.5037
+      },
+      "Reflections": {
+        "box_ltrb": [
+          16,
+          936,
+          504,
+          1104
+        ],
+        "standard": 49.2083,
+        "preview": 49.2022,
+        "a": 49.2384,
+        "b": 49.2591,
+        "changed_pixels": 5291,
+        "estimate_c_from_a": 49.2741,
+        "estimate_c_from_b": 49.2515
+      },
+      "Sofa weave": {
+        "box_ltrb": [
+          2496,
+          1328,
+          2832,
+          1656
+        ],
+        "standard": 83.6297,
+        "preview": 83.6245,
+        "a": 83.6114,
+        "b": 83.613,
+        "changed_pixels": 10315,
+        "estimate_c_from_a": 83.608,
+        "estimate_c_from_b": 83.6086
+      },
+      "Cat fur": {
+        "box_ltrb": [
+          1624,
+          2552,
+          1992,
+          2768
+        ],
+        "standard": 150.7609,
+        "preview": 150.7654,
+        "a": 151.0668,
+        "b": 151.1559,
+        "changed_pixels": 25922,
+        "estimate_c_from_a": 151.1986,
+        "estimate_c_from_b": 151.1942
+      },
+      "Foreground": {
+        "box_ltrb": [
+          1264,
+          3328,
+          2112,
+          3824
+        ],
+        "standard": 26.3442,
+        "preview": 26.3359,
+        "a": 26.3429,
+        "b": 26.3429,
+        "changed_pixels": 0,
+        "estimate_c_from_a": 26.3429,
+        "estimate_c_from_b": 26.3429
+      }
+    }
+  },
+  "tree": {
+    "measured_a": {
+      "bright_mae": 2.6665,
+      "grey_220_229_mae": 2.5996,
+      "near_white_mae": 4.1522,
+      "whole_mae": 0.7859,
+      "shadow_mae": 0.6515
+    },
+    "measured_b": {
+      "bright_mae": 1.439,
+      "grey_220_229_mae": 1.5661,
+      "near_white_mae": 1.5952,
+      "whole_mae": 0.8048,
+      "shadow_mae": 0.6515
+    },
+    "b_from_a_model_vs_actual_b_bright_mae": 0.3175,
+    "c_estimate_from_a": {
+      "bright_mae": 1.1467,
+      "grey_220_229_mae": 0.9072,
+      "near_white_mae": 1.3781,
+      "whole_mae": 0.8175,
+      "shadow_mae": 0.6517
+    },
+    "c_estimate_from_b": {
+      "bright_mae": 1.1232,
+      "grey_220_229_mae": 0.9032,
+      "near_white_mae": 1.4441,
+      "whole_mae": 0.8063,
+      "shadow_mae": 0.6514
+    },
+    "observed_220_229": {
+      "regions": 69,
+      "b_brighter_than_standard": 52,
+      "a_bias": -2.5476,
+      "b_bias": 1.0942
+    },
+    "observed_shadow": {
+      "regions": 1576,
+      "same_mean": 1511,
+      "max_change": 0.0283
+    },
+    "observed_white_in_both": 66
+  }
+}

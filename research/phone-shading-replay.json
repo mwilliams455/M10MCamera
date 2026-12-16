@@ -1,0 +1,191 @@
+{
+  "source_sha256": "afbc73f7714fd0d69d6632d240054bd5efa6ba087602c99c425895167c971785",
+  "model": "25010PN30G",
+  "raw_width_height": [
+    4096,
+    3072
+  ],
+  "opcode_list_2": true,
+  "contrast": "Standard",
+  "orientation_exif": 6,
+  "stage2_opcode_ids": [
+    9,
+    9,
+    9,
+    9
+  ],
+  "visible_raw_sha256_le16": "a061d84a4f9934e30c0caba599977ed0ca2f1bc7d43d3f4133404fd464dca359",
+  "checked_against_uncompressed_tiff": true,
+  "source_black_white_by_phase": [
+    [
+      64,
+      64,
+      64,
+      64
+    ],
+    [
+      1023,
+      1023,
+      1023,
+      1023
+    ]
+  ],
+  "linear_white_at_renderer_input": 60000,
+  "unity_controls_bit_identical": true,
+  "pre_rotation_grey8_sha256": {
+    "still": {
+      "native": "57fb1a4174ed0a857a54a22ef310e3f9e7bb784fb684fb620ed36473a4ff6fd3",
+      "mapped": "c7e333bd8e4e14aee4e7ca5617f2d6f5a66f5001e7306dd8872d3f2580cbcf96"
+    },
+    "preview": {
+      "native": "e57f6a0610497981c51d8b250f79d5819d8819e3ea4c5f642a4f13d3d9d1c70a",
+      "mapped": "f1e2db80f3d9d55fd25bfc6f8105c7cec04d70db472472ce26cf63670110a944"
+    }
+  },
+  "regions": {
+    "centre": {
+      "sensor_tlbr": [
+        1228,
+        1640,
+        1844,
+        2456
+      ],
+      "raw_sites": 502656,
+      "mean_source_linear": 0.0266021,
+      "mean_mapped_linear_before_limit": 0.0280388,
+      "linear_change_ev": 0.0759,
+      "source_sites_at_white": 991,
+      "sites_crossing_white_after_map": 50,
+      "still": {
+        "current": 30.6132,
+        "mapped": 32.0113,
+        "change": 1.3981
+      },
+      "preview": {
+        "current": 30.706,
+        "mapped": 32.0844,
+        "change": 1.3784
+      }
+    },
+    "top_left": {
+      "sensor_tlbr": [
+        0,
+        0,
+        308,
+        408
+      ],
+      "raw_sites": 125664,
+      "mean_source_linear": 0.0176476,
+      "mean_mapped_linear_before_limit": 0.0643972,
+      "linear_change_ev": 1.8675,
+      "source_sites_at_white": 0,
+      "sites_crossing_white_after_map": 0,
+      "still": {
+        "current": 26.9566,
+        "mapped": 78.6181,
+        "change": 51.6614
+      },
+      "preview": {
+        "current": 27.0694,
+        "mapped": 78.7468,
+        "change": 51.6774
+      }
+    },
+    "top_right": {
+      "sensor_tlbr": [
+        0,
+        3688,
+        308,
+        4096
+      ],
+      "raw_sites": 125664,
+      "mean_source_linear": 0.0011332,
+      "mean_mapped_linear_before_limit": 0.0040659,
+      "linear_change_ev": 1.8432,
+      "source_sites_at_white": 0,
+      "sites_crossing_white_after_map": 0,
+      "still": {
+        "current": 1.6283,
+        "mapped": 6.6231,
+        "change": 4.9948
+      },
+      "preview": {
+        "current": 1.6432,
+        "mapped": 6.7675,
+        "change": 5.1243
+      }
+    },
+    "bottom_left": {
+      "sensor_tlbr": [
+        2764,
+        0,
+        3072,
+        408
+      ],
+      "raw_sites": 125664,
+      "mean_source_linear": 0.0126243,
+      "mean_mapped_linear_before_limit": 0.0455809,
+      "linear_change_ev": 1.8522,
+      "source_sites_at_white": 0,
+      "sites_crossing_white_after_map": 0,
+      "still": {
+        "current": 20.35,
+        "mapped": 58.7304,
+        "change": 38.3804
+      },
+      "preview": {
+        "current": 20.4521,
+        "mapped": 58.8537,
+        "change": 38.4016
+      }
+    },
+    "bottom_right": {
+      "sensor_tlbr": [
+        2764,
+        3688,
+        3072,
+        4096
+      ],
+      "raw_sites": 125664,
+      "mean_source_linear": 0.0022545,
+      "mean_mapped_linear_before_limit": 0.0079125,
+      "linear_change_ev": 1.8113,
+      "source_sites_at_white": 0,
+      "sites_crossing_white_after_map": 0,
+      "still": {
+        "current": 3.3302,
+        "mapped": 13.7834,
+        "change": 10.4532
+      },
+      "preview": {
+        "current": 3.488,
+        "mapped": 13.9029,
+        "change": 10.4148
+      }
+    },
+    "whole_frame": {
+      "sensor_tlbr": [
+        0,
+        0,
+        3072,
+        4096
+      ],
+      "raw_sites": 12582912,
+      "mean_source_linear": 0.0247767,
+      "mean_mapped_linear_before_limit": 0.0442309,
+      "linear_change_ev": 0.8361,
+      "source_sites_at_white": 3799,
+      "sites_crossing_white_after_map": 1921,
+      "still": {
+        "current": 30.1019,
+        "mapped": 47.1218,
+        "change": 17.0199
+      },
+      "preview": {
+        "current": 30.2241,
+        "mapped": 47.2341,
+        "change": 17.01
+      }
+    }
+  }
+}

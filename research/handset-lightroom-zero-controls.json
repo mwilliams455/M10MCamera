@@ -1,0 +1,165 @@
+{
+  "export": {
+    "name": "M10M_Standard_Shadow_Test (1).jpg",
+    "format": "JPEG",
+    "exif_present": true,
+    "xmp_present": true,
+    "software": "Adobe Lightroom 12.0.11 (Android)",
+    "camera_raw_settings": {
+      "RawFileName": "M10M_Standard_Shadow_Test.dng",
+      "Version": "19.0.1",
+      "ProcessVersion": "15.4",
+      "Exposure2012": "0.00",
+      "Contrast2012": "0",
+      "Highlights2012": "0",
+      "Shadows2012": "0",
+      "Whites2012": "0",
+      "Blacks2012": "0",
+      "Texture": "0",
+      "Clarity2012": "0",
+      "Dehaze": "0",
+      "Sharpness": "50",
+      "SharpenRadius": "+1.4",
+      "SharpenDetail": "25",
+      "SharpenEdgeMasking": "50",
+      "LuminanceSmoothing": "25",
+      "ToneCurveName2012": "Linear",
+      "HasCrop": "False",
+      "AlreadyApplied": "True",
+      "ToneCurvePV2012": [
+        "0, 0",
+        "255, 255"
+      ]
+    },
+    "icc_description": "sRGB IEC61966-2.1",
+    "sha256": "07b66b025e2cd5696c7fcc6c6fe60911caddd90ecf8f21f4c7f62b9dc6d8232e",
+    "upright_size": [
+      3072,
+      4096
+    ],
+    "mean_grey": 112.1224
+  },
+  "block_size": 32,
+  "compared_blocks": 12288,
+  "references": [
+    {
+      "name": "M10M_Standard_Reference.jpg",
+      "upright_size": [
+        3072,
+        4096
+      ],
+      "mean_grey": 107.7313,
+      "aligned_grey_sha256": "e1e36010a73386cd230f42c7ac7df7f3538ddf0e5737f3697a1689212efa166f",
+      "mean_export_minus_reference": 4.3911,
+      "mean_absolute_block_error": 4.4334,
+      "edge_alignment": {
+        "reference_offset_xy_pixels": [
+          0,
+          0
+        ],
+        "correlation": 0.9573
+      },
+      "patches": {
+        "wall": {
+          "box_ltrb": [
+            200,
+            1480,
+            800,
+            2240
+          ],
+          "reference": 164.0334,
+          "export": 165.1398
+        },
+        "chair": {
+          "box_ltrb": [
+            800,
+            3340,
+            1120,
+            3640
+          ],
+          "reference": 64.1319,
+          "export": 73.884
+        },
+        "monitor": {
+          "box_ltrb": [
+            2600,
+            2640,
+            2960,
+            3020
+          ],
+          "reference": 12.1241,
+          "export": 12.6572
+        }
+      },
+      "tone_bands": [
+        {
+          "reference_grey_interval": [
+            0,
+            16
+          ],
+          "blocks": 1156,
+          "mean_export_minus_reference": 0.249
+        },
+        {
+          "reference_grey_interval": [
+            16,
+            32
+          ],
+          "blocks": 421,
+          "mean_export_minus_reference": 4.5964
+        },
+        {
+          "reference_grey_interval": [
+            32,
+            64
+          ],
+          "blocks": 1244,
+          "mean_export_minus_reference": 8.958
+        },
+        {
+          "reference_grey_interval": [
+            64,
+            96
+          ],
+          "blocks": 1136,
+          "mean_export_minus_reference": 9.1655
+        },
+        {
+          "reference_grey_interval": [
+            96,
+            160
+          ],
+          "blocks": 7003,
+          "mean_export_minus_reference": 4.1274
+        },
+        {
+          "reference_grey_interval": [
+            160,
+            224
+          ],
+          "blocks": 1325,
+          "mean_export_minus_reference": 0.9699
+        },
+        {
+          "reference_grey_interval": [
+            224,
+            256
+          ],
+          "blocks": 3,
+          "mean_export_minus_reference": -3.5156
+        }
+      ]
+    },
+    {
+      "name": "M10M_Standard_Shadow_Test.jpg",
+      "upright_size": [
+        3072,
+        4096
+      ],
+      "mean_grey": 114.1066,
+      "aligned_grey_sha256": "cf3f8d5c852b8a6d7280d6db248f016a96eaea1b1fdbe95e59aaebc536e55182",
+      "mean_export_minus_reference": -1.9841,
+      "mean_absolute_block_error": 2.8598
+    }
+  ]
+}
